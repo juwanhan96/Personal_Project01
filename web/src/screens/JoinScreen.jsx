@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiFetch } from '../lib/api'
 import { getTokens } from '../lib/session'
 import { RELATIONS } from '../lib/labels'
-import { INVITE_JOIN_COPY, MAILBOX_COPY } from '../lib/messages'
+import { INVITE_JOIN_COPY, MAILBOX_COPY, START_COPY } from '../lib/messages'
 
 const NICKNAME_MAX = 12
 
@@ -66,7 +66,7 @@ export default function JoinScreen({ initialCode = '', onDone, onBack, onOpenExi
           {hasSpaces && !blocked && <p className="hint">{INVITE_JOIN_COPY.keep}</p>}
         </>
       ) : (
-        <h1 className="form-title">초대 코드로 들어가기</h1>
+        <h1 className="form-title">{START_COPY.joinTitle}</h1>
       )}
       {blocked ? (
         <p className="notice" role="status">
@@ -109,7 +109,7 @@ export default function JoinScreen({ initialCode = '', onDone, onBack, onOpenExi
         </p>
       )}
       <button type="submit" className="btn btn-primary" disabled={!valid || busy}>
-        {busy ? '들어가는 중…' : '들어가기'}
+        {busy ? '들어가는 중…' : START_COPY.joinSubmit}
       </button>
         </>
       )}

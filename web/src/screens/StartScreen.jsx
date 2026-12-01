@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { copyText, groupCode } from '../lib/share'
-import { INVITE_COPY, LEAVE_COPY, RETURN_COPY } from '../lib/messages'
+import { INVITE_COPY, LEAVE_COPY, RETURN_COPY, START_COPY } from '../lib/messages'
+import StartEnvelope from '../components/pixel/StartEnvelope'
 
+// 시작 화면(사이가 하나도 없는 기기). 가운데 픽셀 봉투에서 엽서가 올라오는 연출(한 번),
+// 아래에 소개 문구와 버튼. 버튼은 연출과 상관없이 바로 누를 수 있다.
 // message: 로그인 결과·나가기 안내. keyCode: [그냥 나가기] 뒤에 작게 보여 주는 내 열쇠 코드
 export default function StartScreen({ onCreate, onJoin, onReturn, message, keyCode }) {
   const [copied, setCopied] = useState(false)
@@ -12,16 +15,14 @@ export default function StartScreen({ onCreate, onJoin, onReturn, message, keyCo
   }
   return (
     <div className="start">
-      <div className="start-card">
-        <span className="back-heart">♥</span>
-        <h1 className="start-title">사이</h1>
-        <p className="start-en">Sai</p>
-        <p className="start-sub">
-          질문 엽서 한 장으로
-          <br />
-          평소 꺼내기 어려운 이야기를 나눠요
-        </p>
-      </div>
+      <h1 className="sr-only">사이 Sai</h1>
+      <StartEnvelope />
+      <p className="start-lead">
+        {START_COPY.line1}
+        <br />
+        {START_COPY.line2}
+      </p>
+      <p className="start-sub">{START_COPY.sub}</p>
       {message && (
         <div className="notice start-message" role="status">
           <p>{message}</p>
@@ -35,17 +36,16 @@ export default function StartScreen({ onCreate, onJoin, onReturn, message, keyCo
           )}
         </div>
       )}
-      <div className="stack">
+      <div className="start-actions">
         <button type="button" className="btn btn-primary" onClick={onCreate}>
-          새 공간 만들기
+          {START_COPY.create}
         </button>
         <button type="button" className="btn btn-secondary" onClick={onJoin}>
-          초대 코드로 들어가기
+          {START_COPY.join}
         </button>
-        <p className="hint">가입 없이 닉네임만으로 시작할 수 있어요.</p>
-        {/* 다시 초대 코드 · 열쇠 코드 · 로그인해 둔 계정으로 쓰던 공간에 돌아가기 */}
-        <button type="button" className="link-back restore-link" onClick={onReturn}>
-          {RETURN_COPY.link} →
+        {/* 다시 초대 코드 · 열쇠 코드 · 로그인해 둔 계정으로 쓰던 사이 불러오기 */}
+        <button type="button" className="start-restore" onClick={onReturn}>
+          {RETURN_COPY.link}
         </button>
       </div>
     </div>

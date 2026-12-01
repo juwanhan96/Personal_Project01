@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { apiFetch } from '../lib/api'
 import { getTokens } from '../lib/session'
 import ChoiceGroup from '../components/ChoiceGroup'
-import { CHURCH_CHOICES, FAITH_CHOICES, KIDS_CHOICES, OPTION_COPY, RELATION_CHOICES } from '../lib/messages'
+import { CHURCH_CHOICES, FAITH_CHOICES, KIDS_CHOICES, OPTION_COPY, RELATION_CHOICES, START_COPY } from '../lib/messages'
 
 const NICKNAME_MAX = 12
 
@@ -42,7 +42,7 @@ export default function CreateSpaceScreen({ onDone, onBack, backLabel = '← 처
       <button type="button" className="link-back" onClick={onBack}>
         {backLabel}
       </button>
-      <h1 className="form-title">새 공간 만들기</h1>
+      <h1 className="form-title">{START_COPY.createTitle}</h1>
 
       <label className="field">
         <span className="field-label">내 닉네임</span>
@@ -102,7 +102,7 @@ export default function CreateSpaceScreen({ onDone, onBack, backLabel = '← 처
         </p>
       )}
       <button type="submit" className="btn btn-primary" disabled={!valid || busy}>
-        {busy ? '만드는 중…' : '공간 만들기'}
+        {busy ? '만드는 중…' : START_COPY.createSubmit}
       </button>
     </form>
   )

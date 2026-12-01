@@ -484,50 +484,228 @@
 }
 
 /* ---------- 시작 화면 ---------- */
+/* ---------- 시작 화면: 픽셀 봉투에서 엽서가 올라오는 연출 (docs/design/prototype-start.html) ---------- */
 .start {
-  padding-top: 32px;
-}
-.start-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 300px;
-  border-radius: 28px;
-  border: 8px solid var(--paper);
-  color: var(--terracotta-soft);
+  padding: 20px 0 16px;
+}
+/* 봉투 320×330(64칸 × 5px). 겹치는 순서: 안쪽 → 젖혀진 덮개 → 엽서(잘라 내는 칸 안) → 앞주머니 → 닫힌 덮개 → 인장 */
+.start-envelope {
+  position: relative;
+  flex: none;
+  width: 320px;
+  height: 330px;
+}
+.start-envelope > span {
+  position: absolute;
+}
+.env-back {
+  left: 0;
+  right: 0;
+  top: 150px;
+  bottom: 0;
+  background: var(--seal); /* 봉투 안쪽도 봉랍 레드(닫혔을 때 덮개·주머니와 한 덩어리로) */
+  box-shadow: 0 -3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
+}
+.env-flap-open {
+  left: 0;
+  top: 25px;
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+/* 엽서는 이 칸 안에서만 움직인다(overflow로 잘라 냄): 봉투 입구 아래로는 보이지 않는다 */
+.env-clip {
+  left: 27px;
+  right: 27px;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+.env-letter {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 12px;
+  height: 290px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 26px;
+  background: var(--paper);
+  box-shadow: 0 -3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
+  transform: translateY(262px);
+}
+.env-title {
+  margin-top: 14px;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 2px;
+}
+.env-en {
+  margin-top: 10px;
+  color: var(--muted);
+  letter-spacing: 4px;
+}
+.env-pocket {
+  left: 0;
+  bottom: 0;
+}
+.env-flap-closed {
+  left: 0;
+  top: 150px;
+  transform-origin: top;
+}
+.env-seal {
+  left: 50%;
+  top: 236px;
+  width: 60px;
+  height: 60px;
+  transform: translateX(-50%);
+}
+.env-seal-half {
+  position: absolute;
+  inset: 0;
+}
+.env-spark {
+  visibility: hidden;
+}
+.spark-1 {
+  left: -4px;
+  top: 30px;
+}
+.spark-2 {
+  left: 18px;
+  top: 74px;
+  animation-delay: 0.5s !important;
+}
+.spark-3 {
+  right: -2px;
+  top: 46px;
+  animation-delay: 0.9s !important;
+}
+.spark-4 {
+  right: 20px;
+  top: 96px;
+  animation-delay: 0.3s !important;
+}
+/* 1단계(0.7초): 인장이 두 조각으로 깨지고 덮개가 위로 젖혀짐 */
+.stage-1 .env-flap-closed {
+  animation: env-shut 0.3s steps(3) forwards;
+}
+.stage-1 .env-flap-open {
+  animation: env-open 0.3s steps(3) 0.3s forwards;
+}
+.stage-1 .seal-l {
+  animation: env-crack-l 0.5s steps(5) forwards;
+}
+.stage-1 .seal-r {
+  animation: env-crack-r 0.5s steps(5) forwards;
+}
+@keyframes env-shut {
+  to {
+    transform: scaleY(0);
+  }
+}
+@keyframes env-open {
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes env-crack-l {
+  to {
+    transform: translate(-16px, 26px) rotate(-30deg);
+    visibility: hidden;
+  }
+}
+@keyframes env-crack-r {
+  to {
+    transform: translate(16px, 26px) rotate(30deg);
+    visibility: hidden;
+  }
+}
+/* 2단계(1.35초): 엽서가 봉투 안에서 올라옴 */
+.stage-2 .env-flap-closed,
+.stage-3 .env-flap-closed {
+  transform: scaleY(0);
+}
+.stage-2 .env-flap-open,
+.stage-3 .env-flap-open {
+  transform: scaleY(1);
+}
+.stage-2 .env-seal,
+.stage-3 .env-seal {
+  visibility: hidden;
+}
+.stage-2 .env-letter {
+  animation: env-up 0.8s steps(8) forwards;
+}
+@keyframes env-up {
+  to {
+    transform: translateY(0);
+  }
+}
+/* 3단계(2.2초): 꺼내진 엽서 + 앰버 반짝이(몇 번 깜빡이고 멈춤) */
+.stage-3 .env-letter {
+  transform: none;
+}
+.stage-3 .env-spark {
+  visibility: visible;
+  animation: env-twinkle 1.6s steps(2) 3;
+}
+@keyframes env-twinkle {
+  50% {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-envelope * {
+    animation: none !important;
+  }
+}
+.start-lead {
+  margin: 26px 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.6;
   text-align: center;
-  background:
-    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.22), transparent 45%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 10px, transparent 10px 20px),
-    var(--accent);
-  box-shadow:
-    0 3px 0 var(--line),
-    0 14px 30px rgba(120, 84, 50, 0.14);
-}
-.start-title {
-  margin: 8px 0 0;
-  font-size: 30px;
-  font-weight: 700;
-}
-.start-en {
-  margin: -4px 0 4px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.3em;
 }
 .start-sub {
-  margin: 0;
-  font-size: 15px;
+  margin: 0 0 26px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+.start-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+.start-restore {
+  align-self: center;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
-/* ---------- 입력 화면 ---------- */
+/* ---------- 입력 화면(공간 만들기·초대 코드·불러오기): 엽서 종이 카드 + 계단 테두리 ---------- */
 .form-screen {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 16px 0 24px;
+  margin: 8px 2px 20px;
+  padding: 18px 18px 26px;
+  background: var(--paper);
+  box-shadow: var(--pixel-border);
 }
 .form-title {
   margin: 0;
@@ -1268,10 +1446,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-.restore-link {
-  align-self: center;
-  margin-top: 6px;
 }
 .restore-box {
   display: flex;
