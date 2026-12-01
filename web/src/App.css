@@ -1194,9 +1194,9 @@
   font-weight: 600;
   font-synthesis: none;
 }
-/* 네이버 로그인 BI: 바탕 NAVER Green #03C75A, 흰 N 로고, 레이블 흰색. 크기·폭은 다른 두 버튼과 같다. */
+/* 네이버 로그인 공식 버튼 리소스: 바탕 #03A94D, 흰 N 로고, 레이블 흰색. 크기·폭은 다른 두 버튼과 같다. */
 .btn-login.is-naver {
-  background: #03c75a;
+  background: #03a94d;
   color: #fff;
 }
 .btn-login .login-symbol {
