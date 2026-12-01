@@ -3,6 +3,9 @@ import data from '../../../data/questions.json'
 
 const byId = new Map(data.questions.map((q) => [q.id, q]))
 
+// 현재 단계별로 카드 단계를 뽑는 비율 (meta.levelMix, 예: 2단계 = 1단계 30% · 2단계 70%)
+export const LEVEL_MIX = data.meta.levelMix
+
 export function getQuestion(id) {
   return byId.get(id) ?? null
 }

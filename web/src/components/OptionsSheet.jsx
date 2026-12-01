@@ -1,5 +1,5 @@
 import ChoiceGroup from './ChoiceGroup'
-import { CHURCH_CHOICES, FAITH_CHOICES, KIDS_CHOICES, OPTION_COPY, weddingStatus } from '../lib/messages'
+import { CHURCH_CHOICES, FAITH_CHOICES, KIDS_CHOICES, NEXT_COPY, OPTION_COPY, weddingStatus } from '../lib/messages'
 
 // 질문 방향 옵션. 고르는 즉시 서버에 저장된다.
 export default function OptionsSheet({ me, onChange, onClose, busy, error }) {
@@ -73,6 +73,31 @@ export default function OptionsSheet({ me, onChange, onClose, busy, error }) {
             </div>
           </div>
         )}
+
+        <div className="choices">
+          <span className="field-label">{NEXT_COPY.dailyLimitLabel}</span>
+          <p className="field-help">
+            {NEXT_COPY.dailyLimitHelp}
+            {me.space.dailyLimitNext ? ` ${NEXT_COPY.dailyLimitPending(me.space.dailyLimitNext)}` : ''}
+          </p>
+          <div className="limit-options">
+            {[1, 2, 3, 4, 5].map((n) => {
+              const target = me.space.dailyLimitNext ?? me.space.dailyLimit
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  className={`depth-option${target === n ? ' is-selected' : ''}`}
+                  aria-pressed={target === n}
+                  disabled={busy}
+                  onClick={() => onChange({ dailyLimit: n })}
+                >
+                  {n}장
+                </button>
+              )
+            })}
+          </div>
+        </div>
 
         <p className="field-help sheet-code">초대 코드 {inviteCode}</p>
       </div>

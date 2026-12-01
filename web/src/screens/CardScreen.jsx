@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useState } from 'react'
-import { apiFetch } from '../lib/api'
+import { apiFetch, appNow } from '../lib/api'
 import { emptyDraft, toAnswer } from '../lib/answer'
-import { revealHint } from '../lib/messages'
+import { NEXT_COPY, revealHint } from '../lib/messages'
 import QuestionCard from '../components/QuestionCard'
 import AnswerForm from '../components/AnswerForm'
 import AnswerView from '../components/AnswerView'
 import StatusBoard from '../components/StatusBoard'
+import DepthPicker from '../components/DepthPicker'
+import NextCard from '../components/NextCard'
 
 // 화면은 서버가 준 카드 상태(view)를 그대로 그린다.
-// 상대 답을 보여줄지는 서버가 정한다: view.partner.answer가 있을 때만 보인다.
+// - 상대 답은 view.partner.answer가 있을 때만 보인다(공개 조건은 서버가 판단)
+// - 다음 카드를 열 수 있는지는 view.day.canOpenNext(하루 N장·지금 카드 상태는 서버가 판단)
 
 const UI_KEY = 'uri-card-ui-v1' // 카드별 뒤집기·작성 중인 답 (기기에만 저장)
-const POLL_MS = 5000
+const POLL_WAITING_MS = 5000 // 내가 답하고 상대를 기다리는 동안
+const POLL_IDLE_MS = 15000 // 그 밖에: 상대가 새 카드를 열었는지 등
 
 function readUi() {
   try {
@@ -29,9 +33,9 @@ function writeUi(value) {
 }
 
 function useNow(intervalMs = 30_000) {
-  const [now, setNow] = useState(() => Date.now())
+  const [now, setNow] = useState(appNow)
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), intervalMs)
+    const t = setInterval(() => setNow(appNow()), intervalMs)
     return () => clearInterval(t)
   }, [intervalMs])
   return now
@@ -46,6 +50,8 @@ function formatRemaining(ms) {
 
 export default function CardScreen({ token, partnerName }) {
   const [view, setView] = useState(null)
+  const [viewingId, setViewingId] = useState(null) // null = 지금 카드, 아니면 아직 답할 수 있는 지난 카드
+  const [newArrival, setNewArrival] = useState(null) // 상대가 새 카드를 열었을 때
   const [ui, setUi] = useState(readUi)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -72,41 +78,61 @@ export default function CardScreen({ token, partnerName }) {
     }
   }, [])
 
+  const path = viewingId ? `/api/cards/${viewingId}` : '/api/cards/current'
+
   useEffect(() => {
     let cancelled = false
-    apiFetch('/api/cards/current', { token })
+    apiFetch(path, { token })
       .then((v) => !cancelled && setView(v))
       .catch((e) => !cancelled && setError(e.message))
     return () => {
       cancelled = true
     }
-  }, [token])
+  }, [token, path])
 
-  // 내가 제출했고 상대를 기다리는 중이면 5초마다 확인한다
+  // 주기적으로 다시 확인한다. 지금 카드를 보는 중에 상대가 새 카드를 열었으면
+  // 화면을 갑자기 바꾸지 않고 "새 카드가 도착했어요"로 알린다.
   const waiting = Boolean(view?.me.answer && !view.partner.submitted && view.card.status === 'open')
-  const cardId = view?.card.id
+  const shownId = view?.card.id
   useEffect(() => {
-    if (!waiting) return
-    const t = setInterval(async () => {
-      try {
-        setView(await apiFetch(`/api/cards/${cardId}`, { token }))
-      } catch {
-        // 다음 차례에 다시 시도
-      }
-    }, POLL_MS)
+    if (!shownId) return
+    const t = setInterval(
+      async () => {
+        try {
+          const v = await apiFetch(path, { token })
+          if (v.card.id === shownId) setView(v)
+          else setNewArrival(v)
+        } catch {
+          // 다음 차례에 다시 시도
+        }
+      },
+      waiting ? POLL_WAITING_MS : POLL_IDLE_MS,
+    )
     return () => clearInterval(t)
-  }, [waiting, token, cardId])
+  }, [waiting, token, path, shownId])
 
-  const submit = () =>
+  const act = (url, body) =>
     run(async () => {
-      const body = toAnswer(view.card.question, cardUi.draft)
-      setView(await apiFetch(`/api/cards/${view.card.id}/answers`, { method: 'POST', token, body }))
+      setView(await apiFetch(url, { method: 'POST', token, body }))
     })
 
-  const open = () =>
+  const submit = () => act(`/api/cards/${view.card.id}/answers`, toAnswer(view.card.question, cardUi.draft))
+  const open = () => act(`/api/cards/${view.card.id}/open`)
+  const chooseDepth = (choice) => act(`/api/cards/${view.card.id}/depth`, { choice })
+  const openNext = () =>
     run(async () => {
-      setView(await apiFetch(`/api/cards/${view.card.id}/open`, { method: 'POST', token }))
+      const v = await apiFetch('/api/cards/next', { method: 'POST', token })
+      setViewingId(null)
+      setNewArrival(null)
+      setView(v)
     })
+
+  function showCard(id) {
+    setNewArrival(null)
+    setError(null)
+    setView(null)
+    setViewingId(id)
+  }
 
   const card = view?.card
   const mine = view?.me.answer
@@ -115,12 +141,39 @@ export default function CardScreen({ token, partnerName }) {
   const closed = card?.status === 'closed'
   const them = partnerName ? `${partnerName}님` : '상대'
   const themSubject = partnerName ? `${partnerName}님이` : '상대가'
+  const revealed = Boolean(mine && view.me.opened && view.partner.answer)
 
   return (
     <>
+      {newArrival && (
+        <div className="notice-card notice-new">
+          <p>{NEXT_COPY.newArrived}</p>
+          <div className="invite-actions">
+            <button
+              type="button"
+              className="btn btn-small btn-primary"
+              onClick={() => {
+                setViewingId(null)
+                setView(newArrival)
+                setNewArrival(null)
+              }}
+            >
+              {NEXT_COPY.goNew}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {viewingId && (
+        <button type="button" className="link-back" onClick={() => showCard(null)}>
+          {NEXT_COPY.backToToday}
+        </button>
+      )}
+
       <div className="screen-head">
-        <p className="screen-title">오늘의 카드</p>
+        <p className="screen-title">{viewingId ? '지난 카드' : '오늘의 카드'}</p>
         {card && !bothAnswered && <p className="timer">⏳ {formatRemaining(card.closesAt - now)}</p>}
+        {card && bothAnswered && view.day && <p className="timer">{NEXT_COPY.todayCount(view.day.count, view.day.limit)}</p>}
       </div>
 
       {error && (
@@ -181,12 +234,34 @@ export default function CardScreen({ token, partnerName }) {
             </div>
           )}
 
-          {mine && view.me.opened && view.partner.answer && (
+          {revealed && (
             <div className="stack reveal">
               <p className="reveal-title">서로의 답이 열렸어요</p>
               <AnswerView question={card.question} answer={mine} title="내 답" />
               <AnswerView question={card.question} answer={view.partner.answer} title={`${them}의 답`} tone="them" />
               <p className="hint">{revealHint(card.question, mine, view.partner.answer)}</p>
+            </div>
+          )}
+
+          {/* 지금 카드를 마친 뒤: 깊이 고르기 → 다음 카드 */}
+          {card.isLatest && revealed && card.kind === 'service' && (
+            <DepthPicker value={view.me.depth ?? 'same'} onChange={chooseDepth} disabled={busy} />
+          )}
+          {card.isLatest && (revealed || closed) && view.day && (
+            <NextCard day={view.day} onOpen={openNext} busy={busy} note={closed ? NEXT_COPY.afterClosed : null} />
+          )}
+
+          {!viewingId && view.pending?.length > 0 && (
+            <div className="pending">
+              <p className="field-label">{NEXT_COPY.pendingTitle}</p>
+              {view.pending.map((p) => (
+                <button key={p.id} type="button" className="pending-item" onClick={() => showCard(p.id)}>
+                  <span className="pending-text">{p.text}</span>
+                  <span className="pending-meta">
+                    {p.answeredByMe ? '내 답 완료' : '답하기'} · {formatRemaining(p.closesAt - now)}
+                  </span>
+                </button>
+              ))}
             </div>
           )}
         </>

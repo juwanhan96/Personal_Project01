@@ -2,6 +2,8 @@ import { Hono } from 'hono'
 import { fail, readJson } from '../lib/http.js'
 import { hashToken, newInviteCode, newToken, requireMember } from '../lib/auth.js'
 import { getNow } from '../lib/time.js'
+import { syncDailyLimit } from '../lib/cards.js'
+import { dayKey, nextReset } from '../lib/schedule.js'
 
 const RELATIONS = ['couple', 'married', 'parent_child']
 const FAITH = ['both', 'one_side', 'none']
@@ -29,6 +31,7 @@ export function spaceView(space, viewerId) {
       weddingRequest: requested ? (requested === viewerId ? 'me' : 'partner') : null,
     },
     dailyLimit: space.daily_limit,
+    dailyLimitNext: space.daily_limit_next ?? null, // 내일부터 적용될 값
     currentLevel: space.current_level,
   }
 }
@@ -127,7 +130,7 @@ spaces.post('/join', async (c) => {
 async function meView(c, member) {
   const db = c.env.DB
   const now = getNow(c)
-  const [space, partner, events] = await Promise.all([
+  const [rawSpace, partner, events] = await Promise.all([
     db.prepare('SELECT * FROM spaces WHERE id = ?').bind(member.space_id).first(),
     db.prepare('SELECT nickname FROM members WHERE space_id = ? AND id <> ?').bind(member.space_id, member.id).first(),
     // 상대가 한 일만 알림으로 보낸다(내가 한 일은 이미 안다)
@@ -140,6 +143,7 @@ async function meView(c, member) {
       .bind(member.space_id, member.id, now - NOTICE_WINDOW)
       .all(),
   ])
+  const space = await syncDailyLimit(db, rawSpace, now)
   return {
     member: { id: member.id, nickname: member.nickname },
     partner: partner ? { nickname: partner.nickname } : null,
@@ -180,11 +184,31 @@ spaces.patch('/options', requireMember, async (c) => {
     }
     if (Number(body.kids) !== space.kids) updates.push(['kids', Number(body.kids), 'kids'])
   }
+  // 하루 카드 수: 다음 날(새벽 4시)부터 적용. 지금 값과 같게 고르면 예약을 취소한다
+  let dailyLimitStatement = null
+  if ('dailyLimit' in body) {
+    const n = body.dailyLimit
+    if (!Number.isInteger(n) || n < 1 || n > 5) return fail(c, 400, 'INVALID_OPTION', '하루 카드는 1~5장 사이로 골라 주세요.')
+    const current = await syncDailyLimit(db, space, now)
+    if (n === current.daily_limit) {
+      if (current.daily_limit_next) {
+        dailyLimitStatement = db.prepare('UPDATE spaces SET daily_limit_next = NULL, daily_limit_next_from = NULL WHERE id = ?').bind(space.id)
+      }
+    } else if (n !== current.daily_limit_next) {
+      dailyLimitStatement = db
+        .prepare('UPDATE spaces SET daily_limit_next = ?, daily_limit_next_from = ? WHERE id = ?')
+        .bind(n, dayKey(nextReset(now)), space.id)
+    }
+  }
+
   if ('wedding' in body && (space.relation !== 'couple' || typeof body.wedding !== 'boolean')) {
     return fail(c, 400, 'INVALID_OPTION', '결혼 준비 중 옵션은 커플 공간에서만 쓸 수 있어요.')
   }
 
   const statements = []
+  if (dailyLimitStatement) {
+    statements.push(dailyLimitStatement, eventStatement(db, space.id, member.id, 'option_changed', { option: 'dailyLimit', value: body.dailyLimit }, now))
+  }
   for (const [column, value, name] of updates) {
     statements.push(db.prepare(`UPDATE spaces SET ${column} = ? WHERE id = ?`).bind(value, space.id))
     statements.push(eventStatement(db, space.id, member.id, 'option_changed', { option: name, value }, now))

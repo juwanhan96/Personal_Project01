@@ -69,7 +69,10 @@ const OPTION_NAMES = {
   faith: ['신앙 질문', (v) => FAITH_CHOICES.find((c) => c.value === v)?.label],
   diffChurch: ['교회', (v) => CHURCH_CHOICES.find((c) => c.value === Boolean(v))?.label],
   kids: ['자녀', (v) => KIDS_CHOICES.find((c) => c.value === Boolean(v))?.label],
+  dailyLimit: ['하루 카드 수', (v) => `${v}장`],
 }
+// 옵션마다 언제부터 적용되는지
+const OPTION_FROM = { dailyLimit: '내일부터 적용돼요.' }
 
 // 상대가 한 일을 알리는 문구. 결혼 준비 중 요청은 따로 묻는 카드로 보여 주므로 여기서는 null.
 export function noticeText(notice, partnerName) {
@@ -80,7 +83,8 @@ export function noticeText(notice, partnerName) {
     case 'option_changed': {
       const [name, label] = OPTION_NAMES[notice.payload?.option] ?? []
       if (!name) return null
-      return `${p}이 옵션을 바꿨어요 · ${name}: ${label(notice.payload.value)}. 다음 카드부터 적용돼요.`
+      const from = OPTION_FROM[notice.payload.option] ?? '다음 카드부터 적용돼요.'
+      return `${p}이 옵션을 바꿨어요 · ${name}: ${label(notice.payload.value)}. ${from}`
     }
     case 'wedding_on':
       return '결혼 이야기가 함께 켜졌어요. 다음 카드부터 섞여 나와요.'
@@ -97,4 +101,30 @@ export const INVITE_COPY = {
   waiting: '상대를 기다리고 있어요',
   shareText: (code) => `'우리 사이에'에서 질문 카드로 이야기 나눠요. 초대 코드: ${code}`,
   copied: '복사했어요',
+}
+
+// ───────────── 깊이 조절과 다음 카드 (8단계) ─────────────
+
+export const DEPTH_COPY = {
+  title: '다음엔 어떤 이야기를 나눠볼까요?',
+  choices: [
+    { value: 'lighter', label: '가볍게' },
+    { value: 'same', label: '지금 정도로' },
+    { value: 'deeper', label: '조금 더 깊게' },
+  ],
+  help: '상대의 선택은 보이지 않아요. 두 사람 중 가벼운 쪽으로 이어가요.',
+}
+
+export const NEXT_COPY = {
+  open: '다음 카드 열기',
+  todayCount: (count, limit) => `오늘 ${count}/${limit}장`,
+  doneForToday: '오늘 나눌 카드는 여기까지예요. 새벽 4시에 새 카드가 도착해요.',
+  afterClosed: '다음 카드는 조금 가벼운 이야기로 준비할게요.',
+  newArrived: '새 카드가 도착했어요',
+  goNew: '보러 가기',
+  pendingTitle: '아직 답할 수 있는 카드가 있어요',
+  backToToday: '← 오늘의 카드로',
+  dailyLimitLabel: '하루에 받을 카드',
+  dailyLimitHelp: '바꾸면 내일(새벽 4시)부터 적용돼요.',
+  dailyLimitPending: (n) => `내일부터 ${n}장으로 바뀌어요.`,
 }

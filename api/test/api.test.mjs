@@ -22,8 +22,8 @@ async function call(method, path, { token, body, now } = {}) {
   return { status: res.status, data: await res.json() }
 }
 
-async function testSpace(relation = 'couple') {
-  const { status, data } = await call('POST', '/api/dev/test-space', { body: { relation } })
+async function testSpace(relation = 'couple', now) {
+  const { status, data } = await call('POST', '/api/dev/test-space', { body: { relation }, now })
   assert.equal(status, 201)
   return data
 }
