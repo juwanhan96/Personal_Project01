@@ -4,6 +4,7 @@ import { requireMember } from '../lib/auth.js'
 import { getNow } from '../lib/time.js'
 import { cardViewFor, createServiceCard } from '../lib/cards.js'
 import { createSpace, joinSpace } from './spaces.js'
+import { purgeOldAnswers } from '../lib/records.js'
 
 // 개발·테스트 전용. DEV_TOOLS=1(로컬 .dev.vars)일 때만 열린다. 배포 환경에서는 404.
 const dev = new Hono()
@@ -41,5 +42,8 @@ dev.post('/next-card', requireMember, async (c) => {
   if (!card) return fail(c, 404, 'NO_QUESTION', '조건에 맞는 질문이 없어요.')
   return c.json(await cardViewFor(db, card, member, now), 201)
 })
+
+// 매일 정리 작업(Cron)을 지금 실행한다. X-Debug-Now로 바꾼 시각 기준 → 30일 삭제를 기다리지 않고 확인
+dev.post('/purge', async (c) => c.json(await purgeOldAnswers(c.env.DB, getNow(c))))
 
 export default dev

@@ -1,7 +1,7 @@
 import { RELATIONS } from '../lib/labels'
 import NoticeBell from './NoticeBell'
 
-export default function SpaceHeader({ me, partner, relation, onOptions, notices, unseen }) {
+export default function SpaceHeader({ me, partner, relation, onOptions, onRecords, recordsOn, notices, unseen }) {
   return (
     <header className="space-header">
       <p className="space-names">
@@ -14,6 +14,9 @@ export default function SpaceHeader({ me, partner, relation, onOptions, notices,
       </p>
       <div className="space-actions">
         <NoticeBell items={notices} unseen={unseen} />
+        <button type="button" className={`btn-ghost${recordsOn ? ' is-on' : ''}`} onClick={onRecords} aria-pressed={recordsOn}>
+          기록
+        </button>
         <button type="button" className="btn-ghost" onClick={onOptions}>
           옵션
         </button>

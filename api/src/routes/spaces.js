@@ -4,6 +4,7 @@ import { hashToken, newInviteCode, newToken, requireMember } from '../lib/auth.j
 import { getNow } from '../lib/time.js'
 import { startPausedCards, withDailyLimit } from '../lib/cards.js'
 import { START_LEVEL, dayKey, nextReset } from '../lib/schedule.js'
+import { storyCount } from '../lib/records.js'
 
 const RELATIONS = ['couple', 'married', 'parent_child']
 const FAITH = ['both', 'one_side', 'none']
@@ -151,6 +152,7 @@ async function meView(c, member) {
     member: { id: member.id, nickname: member.nickname },
     partner: partner ? { nickname: partner.nickname } : null,
     space: spaceView(space, member.id),
+    storyCount: await storyCount(db, member.space_id), // 우리가 나눈 이야기 N개
     notices: events.results.map((e) => ({
       id: e.id,
       type: e.type,

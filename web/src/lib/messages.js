@@ -170,3 +170,29 @@ export const HEART_COPY = {
   backSub: (q) => (q.author === 'me' ? '내가 남긴 이야기가 도착했어요' : `${q.authorName ?? '상대'}님이 남긴 이야기가 도착했어요`),
   author: (q) => (q.author === 'me' ? '내가 남긴 이야기' : q.author === 'partner' ? `${q.authorName ?? '상대'}님이 남긴 이야기` : null),
 }
+
+// ───────────── 답변 기록 (10단계) ─────────────
+// 안내 문구는 CLAUDE.md '답변 기록'의 문장을 그대로 쓴다(바꾸지 말 것)
+export const RECORD_COPY = {
+  title: '우리의 기록',
+  back: '← 오늘의 카드로',
+  notice: '로그인해서 저장하지 않은 기록은 카드가 도착한 날부터 30일 뒤 자동으로 영구 삭제돼요. 삭제된 기록은 되돌릴 수 없어요.',
+  notice2: '답변은 30일 뒤 삭제되지만, 함께 나눈 질문과 날짜, 그리고 파노라마에 담긴 내용은 남아요.',
+  storyCount: (n) => `우리가 나눈 이야기 ${n}개`,
+  homeLink: (n) => `우리가 나눈 이야기 ${n}개 · 기록 보기`,
+  dMinus1: '내일 사라져요 · 남기려면 저장하세요',
+  purged: '답변은 30일이 지나 지워졌어요',
+  partnerMissing: (name) => `${name ?? '상대'}님이 답하지 않은 카드예요 · 내 답만 보여요`,
+  meMissing: '내가 답하지 않은 카드예요',
+  inProgress: '아직 두 사람이 다 답하지 않았어요',
+  open: '서로의 답 열어보기',
+  empty: '아직 함께 나눈 카드가 없어요.',
+  mine: '내 답',
+  theirs: (name) => `${name ?? '상대'}님의 답`,
+}
+
+export function formatDate(ms) {
+  const d = new Date(ms + 9 * 3600_000) // 한국 시각
+  const w = ['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()]
+  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${w})`
+}

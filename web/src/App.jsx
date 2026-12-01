@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from './lib/api'
 import { clearToken, getToken, setToken } from './lib/session'
-import { INVITE_COPY, noticeText } from './lib/messages'
+import { INVITE_COPY, RECORD_COPY, noticeText } from './lib/messages'
 import StartScreen from './screens/StartScreen'
 import CreateSpaceScreen from './screens/CreateSpaceScreen'
 import JoinScreen from './screens/JoinScreen'
 import CardScreen from './screens/CardScreen'
+import RecordsScreen from './screens/RecordsScreen'
 import SpaceHeader from './components/SpaceHeader'
 import InvitePanel from './components/InvitePanel'
 import WeddingAsk from './components/WeddingAsk'
@@ -39,6 +40,7 @@ export default function App() {
   const [me, setMe] = useState(null)
   const [justCreated, setJustCreated] = useState(false)
   const [optionsOpen, setOptionsOpen] = useState(false)
+  const [tab, setTab] = useState('card') // card = 오늘의 카드, records = 기록
   const [optBusy, setOptBusy] = useState(false)
   const [optError, setOptError] = useState(null)
   const [seen, setSeen] = useState(readSeen)
@@ -186,6 +188,8 @@ export default function App() {
         partner={me.partner}
         relation={me.space.relation}
         onOptions={() => setOptionsOpen(true)}
+        onRecords={() => setTab(tab === 'records' ? 'card' : 'records')}
+        recordsOn={tab === 'records'}
         notices={notices}
         unseen={unseen.length}
       />
@@ -196,7 +200,16 @@ export default function App() {
           {me.space.options.weddingRequest === 'partner' && (
             <WeddingAsk partnerName={me.partner?.nickname} onAnswer={(on) => changeOptions({ wedding: on })} busy={optBusy} />
           )}
-          <CardScreen token={token} partnerName={me.partner?.nickname} />
+          {tab === 'records' ? (
+            <RecordsScreen token={token} onBack={() => setTab('card')} />
+          ) : (
+            <>
+              <CardScreen token={token} partnerName={me.partner?.nickname} />
+              <button type="button" className="story-link" onClick={() => setTab('records')}>
+                ♥ {RECORD_COPY.homeLink(me.storyCount ?? 0)} →
+              </button>
+            </>
+          )}
         </div>
       </main>
       {optionsOpen && (

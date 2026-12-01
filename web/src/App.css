@@ -1029,6 +1029,120 @@
   color: #b05a6c;
 }
 
+/* ---------- 답변 기록 (10단계) ---------- */
+.records {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0 24px;
+}
+.record-notice {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #f3ebdf;
+  color: #6b5d57;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.record-notice p {
+  margin: 0;
+}
+.record-notice p + p {
+  margin-top: 6px;
+}
+.story-count {
+  margin: 4px 0 0;
+  font-weight: 800;
+  color: #b4483f;
+}
+.record-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.record {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 16px 14px;
+  border-radius: 20px;
+  background: var(--paper);
+  overflow: hidden;
+  box-shadow: 0 3px 0 var(--line);
+}
+.record::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--cat-color, var(--cat-daily));
+}
+.record-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.record-date {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 2px;
+}
+.record-question {
+  margin: 0;
+  font-weight: 700;
+  font-size: 16px;
+}
+.record-dminus1 {
+  margin: 0;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: #b4483f;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.record-meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.record .answer-view {
+  padding: 10px 14px;
+}
+.record .btn-small {
+  align-self: flex-start;
+}
+.answer-purged {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.story-link {
+  display: block;
+  width: 100%;
+  margin: 28px 0 8px;
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #b4483f;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-ghost.is-on {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* ---------- 넓은 화면 (PC) ----------
    모바일 규칙은 그대로 두고, 1024px 이상에서만
    - 기둥 폭 540px
@@ -1075,7 +1189,7 @@
   }
   /* 답이 열려 카드가 접혔거나(내용이 길어짐), 카드 위에 초대 코드·결혼 이야기 묻기가 있으면 가운데로 내리지 않는다
      (머리말 아래 큰 빈 공간 방지) */
-  .screen:has(.invite, .notice-ask, .mini-card) {
+  .screen:has(.invite, .notice-ask, .mini-card, .records) {
     padding-top: 16px;
   }
   /* 시작 화면은 카드 대신 시작 카드 기준 */

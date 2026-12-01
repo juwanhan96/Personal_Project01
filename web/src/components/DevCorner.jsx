@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { devTimeOffset, resetThisBrowser, setDevTimeOffset } from '../lib/devtools'
+import { apiFetch } from '../lib/api'
 import './DevCorner.css'
 
 const HOUR = 60 * 60 * 1000
@@ -18,6 +19,17 @@ export default function DevCorner() {
   function shift(ms) {
     setDevTimeOffset(ms === 0 ? 0 : offset + ms)
     window.location.reload()
+  }
+
+  // 매일 정리 작업(Cron: 30일 지난 답 지우기, 답하지 않은 보너스 카드 정리)을 지금 시각(이동한 시각) 기준으로 실행
+  async function purge() {
+    try {
+      const r = await apiFetch('/api/dev/purge', { method: 'POST' })
+      window.alert(`정리 작업 완료: 지운 답 ${r.purgedAnswers}개, 지운 보너스 카드 ${r.removedBonusCards}장`)
+      window.location.reload()
+    } catch (e) {
+      window.alert(e.message)
+    }
   }
 
   function reset() {
@@ -46,6 +58,12 @@ export default function DevCorner() {
               되돌리기
             </button>
           </div>
+          <button type="button" onClick={() => shift(30 * 24 * HOUR)}>
+            +30일
+          </button>
+          <button type="button" onClick={purge}>
+            정리 작업 실행(30일 삭제)
+          </button>
         </div>
       )}
       <button type="button" className={`dev-toggle${offset ? ' is-shifted' : ''}`} onClick={() => setOpen(!open)} aria-label="개발 도구">

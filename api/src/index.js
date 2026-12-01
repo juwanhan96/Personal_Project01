@@ -3,6 +3,8 @@ import { cors } from 'hono/cors'
 import spaces from './routes/spaces.js'
 import cards from './routes/cards.js'
 import hearts from './routes/hearts.js'
+import records from './routes/records.js'
+import { purgeOldAnswers } from './lib/records.js'
 import dev from './routes/dev.js'
 
 const app = new Hono()
@@ -25,6 +27,7 @@ app.get('/api/health', async (c) => {
 app.route('/api/spaces', spaces)
 app.route('/api/cards', cards)
 app.route('/api/heart-notes', hearts)
+app.route('/api/records', records)
 app.route('/api/dev', dev)
 
 app.notFound((c) => c.json({ error: 'NOT_FOUND', message: '없는 주소예요.' }, 404))
@@ -33,4 +36,10 @@ app.onError((err, c) => {
   return c.json({ error: 'SERVER_ERROR', message: '잠시 후 다시 시도해 주세요.' }, 500)
 })
 
-export default app
+// 매일 한 번(Cron Trigger, wrangler.jsonc triggers.crons): 30일 지난 답의 글 지우기 + 답하지 않은 보너스 카드 정리
+export default {
+  fetch: app.fetch,
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(purgeOldAnswers(env.DB, Date.now()).then((r) => console.log('정리', JSON.stringify(r))))
+  },
+}
