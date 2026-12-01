@@ -323,3 +323,41 @@ test('[다음 카드 열기]를 누를 때 보낸 깊이 선택이 반영된다 
   // 잘못된 깊이 값은 400
   assert.equal((await call('POST', '/api/cards/next', { token: b.me, body: { depth: 'deepest' }, now: T0 + 2000 })).status, 400)
 })
+
+test('상대가 들어오기 전: 첫 카드의 24시간과 하루 초기화가 멈추고, 들어온 순간부터 24시간 시작', async () => {
+  const made = (await call('POST', '/api/spaces', { body: { nickname: '하나', relation: 'couple' }, now: T0 })).data
+  const first = (await current(made.token, T0)).data
+  assert.equal(first.card.paused, true)
+  assert.equal(first.follow.state, 'waiting')
+  // 만든 사람은 미리 답할 수 있다. 30시간이 지나도 닫히지 않는다
+  const ans = await call('POST', `/api/cards/${first.card.id}/answers`, { token: made.token, body: answerBody(first.card), now: T0 + 30 * H })
+  assert.equal(ans.status, 201)
+  assert.equal(ans.data.card.status, 'open')
+  // 이틀이 지나도 새 카드가 오지 않는다(하루 초기화 멈춤)
+  const later = (await current(made.token, T0 + 2 * DAY)).data
+  assert.equal(later.card.id, first.card.id)
+  assert.equal(later.card.paused, true)
+  // 상대가 들어온 순간 = 첫 카드 도착 시각, 그때부터 24시간
+  const joinAt = T0 + 2 * DAY + 3 * H
+  const b = (await call('POST', '/api/spaces/join', { body: { inviteCode: made.space.inviteCode, nickname: '둘' }, now: joinAt })).data
+  const after = (await current(b.token, joinAt + 1000)).data
+  assert.equal(after.card.id, first.card.id)
+  assert.equal(after.card.paused, false)
+  assert.equal(after.card.arrivedAt, joinAt)
+  assert.equal(after.card.closesAt, joinAt + DAY)
+  assert.equal(after.day.count, 1)
+  assert.equal(after.partner.submitted, true, '미리 쓴 답은 그대로')
+  // 24시간이 지나면 이제는 닫힌다
+  assert.equal((await call('GET', `/api/cards/${first.card.id}`, { token: b.token, now: joinAt + DAY })).data.card.status, 'closed')
+})
+
+test('공간의 첫 카드는 섞기 없이 관계의 시작 단계(부부 2단계, 커플·부모와 자녀 1단계)', async () => {
+  for (const [relation, expected] of [['married', 2], ['couple', 1], ['parent_child', 1]]) {
+    for (let i = 0; i < 6; i++) {
+      const s = (await call('POST', '/api/spaces', { body: { nickname: '하나', relation, options: { adultChild: true } }, now: T0 })).data
+      assert.equal(s.space.currentLevel, expected, `${relation} 현재 단계`)
+      const { card } = (await current(s.token, T0)).data
+      assert.equal(card.level, expected, `${relation} 첫 카드 단계 (섞이지 않아야 함)`)
+    }
+  }
+})

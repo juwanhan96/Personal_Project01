@@ -8,7 +8,7 @@ export default function StatusBoard({ mine, theirs, partnerName }) {
       </li>
       <li className={theirs ? 'done' : ''}>
         <span className="dot" />
-        {partnerName ?? '상대'} <b>{theirs ? '제출 완료' : '아직 답하는 중'}</b>
+        {partnerName ?? '상대'} <b>{theirs ? '제출 완료' : partnerName ? '아직 답하는 중' : '아직 들어오기 전'}</b>
       </li>
     </ul>
   )

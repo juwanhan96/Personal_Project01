@@ -22,6 +22,9 @@ export function nextReset(now) {
   return dayStart(now) + DAY
 }
 
+// 관계별 시작 단계 (CLAUDE.md '관계 유형' 표: 커플 1, 부부 2, 부모와 성인 자녀 1)
+export const START_LEVEL = { couple: 1, married: 2, parent_child: 1 }
+
 const DEPTH = { lighter: -1, same: 0, deeper: 1 }
 
 // 다음 서비스 카드의 단계를 정한다.
@@ -53,8 +56,9 @@ export function planLevel({ space, prev, prevStatus, votes, now, random = Math.r
   // prev가 아직 진행 중(open)이면 단계를 그대로 둔다
 
   // 하위 단계 섞기(윤활제). 1단계는 섞지 않고, 하위 카드가 연속 두 번 나오지 않게 한다.
+  // 공간의 첫 카드(직전 서비스 카드 없음)는 섞지 않고 관계의 시작 단계 질문으로 준다(카드 규칙 10).
   let cardLevel = level
-  if (level > 1 && !(prev && prev.is_mixed === 1)) {
+  if (level > 1 && prev && prev.is_mixed !== 1) {
     const mix = LEVEL_MIX[level] ?? { [level]: 1 }
     const r = random()
     let acc = 0

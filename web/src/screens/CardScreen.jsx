@@ -157,7 +157,9 @@ export default function CardScreen({ token, partnerName }) {
 
       <div className="screen-head">
         <p className="screen-title">{viewingId ? '지난 카드' : '오늘의 카드'}</p>
-        {card && !bothAnswered && <p className="timer">⏳ {formatRemaining(card.closesAt - now)}</p>}
+        {card && !bothAnswered && (
+          <p className="timer">{card.paused ? NEXT_COPY.pausedTimer : `⏳ ${formatRemaining(card.closesAt - now)}`}</p>
+        )}
         {card && bothAnswered && view.day && <p className="timer">{NEXT_COPY.todayCount(view.day.count, view.day.limit)}</p>}
       </div>
 
@@ -178,7 +180,7 @@ export default function CardScreen({ token, partnerName }) {
               <button type="button" className="btn btn-primary" onClick={() => setCardUi({ flipped: true })}>
                 카드 뒤집기
               </button>
-              <p className="hint">카드가 도착한 때부터 24시간 동안 답할 수 있어요.</p>
+              <p className="hint">{card.paused ? NEXT_COPY.pausedHint : '카드가 도착한 때부터 24시간 동안 답할 수 있어요.'}</p>
             </div>
           )}
 

@@ -130,6 +130,9 @@ export const NEXT_COPY = {
   goNew: '보러 가기',
   pendingTitle: '아직 답할 수 있는 카드가 있어요',
   backToToday: '← 오늘의 카드로',
+  // 상대가 들어오기 전(카드 규칙 9): 24시간과 하루 초기화가 멈춰 있다
+  pausedTimer: '상대가 들어오면 24시간이 시작돼요',
+  pausedHint: '상대가 들어오면 24시간이 시작돼요. 먼저 답해 둘 수 있어요.',
   dailyLimitLabel: '하루에 받을 카드',
   dailyLimitHelp: '바꾸면 내일(새벽 4시)부터 적용돼요.',
   dailyLimitPending: (n) => `내일부터 ${n}장으로 바뀌어요.`,

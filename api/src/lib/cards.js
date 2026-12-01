@@ -2,6 +2,26 @@ import { ANSWER_WINDOW } from './time.js'
 import { getQuestion, pickQuestion, publicQuestion } from './questions.js'
 import { DAY, dayKey, dayStart, nextReset, planLevel } from './schedule.js'
 
+// 상대가 아직 들어오지 않은 동안의 마감 시각 = '멈춤'(카드 규칙 9).
+// 상대가 들어오는 순간 그 시각을 도착 시각으로 바꾸고 24시간이 시작된다(startPausedCards).
+export const PAUSED_UNTIL = 8_640_000_000_000_000 // 자바스크립트 Date의 최댓값
+
+export function isPaused(card) {
+  return card.closes_at >= PAUSED_UNTIL
+}
+
+async function memberCount(db, spaceId) {
+  return (await db.prepare('SELECT COUNT(*) AS n FROM members WHERE space_id = ?').bind(spaceId).first()).n
+}
+
+// 상대가 들어온 순간: 멈춰 있던 카드의 도착 시각을 지금으로, 마감을 24시간 뒤로
+export async function startPausedCards(db, spaceId, now) {
+  await db
+    .prepare('UPDATE cards SET arrived_at = ?, closes_at = ? WHERE space_id = ? AND closes_at >= ?')
+    .bind(now, now + ANSWER_WINDOW, spaceId, PAUSED_UNTIL)
+    .run()
+}
+
 export function cardStatus(card, now) {
   if (card.both_answered_at) return 'answered' // 두 사람 모두 답함 → 열어볼 수 있음
   if (now >= card.closes_at) return 'closed' // 24시간 지남
@@ -82,6 +102,8 @@ export async function arriveServiceCard(db, space, now, { mode, afterArrivedAt =
   if (!q) return null
 
   const arrivedAt = mode === 'daily' ? Math.max(start, space.created_at) : now
+  // 상대가 아직 없으면 24시간을 멈춰 둔다(만든 사람은 미리 답할 수 있음)
+  const alone = (await memberCount(db, space.id)) < 2
   const card = {
     id: crypto.randomUUID(),
     space_id: space.id,
@@ -91,7 +113,7 @@ export async function arriveServiceCard(db, space, now, { mode, afterArrivedAt =
     category: q.category,
     is_mixed: mixed ? 1 : 0,
     arrived_at: arrivedAt,
-    closes_at: arrivedAt + ANSWER_WINDOW,
+    closes_at: alone ? PAUSED_UNTIL : arrivedAt + ANSWER_WINDOW,
     both_answered_at: null,
   }
   const [where, params] =
@@ -123,8 +145,13 @@ export async function arriveServiceCard(db, space, now, { mode, afterArrivedAt =
   return inserted.meta.changes > 0 ? card : null
 }
 
-// 오늘 카드가 아직 없으면 그날 첫 카드를 도착시킨다
+// 오늘 카드가 아직 없으면 그날 첫 카드를 도착시킨다.
+// 상대가 들어오기 전에는 하루 초기화도 멈춘다: 첫 카드가 이미 있으면 날이 바뀌어도 새 카드를 만들지 않는다.
 export async function ensureTodayCard(db, space, now) {
+  if ((await memberCount(db, space.id)) < 2) {
+    const any = await db.prepare('SELECT 1 FROM cards WHERE space_id = ? LIMIT 1').bind(space.id).first()
+    if (any) return null
+  }
   return arriveServiceCard(db, space, now, { mode: 'daily' })
 }
 
@@ -219,6 +246,7 @@ export async function cardViewFor(db, card, member, now) {
       category: card.category,
       arrivedAt: card.arrived_at,
       closesAt: card.closes_at,
+      paused: isPaused(card), // 상대가 들어오기 전: 24시간이 아직 시작되지 않음
       status: cardStatus(card, now),
       question: card.kind === 'heart' ? q : publicQuestion(q),
     },

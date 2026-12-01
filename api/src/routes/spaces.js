@@ -2,8 +2,8 @@ import { Hono } from 'hono'
 import { fail, readJson } from '../lib/http.js'
 import { hashToken, newInviteCode, newToken, requireMember } from '../lib/auth.js'
 import { getNow } from '../lib/time.js'
-import { withDailyLimit } from '../lib/cards.js'
-import { dayKey, nextReset } from '../lib/schedule.js'
+import { startPausedCards, withDailyLimit } from '../lib/cards.js'
+import { START_LEVEL, dayKey, nextReset } from '../lib/schedule.js'
 
 const RELATIONS = ['couple', 'married', 'parent_child']
 const FAITH = ['both', 'one_side', 'none']
@@ -73,10 +73,11 @@ export async function createSpace(c, { nickname, relation, options }) {
     try {
       await db
         .prepare(
-          `INSERT INTO spaces (id, relation, invite_code, faith, diff_church, kids, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO spaces (id, relation, invite_code, faith, diff_church, kids, current_level, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         )
-        .bind(spaceId, relation, newInviteCode(), opt.faith, opt.diffChurch, opt.kids, now)
+        // 관계의 시작 단계에서 출발한다(부부는 2단계)
+        .bind(spaceId, relation, newInviteCode(), opt.faith, opt.diffChurch, opt.kids, START_LEVEL[relation], now)
         .run()
     } catch (e) {
       if (String(e.message).includes('UNIQUE')) continue
@@ -101,6 +102,8 @@ export async function joinSpace(c, { inviteCode, nickname }) {
   if (n >= 2) return { error: [409, 'SPACE_FULL', '이미 두 사람이 함께하고 있는 공간이에요.'] }
   const { token, member } = await addMember(db, space.id, nickname, now)
   await addEvent(db, space.id, member.id, 'partner_joined', null, now)
+  // 상대가 들어온 순간을 첫 카드의 도착 시각으로: 멈춰 있던 24시간이 지금부터 시작된다
+  await startPausedCards(db, space.id, now)
   return { token, member: { id: member.id, nickname }, space: spaceView(space, member.id) }
 }
 
