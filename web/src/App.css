@@ -611,6 +611,9 @@
 /* 사이 안 머리글: [‹ 우편함] · 사이 이름(별칭 또는 "상대 · 관계") · 알림·기록·옵션 (16단계) */
 .mailbox-back {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   flex: none;
   padding-left: 0;
   color: var(--ink);
@@ -1432,10 +1435,17 @@
   }
 
   /* 공간 머리글은 확대 상자 밖에 있으므로 글자를 직접 키운다 */
+  .space-header-wrap {
+    flex: none;
+    padding: 0 20px;
+  }
   .space-header {
     flex: none;
     padding: 14px 20px;
     font-size: 18px;
+  }
+  .space-header-wrap .space-header {
+    padding: 14px 0 4px;
   }
 
   /* 화면 본문: 머리글을 뺀 남은 높이를 채우고, 내용 묶음(카드·버튼)을 세로 가운데에.
@@ -1570,4 +1580,292 @@
   font-size: 20px;
   font-weight: 700;
   color: var(--accent);
+}
+
+/* ════════════ 17단계 디자인 개편: 픽셀 도장이 찍힌 종이 엽서 ════════════
+   읽고 쓰는 곳(질문·답장·버튼·안내)은 종이처럼, 보고 즐기는 곳(우표·인장·연출)만 픽셀.
+   글자에는 opacity를 쓰지 않는다(연출의 나타남도 위치 이동만). prefers-reduced-motion이면 연출 없이 바로 보여 준다. */
+
+.pixel {
+  display: block;
+  flex: none;
+  image-rendering: pixelated;
+}
+.screen-title.gm-24 {
+  font-size: 24px;
+  font-weight: 400;
+}
+
+/* 머리글 둘째 줄: 엽서 진행 막대 */
+.space-header-wrap {
+  border-bottom: 1px solid var(--line);
+}
+.space-header-wrap .space-header {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+.space-progress {
+  display: flex;
+  justify-content: center;
+  padding: 0 0 10px;
+}
+.postcard-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.progress-cells {
+  display: flex;
+  gap: 2px;
+}
+.progress-cells i {
+  display: block;
+  width: 7px;
+  height: 10px;
+  background: var(--line);
+}
+.progress-cells i.on {
+  background: var(--seal);
+}
+.postcard-progress.is-small .progress-cells i {
+  width: 5px;
+  height: 8px;
+}
+.progress-done {
+  color: var(--seal-press);
+}
+
+/* 하트 프로필(인장 색 테두리) */
+.heart-profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 2px solid;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+/* 도착 봉투 */
+.envelope-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  text-align: center;
+}
+.envelope {
+  position: relative;
+  width: 240px;
+  margin: 8px 0 16px;
+}
+.envelope svg {
+  display: block;
+}
+.envelope-seal {
+  position: absolute;
+  left: 50%;
+  top: 62px;
+  transform: translateX(-50%);
+}
+.envelope-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.envelope-sub {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* 픽셀 테두리 질문 엽서 */
+.postcard {
+  position: relative;
+  margin: 4px 2px 26px;
+  padding: 16px 18px 26px;
+  background: var(--paper);
+  box-shadow: var(--pixel-border);
+}
+.postcard-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.postcard-to {
+  padding-top: 4px;
+  color: var(--muted);
+}
+.postcard-chips {
+  margin: 6px 0 4px;
+}
+/* 엽서 위 칩: 연한 바탕 + 고동 글씨(밝은 색은 바탕에만) */
+.postcard .chip-cat {
+  background: var(--terracotta-soft);
+  color: var(--ink);
+}
+.postcard-question {
+  margin: 12px 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+.postcard-heart {
+  position: absolute;
+  left: 16px;
+  bottom: 10px;
+}
+.postcard.is-compact {
+  margin-bottom: 20px;
+  padding: 12px 14px 14px;
+}
+.postcard.is-compact .postcard-question {
+  margin: 6px 0 0;
+  font-size: 17px;
+  text-align: left;
+}
+
+/* 답장 = 말풍선 대화: 상대 왼쪽(엽서 종이색), 나 오른쪽(연한 테라코타) */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 4px 0 18px;
+}
+.chat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.chat-row.is-me {
+  flex-direction: row-reverse;
+}
+.bubble {
+  position: relative;
+  max-width: 78%;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px 16px 16px 4px;
+  background: var(--paper);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.chat-row.is-me .bubble {
+  border-color: var(--terracotta-soft);
+  border-radius: 16px 16px 4px 16px;
+  background: var(--terracotta-soft);
+}
+.bubble p {
+  margin: 0;
+}
+.bubble .answer-note {
+  margin-top: 4px;
+}
+.bubble-note {
+  margin-top: 4px !important;
+  color: var(--seal-press);
+  font-size: 13px;
+}
+.bubble.is-waiting p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.bubble.is-sealed {
+  width: 70%;
+  min-height: 64px;
+}
+/* 봉인된 상대 답장: 흐리게 가린 '빈 막대'(상대 답 내용은 들어 있지 않다) */
+.sealed-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0;
+  filter: blur(3px);
+}
+.sealed-bars i {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: #c9bfb2;
+}
+.bubble-seal {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  width: 30px;
+  height: 30px;
+}
+.seal-half {
+  position: absolute;
+  inset: 0;
+}
+.is-breaking .seal-left {
+  animation: seal-crack-left 0.6s steps(5) forwards;
+}
+.is-breaking .seal-right {
+  animation: seal-crack-right 0.6s steps(5) forwards;
+}
+@keyframes seal-crack-left {
+  to {
+    transform: translate(-10px, 16px) rotate(-30deg);
+    visibility: hidden;
+  }
+}
+@keyframes seal-crack-right {
+  to {
+    transform: translate(10px, 16px) rotate(30deg);
+    visibility: hidden;
+  }
+}
+.anim-stamp {
+  animation: seal-stamp 0.3s steps(3);
+}
+@keyframes seal-stamp {
+  from {
+    transform: scale(1.7);
+  }
+}
+.anim-rise {
+  animation: rise 0.4s ease-out;
+}
+@keyframes rise {
+  from {
+    transform: translateY(10px);
+  }
+}
+
+/* 우리의 책 풍경 자리(이미지 에셋 전, 8색 단순 그림) */
+.book-scene {
+  position: relative;
+  margin: 12px 2px 22px;
+  box-shadow: var(--pixel-border);
+}
+.book-scene-art {
+  width: 100%;
+  height: auto;
+}
+.book-scene-label {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 8px;
+  background: var(--paper);
+  box-shadow: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise,
+  .anim-stamp {
+    animation: none;
+  }
+  .is-breaking {
+    display: none;
+  }
+  .btn {
+    transition: none;
+  }
 }

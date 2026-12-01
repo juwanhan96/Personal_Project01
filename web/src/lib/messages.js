@@ -366,3 +366,29 @@ export const LINK_OTHERS_COPY = {
   done: (n) => `사이 ${n}개를 계정에 묶었어요.`,
   failed: (n) => `사이 ${n}개는 묶지 못했어요(상대와 같은 계정이거나 계정의 사이가 5개예요).`,
 }
+
+// ───────────── 엽서 한 장의 흐름 (17단계 디자인 개편) ─────────────
+
+export const POSTCARD_COPY = {
+  title: '오늘의 엽서',
+  pastTitle: '지난 엽서',
+  arrived: '오늘의 엽서가 도착했어요',
+  arrivedBonus: '한 장 더 도착했어요',
+  heartSub: '다음 대화에 남긴 이야기예요',
+  together: (name) => `${name}님과 함께 열어 보는 엽서예요`,
+  alone: '상대가 들어오면 함께 열어 보는 엽서예요',
+  open: '▶ 엽서 열기',
+  windowHint: '엽서가 도착한 때부터 24시간 동안 답장할 수 있어요.',
+  pausedHint: '상대가 들어오면 24시간이 시작돼요. 먼저 답장해 둘 수 있어요.',
+  onlyMe: '지금은 나만 볼 수 있어요',
+  writing: (name) => `${name}님이 답장을 쓰는 중이에요`,
+  partnerMissed: (name) => `${name}님은 이번 엽서에 답장하지 않았어요`,
+  sealedLabel: (name) => `${name}님의 답장이 봉인된 채 도착했어요`,
+  waitBoth: '두 사람의 답장이 모이면 함께 열 수 있어요',
+  partnerArrived: (name) => `${name}님의 답장이 도착했어요`,
+  openBoth: '▶ 서로의 답장 열기',
+  closedNoAnswer: '이번 엽서는 여기까지. 답장할 수 있는 24시간이 지났어요.',
+  closedPartner: '이번 엽서는 여기까지. 내 답장은 나만 다시 볼 수 있어요.',
+  loading: '엽서를 불러오는 중이에요…',
+  loadFailed: '엽서를 불러오지 못했어요.',
+}

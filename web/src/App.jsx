@@ -460,6 +460,7 @@ export default function App() {
         onLogin={linked ? null : () => setLoginOpen(true)}
         onMailbox={goMailbox}
         otherNews={otherNews}
+        storyCount={me.storyCount ?? 0}
       />
       <NoticeToast notice={toast} onDone={markSeen} />
       <main className="screen">
@@ -481,7 +482,14 @@ export default function App() {
             <RecordsScreen key={token} token={token} onBack={() => setTab('card')} />
           ) : (
             <>
-              <CardScreen key={token} token={token} spaceId={me.space.id} partnerName={me.partner?.nickname} />
+              <CardScreen
+                key={token}
+                token={token}
+                spaceId={me.space.id}
+                partnerName={me.partner?.nickname}
+                myName={me.member.nickname}
+                storyCount={me.storyCount ?? 0}
+              />
               {!linked && <LoginNudge token={token} />}
               <button type="button" className="story-link" onClick={() => setTab('records')}>
                 ♥ {RECORD_COPY.homeLink(me.storyCount ?? 0)} →

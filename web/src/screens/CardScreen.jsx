@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiFetch, appNow } from '../lib/api'
 import { emptyDraft, toAnswer } from '../lib/answer'
-import { NEXT_COPY, revealHint } from '../lib/messages'
-import QuestionCard from '../components/QuestionCard'
+import { NEXT_COPY, POSTCARD_COPY, revealHint } from '../lib/messages'
 import AnswerForm from '../components/AnswerForm'
-import AnswerView from '../components/AnswerView'
-import StatusBoard from '../components/StatusBoard'
 import NextCard from '../components/NextCard'
+import Envelope from '../components/postcard/Envelope'
+import PostcardQuestion from '../components/postcard/PostcardQuestion'
+import ChatThread from '../components/postcard/ChatThread'
+import BookPlaceholder from '../components/postcard/BookPlaceholder'
 import HeartNoteBox from '../components/HeartNoteBox'
 
-// 화면은 서버가 준 카드 상태(view)를 그대로 그린다.
+// 화면은 서버가 준 카드 상태(view)를 그대로 그린다. (17단계: 엽서 콘셉트)
+// 도착 봉투 [▶ 엽서 열기] → 픽셀 테두리 질문 엽서 + [▶ 답장 보내기] → 말풍선 대화(상대 답장은 봉인된 빈 막대)
+// → [▶ 서로의 답장 열기]로 인장이 깨지며 공개 → 아래 '우리의 책' 풍경 자리.
 // - 상대 답은 view.partner.answer가 있을 때만 보인다(공개 조건은 서버가 판단)
 // - 다음 카드를 열 수 있는지는 view.day.canOpenNext(하루 N장·지금 카드 상태는 서버가 판단)
 
@@ -48,7 +51,8 @@ function formatRemaining(ms) {
   return h > 0 ? `${h}시간 ${m}분 남았어요` : `${m}분 남았어요`
 }
 
-export default function CardScreen({ token, spaceId, partnerName }) {
+export default function CardScreen({ token, spaceId, partnerName, myName, storyCount = 0 }) {
+  const [justOpened, setJustOpened] = useState(null) // 방금 [서로의 답장 열기]를 누른 엽서 id(인장이 깨지는 연출은 한 번만)
   const [view, setView] = useState(null)
   const [viewingId, setViewingId] = useState(null) // null = 지금 카드, 아니면 아직 답할 수 있는 지난 카드
   const [reloadKey, setReloadKey] = useState(0) // '지금 카드'를 다시 불러올 때 올린다
@@ -115,7 +119,10 @@ export default function CardScreen({ token, spaceId, partnerName }) {
     })
 
   const submit = () => act(`/api/cards/${view.card.id}/answers`, toAnswer(view.card.question, cardUi.draft))
-  const open = () => act(`/api/cards/${view.card.id}/open`)
+  const open = () => {
+    setJustOpened(view.card.id)
+    return act(`/api/cards/${view.card.id}/open`)
+  }
   const chooseDepth = (choice) => act(`/api/cards/${view.card.id}/depth`, { choice })
 
   // 속마음 남기기·고치기·지우기. 성공하면 true(쓰던 글을 비운다). 지금 보고 있는 카드를 다시 받아 myNote를 갱신한다.
@@ -171,9 +178,8 @@ export default function CardScreen({ token, spaceId, partnerName }) {
   const flipped = Boolean(mine) || cardUi.flipped
   const bothAnswered = card?.status === 'answered'
   const closed = card?.status === 'closed'
-  const them = partnerName ? `${partnerName}님` : '상대'
-  const themSubject = partnerName ? `${partnerName}님이` : '상대가'
   const revealed = Boolean(mine && view.me.opened && view.partner.answer)
+  const names = [myName, partnerName ?? '상대'].filter(Boolean).join(' · ')
 
   return (
     <>
@@ -184,7 +190,7 @@ export default function CardScreen({ token, spaceId, partnerName }) {
       )}
 
       <div className="screen-head">
-        <p className="screen-title">{viewingId ? '지난 카드' : '오늘의 카드'}</p>
+        <p className="screen-title gm gm-24">{viewingId ? POSTCARD_COPY.pastTitle : POSTCARD_COPY.title}</p>
         {card && !bothAnswered && (
           <p className="timer">{card.paused ? NEXT_COPY.pausedTimer : `⏳ ${formatRemaining(card.closesAt - now)}`}</p>
         )}
@@ -198,19 +204,13 @@ export default function CardScreen({ token, spaceId, partnerName }) {
       )}
 
       {!card ? (
-        <p className="empty">{error ? '카드를 불러오지 못했어요.' : '카드를 불러오는 중이에요…'}</p>
+        <p className="empty">{error ? POSTCARD_COPY.loadFailed : POSTCARD_COPY.loading}</p>
+      ) : !flipped && !closed ? (
+        // 도착: 봉투 + [▶ 엽서 열기]
+        <Envelope question={card.question} bonus={card.bonus} partnerName={partnerName} paused={card.paused} onOpen={() => setCardUi({ flipped: true })} />
       ) : (
         <>
-          <QuestionCard question={card.question} flipped={flipped} compact={revealed} bonus={card.bonus} />
-
-          {!flipped && !closed && (
-            <div className="stack">
-              <button type="button" className="btn btn-primary" onClick={() => setCardUi({ flipped: true })}>
-                카드 뒤집기
-              </button>
-              <p className="hint">{card.paused ? NEXT_COPY.pausedHint : '카드가 도착한 때부터 24시간 동안 답할 수 있어요.'}</p>
-            </div>
-          )}
+          <PostcardQuestion question={card.question} bonus={card.bonus} names={names} compact={Boolean(mine)} />
 
           {flipped && !mine && !closed && (
             <AnswerForm
@@ -222,40 +222,42 @@ export default function CardScreen({ token, spaceId, partnerName }) {
             />
           )}
 
-          {closed && !mine && (
-            <div className="stack">
-              <p className="notice">답할 수 있는 24시간이 지나 카드가 닫혔어요.</p>
-            </div>
+          {closed && !mine && <p className="notice closing">{POSTCARD_COPY.closedNoAnswer}</p>}
+
+          {mine && (
+            <ChatThread
+              question={card.question}
+              mine={mine}
+              partner={view.partner}
+              opened={view.me.opened}
+              justOpened={justOpened === card.id}
+              partnerName={partnerName}
+              closed={closed}
+            />
           )}
 
           {mine && !view.me.opened && (
             <div className="stack">
-              <AnswerView question={card.question} answer={mine} title="내 답 · 지금은 나만 볼 수 있어요" />
               {closed ? (
-                <p className="notice">{themSubject} 답하지 않아 카드가 닫혔어요. 내 답은 나만 다시 볼 수 있어요.</p>
+                <p className="notice closing">{POSTCARD_COPY.closedPartner}</p>
               ) : (
                 <>
-                  <StatusBoard mine theirs={view.partner.submitted} partnerName={partnerName} />
-                  <button type="button" className="btn btn-primary" disabled={!bothAnswered || busy} onClick={open}>
-                    서로의 답 열어보기
-                  </button>
-                  <p className="hint">
-                    {bothAnswered
-                      ? '두 사람 모두 답했어요. 서로의 답을 열어 볼까요?'
-                      : `${them}도 답을 제출하면 함께 열어볼 수 있어요.`}
-                  </p>
+                  <p className="hint">{bothAnswered ? POSTCARD_COPY.partnerArrived(partnerName ?? '상대') : POSTCARD_COPY.waitBoth}</p>
+                  {bothAnswered && (
+                    <button type="button" className="btn btn-primary" disabled={busy} onClick={open}>
+                      {POSTCARD_COPY.openBoth}
+                    </button>
+                  )}
                 </>
               )}
             </div>
           )}
 
           {revealed && (
-            <div className="stack reveal">
-              <p className="reveal-title">서로의 답이 열렸어요</p>
-              <AnswerView question={card.question} answer={mine} title="내 답" />
-              <AnswerView question={card.question} answer={view.partner.answer} title={`${them}의 답`} tone="them" />
+            <>
               <p className="hint">{revealHint(card.question, mine, view.partner.answer)}</p>
-            </div>
+              <BookPlaceholder storyCount={storyCount} />
+            </>
           )}
 
           {/* 카드를 마친 뒤 '다음 카드' 자리: 서버의 follow 값 하나로 두 사람 화면을 똑같이 */}
