@@ -8,11 +8,13 @@ const LIMIT = 5
 
 // 박스 모양: 서버 목록 응답의 상태 기준
 // - mine   내 차례(새 카드 / 상대 답장 도착 / 둘 다 답해 열어볼 수 있음): 진한 테두리 + 연한 분홍 배경 + 글자 뱃지
-// - calm   상대 차례 · 다음 카드 열 수 있음 · 오늘은 여기까지: 회색 테두리, 바탕색
+// - next   다음 카드를 열 수 있음(중간 단계): 얇은 테라코타 테두리(1px), 바탕색, 뱃지 없음
+// - calm   상대 차례 · 오늘은 여기까지: 회색 테두리, 바탕색
 // - invite 상대가 아직 안 들어옴: 회색 점선 테두리
 // 회색 상태도 글자는 흐리게 하지 않는다(테두리·배경만 차분하게).
 function tone(status) {
   if (MAILBOX_COPY.badge[status]) return 'mine'
+  if (status === 'can_open') return 'next'
   return status === 'waiting_partner' ? 'invite' : 'calm'
 }
 

@@ -1489,6 +1489,12 @@
   border-color: var(--accent);
   background: #fff6f3;
 }
+/* 다음 카드를 열 수 있음: 내 차례와 회색 사이의 중간 단계. 테두리가 1px 얇아진 만큼 안쪽 여백으로 크기를 맞춘다 */
+.mailbox-row.is-next {
+  border-width: 1px;
+  border-color: var(--accent);
+  padding: 1px;
+}
 .mailbox-row.is-invite {
   border-style: dashed;
 }
