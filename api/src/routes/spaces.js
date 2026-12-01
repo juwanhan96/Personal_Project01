@@ -218,6 +218,7 @@ async function mailboxItem(db, member, now) {
     hasNews: ['new_card', 'partner_answered', 'answers_ready'].includes(status), // 내 차례
     lastActivityAt: Math.max(activity?.at ?? 0, space.created_at),
     linked: Boolean(member.user_id), // 이 사이의 내 자리가 계정에 묶였는지(기기 주인에게만)
+    storyCount: await storyCount(db, member.space_id), // 우편함의 작은 엽서 진행 막대(기기 주인에게만)
   }
 }
 

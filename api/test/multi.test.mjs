@@ -102,6 +102,7 @@ test('상대는 내 다른 사이를 알 수 없다: A가 B와 커플, A가 C와
   const mine = (await list([a1.token, a2.token])).data.items
   assert.deepEqual(mine.map((x) => x.partnerName), ['민준', '엄마'])
   assert.deepEqual(mine.map((x) => x.alias), [alias1, alias2])
+  assert.deepEqual(mine.map((x) => x.storyCount), [1, 1], '우편함 진행 막대용 엽서 수(내 기기 응답에만)')
   assert.ok(mine.every((x) => typeof x.hasNews === 'boolean'))
 
   const bAll = await everything(b.token)
@@ -153,6 +154,10 @@ test('상대는 내 다른 사이를 알 수 없다: A가 B와 커플, A가 C와
       assert.ok(!JSON.stringify(all[key]).includes('hasNews'), `${who}의 ${key} 응답에 소식 정보가 있음`)
     }
     assert.equal(all.list.items.length, 1, `${who}의 목록에는 자기 사이 하나뿐`)
+    assert.equal(all.list.items[0].storyCount, 1, `${who}의 목록 엽서 수는 자기 사이 것만`)
+    for (const key of ['me', 'card', 'records', 'account']) {
+      assert.ok(!JSON.stringify(all[key]).includes('"storyCount":2'), `${who}의 ${key}에 A의 두 사이를 합친 수가 있음`)
+    }
   }
 })
 

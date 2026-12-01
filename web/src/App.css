@@ -1869,3 +1869,61 @@
     transition: none;
   }
 }
+
+/* ── 우편함: 엽서 4종(17단계). 상태 → 모양은 MailboxScreen의 tone() ── */
+.mailbox-logo.gm-24 {
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.mailbox-row {
+  position: relative;
+  border-radius: 4px;
+}
+.mailbox-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 4px 0 0 4px;
+}
+.mailbox-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mailbox-main .mailbox-meta {
+  margin-top: 0;
+}
+.mailbox-mark {
+  flex: none;
+  align-self: flex-start;
+}
+/* 우표가 붙은 새 엽서 */
+.mailbox-row.is-mine {
+  border-color: var(--seal);
+  background: var(--terracotta-soft);
+}
+.mailbox-row.is-mine .mailbox-badge {
+  background: var(--paper);
+  color: var(--seal-press);
+}
+/* 뜯어 둔 엽서: 위쪽 절취선 */
+.mailbox-row.is-next {
+  border-color: var(--terracotta);
+  background:
+    repeating-linear-gradient(90deg, var(--terracotta) 0 4px, transparent 4px 8px) top / 100% 2px no-repeat,
+    var(--paper);
+}
+/* 봉인된 채 기다리는 엽서 */
+.mailbox-row.is-calm {
+  background: var(--paper);
+}
+/* 아직 주소가 비어 있는 엽서 */
+.mailbox-row.is-invite {
+  background: var(--bg);
+}
+.mailbox-pencil {
+  border-radius: 0 4px 4px 0;
+}
