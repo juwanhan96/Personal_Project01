@@ -1,17 +1,11 @@
 import { useProviders } from '../lib/useProviders'
 import { ACCOUNT_COPY, PROVIDER_LABELS } from '../lib/messages'
 
-// 카카오 공식 말풍선 심볼(#000000). 카카오 디자인 가이드: 컨테이너 #FEE500, 심볼 #000000, 레이블 #000000 85%,
-// 심볼 없는 버튼은 쓰지 않는다. 카카오디벨로퍼스 [도구] > [리소스 다운로드] > [카카오 로그인]의 심볼과 같은 모양.
+// 카카오 공식 말풍선 심볼: 카카오디벨로퍼스 [리소스 다운로드] > [카카오 로그인] SVG에서 심볼만 옮긴 파일(public/brand/kakao).
+// 디자인 가이드: 컨테이너 #FEE500, 심볼 #000000, 레이블 #000000 85%, 심볼 없는 버튼 금지.
+// 크기·간격은 공식 46px 버튼 비율 그대로(심볼 13px, 글자와 8px).
 export function KakaoSymbol() {
-  return (
-    <svg className="login-symbol" width="18" height="18" viewBox="0 0 18 18" aria-hidden focusable="false">
-      <path
-        fill="#000000"
-        d="M9 1.5C4.58 1.5 1 4.32 1 7.8c0 2.24 1.49 4.21 3.73 5.33-.16.58-.6 2.18-.69 2.52-.11.43.16.42.33.31.14-.09 2.17-1.47 3.04-2.07.52.08 1.05.12 1.59.12 4.42 0 8-2.82 8-6.3S13.42 1.5 9 1.5Z"
-      />
-    </svg>
-  )
+  return <img className="login-symbol is-kakao-symbol" src="/brand/kakao/kakao_symbol.svg" width="13" height="13" alt="" />
 }
 
 // Google 공식 'G' 로고(4색, 변형 금지). Google 로그인 브랜딩 가이드의 버튼 모양을 따른다.
@@ -26,14 +20,11 @@ export function GoogleG() {
   )
 }
 
-// 네이버 'N' 심볼(흰색, 비율·모양 변형 금지). 네이버 로그인 BI: 바탕 NAVER Green #03C75A, 흰 N 로고, 레이블 흰색.
-// 네이버 디벨로퍼스 공식 리소스로 바꿀 때는 이 컴포넌트만 공식 파일(<img>)로 교체한다.
+// 네이버 'N' 심볼: 네이버 디벨로퍼스 공식 리소스(NAVER_login_KR, Light green center H56)에서 N만 잘라
+// 흰색·투명 바탕으로 저장한 파일(public/brand/naver). 모양·비율은 바꾸지 않는다.
+// 크기는 공식 버튼 비율(높이 56px에 N 18px → 46px 버튼에 약 15px, 글자와 8px).
 export function NaverN() {
-  return (
-    <svg className="login-symbol is-naver-n" width="14" height="14" viewBox="0 0 20 20" aria-hidden focusable="false">
-      <path fill="#FFFFFF" d="M13.56 10.7 6.17 0H0v20h6.44V9.3L13.83 20H20V0h-6.44z" />
-    </svg>
-  )
+  return <img className="login-symbol is-naver-n" src="/brand/naver/naver_symbol_white.png" width="16" height="16" alt="" />
 }
 
 // 실제 소셜 로그인 버튼(공식 모양). label로 카카오 문구를 상황에 맞게 바꿀 수 있다("카카오로 계속하기" 등).

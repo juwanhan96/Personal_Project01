@@ -31,3 +31,6 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# 로그인 버튼 공식 리소스 원본(압축 파일, 필요한 심볼만 web/public/brand/로 옮김)
+resources/

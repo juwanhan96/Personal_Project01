@@ -1199,11 +1199,10 @@
   background: #03c75a;
   color: #fff;
 }
-.btn-login .is-naver-n {
-  width: 14px;
-  height: 14px;
-  margin: 0 2px;
+.btn-login .login-symbol {
+  display: block;
 }
+/* 공식 리소스 비율: 카카오 46px 버튼에 심볼 13px, 네이버 N은 약 15px(파일 가장자리 여유 포함 16px) */
 .login-note {
   margin: 0;
   font-size: 12px;
@@ -1218,9 +1217,18 @@
   border-radius: 10px;
   font-size: 13px;
 }
+/* 작은 버튼(36px)도 46px 버튼과 같은 비율로 줄인다 */
 .btn-login.is-small .login-symbol {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
+}
+.btn-login.is-small .is-kakao-symbol {
+  width: 10px;
+  height: 10px;
+}
+.btn-login.is-small .is-naver-n {
+  width: 12px;
+  height: 12px;
 }
 .account-box {
   padding: 12px 14px;
