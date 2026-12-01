@@ -8,7 +8,11 @@
     // 쉼표로 여러 개. 배포 주소가 정해지면 추가한다.
     "CORS_ORIGINS": "http://localhost:5173,https://sai-us.juwanhan96.workers.dev",
     // 개발 도구(/api/dev, X-Debug-Now 시각 주입). 배포에서는 꺼 둔다. 로컬은 .dev.vars에서 1로 켠다.
-    "DEV_TOOLS": "0"
+    "DEV_TOOLS": "0",
+    // 간편 로그인(12단계): API 주소(Better Auth 콜백 기준)와 로그인 뒤 돌아갈 화면 주소. 로컬은 .dev.vars에서 덮어쓴다.
+    // 키와 Secret(BETTER_AUTH_SECRET, KAKAO_*, GOOGLE_*, NAVER_*)은 여기에 두지 않고 "npx wrangler secret put 이름"으로 넣는다.
+    "BETTER_AUTH_URL": "https://sai-us-api.juwanhan96.workers.dev",
+    "WEB_URL": "https://sai-us.juwanhan96.workers.dev"
   },
   "d1_databases": [
     {

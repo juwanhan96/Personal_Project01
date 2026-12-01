@@ -2,9 +2,11 @@ import { Hono } from 'hono'
 import { requireMember } from '../lib/auth.js'
 import { getNow } from '../lib/time.js'
 import { DAY } from '../lib/schedule.js'
-import { cardQuestion, cardStatus } from '../lib/cards.js'
+import { cardQuestion, cardStatus, getCardInSpace } from '../lib/cards.js'
 import { publicQuestion } from '../lib/questions.js'
 import { purgeAtFor, storyCount } from '../lib/records.js'
+import { fail } from '../lib/http.js'
+import { accountView } from './account.js'
 
 // 답변 기록: 지난 카드 목록 (CLAUDE.md '답변 기록')
 // - 한 명이라도 답하지 않은 카드: 내 답만
@@ -30,7 +32,7 @@ records.get('/', async (c) => {
   const db = c.env.DB
   const member = c.get('member')
   const now = getNow(c)
-  const [{ results: cards }, { results: answers }, partner, notes] = await Promise.all([
+  const [{ results: cards }, { results: answers }, partner, notes, saved] = await Promise.all([
     db
       .prepare(
         `SELECT * FROM cards WHERE space_id = ? AND arrived_at <= ?
@@ -45,7 +47,17 @@ records.get('/', async (c) => {
       .all(),
     db.prepare('SELECT id, nickname FROM members WHERE space_id = ? AND id <> ?').bind(member.space_id, member.id).first(),
     db.prepare('SELECT id, author_id FROM heart_notes WHERE space_id = ?').bind(member.space_id).all(),
+    db
+      .prepare('SELECT s.card_id, s.member_id FROM saved_cards s JOIN cards c ON c.id = s.card_id WHERE c.space_id = ?')
+      .bind(member.space_id)
+      .all(),
   ])
+  // 로그인해서 저장한 카드: 누구든 저장했으면 30일 삭제에서 빠진다(서로 공개된 상대의 답도 함께 보관)
+  const savedBy = new Map()
+  for (const s of saved.results) {
+    if (!savedBy.has(s.card_id)) savedBy.set(s.card_id, new Set())
+    savedBy.get(s.card_id).add(s.member_id)
+  }
   const byCard = new Map()
   for (const a of answers) {
     if (!byCard.has(a.card_id)) byCard.set(a.card_id, [])
@@ -57,8 +69,9 @@ records.get('/', async (c) => {
     const list = byCard.get(card.id) ?? []
     const mine = list.find((a) => a.member_id === member.id) ?? null
     const theirs = list.find((a) => a.member_id !== member.id) ?? null
-    const purgeAt = purgeAtFor(card)
-    const purged = now >= purgeAt
+    const keep = savedBy.has(card.id)
+    const purgeAt = keep ? null : purgeAtFor(card)
+    const purged = !keep && now >= purgeAt
     const both = Boolean(card.both_answered_at)
     // ★ 공개 규칙(카드 화면 cardViewFor와 같음)
     const canSeeTheirs = both && Boolean(mine?.opened_at)
@@ -85,7 +98,8 @@ records.get('/', async (c) => {
       purgeAt,
       purged,
       // 삭제 하루 전(D-1) 카드에만 경고. 다른 날짜에는 카드별 경고를 띄우지 않는다
-      dMinus1: !purged && now >= purgeAt - DAY,
+      dMinus1: !keep && !purged && now >= purgeAt - DAY,
+      saved: Boolean(savedBy.get(card.id)?.has(member.id)), // 내가 내 계정에 저장했는지
       me: { answer: answerOut(mine, purged), opened: Boolean(mine?.opened_at) },
       partner: {
         submitted: Boolean(theirs),
@@ -95,7 +109,29 @@ records.get('/', async (c) => {
     }
   })
 
-  return c.json({ storyCount: await storyCount(db, member.space_id), partnerName: partner?.nickname ?? null, items })
+  return c.json({
+    storyCount: await storyCount(db, member.space_id),
+    partnerName: partner?.nickname ?? null,
+    account: await accountView(db, member),
+    items,
+  })
+})
+
+// [내 계정에 저장하기]: 로그인(계정 연결)한 사람만. 저장한 카드는 30일 삭제에서 빠진다
+records.post('/:cardId/save', async (c) => {
+  const member = c.get('member')
+  if (!member.user_id) return fail(c, 403, 'LOGIN_REQUIRED', '저장하려면 먼저 로그인해 주세요.')
+  const card = await getCardInSpace(c.env.DB, c.req.param('cardId'), member.space_id)
+  if (!card) return fail(c, 404, 'CARD_NOT_FOUND', '카드를 찾을 수 없어요.')
+  await c.env.DB.prepare('INSERT OR IGNORE INTO saved_cards (member_id, card_id, saved_at) VALUES (?, ?, ?)')
+    .bind(member.id, card.id, getNow(c))
+    .run()
+  return c.json({ saved: true })
+})
+
+records.delete('/:cardId/save', async (c) => {
+  await c.env.DB.prepare('DELETE FROM saved_cards WHERE member_id = ? AND card_id = ?').bind(c.get('member').id, c.req.param('cardId')).run()
+  return c.json({ saved: false })
 })
 
 export default records

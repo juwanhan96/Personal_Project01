@@ -44,6 +44,13 @@
 - **간편 로그인은 선택**: 카카오·구글·네이버. `[내 계정에 저장하기]`를 누를 때 로그인한다. 비회원 기록은 로그인하면 그대로 계정에 이어진다(익명 → 소셜 계정 연결).
 - 카카오는 이메일 없이 회원번호·닉네임만 받는다. 네이버는 '개발중' 상태라 등록한 테스트 아이디로만 로그인된다.
 - 소셜 로그인은 배포 주소가 정해진 뒤 리다이렉트 주소를 등록해 붙인다. 순서: 카카오 → 구글 → 네이버.
+- (12단계에서 확정) 구조: 서비스의 신원은 **참여 토큰**(비회원 = 익명 사용자 역할). Better Auth는 소셜 로그인(OAuth)만 맡고, 로그인한 계정을 `members.user_id`에 연결한다. Better Auth의 anonymous 플러그인은 쓰지 않는다(참여 토큰과 익명 사용자가 둘로 겹치므로). 연결이 끝나면 Better Auth 세션은 바로 지우고, 로그인 상태도 계속 헤더 토큰(쿠키 아님).
+  - 다른 기기에서 로그인하면 같은 참여 정보에 **그 기기용 토큰을 하나 더** 발급(`member_tokens`). 처음 기기도 그대로 쓴다. 토큰은 주소창에 싣지 않고 5분짜리 일회용 코드로 넘긴다.
+  - 같은 공간의 상대가 이미 같은 소셜 계정을 쓰면 연결하지 않는다. 이미 다른 계정에 연결된 기기는 다른 계정으로 바꾸지 않는다.
+  - 카카오는 `profile_nickname`만 요청한다. Better Auth가 계정마다 이메일을 요구해서 회원번호로 만든 내부용 주소(`kakao-{회원번호}@users.sai.invalid`)를 넣는다. 네이버도 이메일 동의가 없으면 같은 방식.
+  - Redirect URI: `https://sai-us-api.juwanhan96.workers.dev/api/auth/callback/{kakao|google|naver}`, 로컬 `http://localhost:8787/api/auth/callback/{…}`
+  - 키·Secret(`BETTER_AUTH_SECRET`, `KAKAO_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `NAVER_CLIENT_ID/SECRET`)은 사용자가 직접 `api/.dev.vars`와 `npx wrangler secret put`으로 넣는다. Client ID가 설정된 제공자만 버튼이 보인다.
+  - `[내 계정에 저장하기]`는 로그인한 사람만. 로그인 전에 누르면 로그인하러 갔다가 돌아와 그 카드를 저장한다. 저장한 카드는 두 사람 모두에게서 30일 삭제에서 빠진다(서로 공개된 상대의 답도 함께 보관).
 - 클라이언트 ID·시크릿은 `.dev.vars`와 Cloudflare 시크릿으로만 관리하고 커밋하지 않는다.
 
 ## 관계 유형 (확정)
@@ -171,7 +178,7 @@
    - 남은 것: 10단계 답변 기록에서 지난 속마음 카드도 함께 보여 주기
 10. 답변 기록과 30일 자동 삭제 (안내 문구, "우리가 나눈 이야기 N개" 카운트) (완료, 배포됨) — 시작 전에 카드 규칙 11(보너스 카드, 마이그레이션 0004) 추가. API `GET /api/records`(`api/src/routes/records.js`), 삭제·이야기 수 `api/src/lib/records.js`(`purgeOldAnswers`, `storyCount`), Worker `scheduled` + `wrangler.jsonc` `triggers.crons ["0 19 * * *"]`(한국 시각 새벽 4시), `GET /api/spaces/me`에 `storyCount`. 개발용 `POST /api/dev/purge`(시각 주입 기준 정리 작업), 개발 모드 구석 도구에 `+30일`·`정리 작업 실행`. 로컬에서 Cron 처리기 확인은 `wrangler dev --test-scheduled` 후 `/__scheduled`. 화면: 머리글 `[기록]`, 홈 아래 "우리가 나눈 이야기 N개 · 기록 보기", `RecordsScreen`. 저장 버튼·로그인 자리는 `RecordsScreen` 카드 아래 주석(12단계). 테스트 `api/test/records.test.mjs`(4개). 배포 DB의 '기록확인A·B' 공간은 Cron 실제 삭제 확인용(다음 새벽 4시 뒤 확인 후 지울 것)
 11. 배포 (직전에 코드 정리·비밀 값 점검) (완료, 2026-12-01) — 배포 전 점검: console.log·debugger 0건, 커밋된 비밀 값 없음, `DEV_TOOLS="0"`, 배포 빌드에 개발 도구 흔적 0건(지울 것 없음). 원격 D1 생성 + 마이그레이션 0001~0003, API·화면 배포, CORS 연결. 배포 주소에서 API 9개·두 브라우저 화면 흐름 확인. 주소와 명령은 위 "기술 조합 · 배포" 참고. 남은 것: GitHub 자동 배포 연결(대시보드), 소셜 로그인 리다이렉트 주소 등록(12단계)
-12. 간편 로그인 (선택 저장, 카카오 → 구글 → 네이버)
+12. 간편 로그인 (선택 저장, 카카오 → 구글 → 네이버) (진행 중: 코드·배포 완료, 콘솔 등록과 키 입력 뒤 실제 로그인 확인 남음) — 시작 전에 이름·주소를 '사이(Sai)'·`sai-us`로 변경(devlog 13). Better Auth 1.7(`api/src/lib/better-auth.js`, D1을 그대로 씀), 경로 `api/src/routes/account.js`(`/api/account/providers·me·ticket·start·finish·redeem`), Better Auth 콜백 `/api/auth/*`. 마이그레이션 0005(Better Auth 테이블, `member_tokens`, `auth_handoffs`). 저장 `POST/DELETE /api/records/:cardId/save`. 화면 `LoginButtons`, `lib/account.js`, 기록 화면 안내·저장 버튼, 시작 화면 "다른 기기에서 쓰던 공간 불러오기". 개발용 `POST /api/dev/fake-login`(로그인 뒤 처리만 시험). 테스트 `api/test/account.test.mjs`(시험용 키를 넣은 두 번째 로컬 API 8788이 있을 때만 실행, 없으면 건너뜀). API 테스트는 파일을 하나씩 차례로 실행(`--test-concurrency=1`, 로컬 서버 두 개가 같은 로컬 DB를 쓰면 잠금이 겹치므로). 네이버는 코드상 키만 넣으면 켜짐
 13. 실사용 점검 (브라우저 두 개 또는 휴대폰 두 대)
 14. 파노라마 (이야기 길 → 구간 완성 시 [이대로 만들기]/[직접 꾸미기], 무응답 24시간 뒤 자동 생성 → 상대에게 자동 공유 → 공유 링크: 누구나 생성·누구나 끄기, 관리 화면). 마감 전에 못 끝내면 이후 이어서.
 15. 여유가 있으면: 하트 프로필, 개인 테마, 카드 애니메이션, 쉬어가기·보관

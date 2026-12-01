@@ -196,3 +196,26 @@ export function formatDate(ms) {
   const w = ['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()]
   return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${w})`
 }
+
+// ───────────── 간편 로그인 (12단계) ─────────────
+export const ACCOUNT_COPY = {
+  guestNotice: '다른 기기에서도 보려면 로그인하세요.', // CLAUDE.md 문구 그대로
+  saveHelp: '저장하면 서로 공개된 상대의 답도 함께 보관돼요.', // CLAUDE.md 문구 그대로
+  save: '내 계정에 저장하기',
+  saved: '저장됨 ✓',
+  unsave: '저장 취소',
+  linkedAs: (provider, name) => `${PROVIDER_NAMES[provider] ?? ''} 계정에 연결됨${name ? ` · ${name}` : ''}`,
+  restoreTitle: '다른 기기에서 쓰던 공간 불러오기',
+  restoreHelp: '이전에 로그인해서 저장해 둔 계정으로 들어가면, 쓰던 공간이 그대로 열려요.',
+  noProviders: '지금은 로그인을 준비하고 있어요.',
+  result: {
+    linked: '계정에 연결했어요. 이제 다른 기기에서도 이 공간을 열 수 있어요.',
+    none: '이 계정에 연결된 공간이 없어요. 먼저 쓰던 기기에서 로그인해 저장해 주세요.',
+    already_linked: '이 기기는 이미 다른 계정에 연결돼 있어요.',
+    partner_account: '상대가 이미 같은 계정으로 연결했어요. 각자 자기 계정으로 로그인해 주세요.',
+    error: '로그인을 마치지 못했어요. 다시 시도해 주세요.',
+  },
+}
+
+export const PROVIDER_NAMES = { kakao: '카카오', google: '구글', naver: '네이버' }
+export const providerLogin = (p) => `${PROVIDER_NAMES[p]}로 로그인`

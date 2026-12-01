@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { apiFetch } from './lib/api'
 import { clearToken, getToken, setToken } from './lib/session'
-import { INVITE_COPY, RECORD_COPY, noticeText } from './lib/messages'
+import { takeAccountResult } from './lib/account'
+import { ACCOUNT_COPY, INVITE_COPY, RECORD_COPY, noticeText } from './lib/messages'
 import StartScreen from './screens/StartScreen'
 import CreateSpaceScreen from './screens/CreateSpaceScreen'
 import JoinScreen from './screens/JoinScreen'
@@ -35,12 +36,37 @@ function readSeen() {
 
 export default function App() {
   const [token, setTokenState] = useState(getToken)
+  // 로그인하고 돌아온 결과(/?account=…&code=…)를 먼저 읽는다. code가 초대 코드로 읽히지 않게 초대 코드보다 먼저.
+  const [accountResult] = useState(takeAccountResult)
   const [inviteCode] = useState(takeInviteCode)
-  const [screen, setScreen] = useState(() => (getToken() ? 'main' : inviteCode ? 'join' : 'start'))
+  const restoring = !getToken() && accountResult?.result === 'restore' && accountResult.code
+  const [screen, setScreen] = useState(() => (getToken() ? 'main' : restoring ? 'restoring' : inviteCode ? 'join' : 'start'))
+  const [accountMessage, setAccountMessage] = useState(() =>
+    accountResult && accountResult.result !== 'restore' ? (ACCOUNT_COPY.result[accountResult.result] ?? ACCOUNT_COPY.result.error) : null,
+  )
   const [me, setMe] = useState(null)
   const [justCreated, setJustCreated] = useState(false)
   const [optionsOpen, setOptionsOpen] = useState(false)
-  const [tab, setTab] = useState('card') // card = 오늘의 카드, records = 기록
+  // card = 오늘의 카드, records = 기록. 계정을 연결하고 돌아오면 기록 화면(저장하러 갔던 곳)으로
+  const [tab, setTab] = useState(() => (accountResult?.result === 'linked' ? 'records' : 'card'))
+
+  // 다른 기기에서 불러오기: 일회용 코드를 이 기기용 참여 토큰으로 바꾼다.
+  // 코드는 한 번만 쓸 수 있으므로, 개발 모드에서 효과가 두 번 돌아도 한 번만 바꾼다.
+  const redeemedRef = useRef(false)
+  useEffect(() => {
+    if (!restoring || redeemedRef.current) return
+    redeemedRef.current = true
+    apiFetch('/api/account/redeem', { method: 'POST', body: { code: accountResult.code } })
+      .then(({ token: t }) => {
+        setToken(t)
+        setTokenState(t)
+        setScreen('main')
+      })
+      .catch(() => {
+        setAccountMessage(ACCOUNT_COPY.result.error)
+        setScreen('start')
+      })
+  }, [restoring, accountResult])
   const [optBusy, setOptBusy] = useState(false)
   const [optError, setOptError] = useState(null)
   const [seen, setSeen] = useState(readSeen)
@@ -119,12 +145,24 @@ export default function App() {
   const unseen = notices.filter((n) => !seen.includes(n.id))
   const toast = unseen.at(-1) ?? null
 
+  if (screen === 'restoring') {
+    return (
+      <div className="app">
+        <main className="screen">
+          <div className="screen-body">
+            <p className="empty">쓰던 공간을 불러오는 중이에요…</p>
+          </div>
+        </main>
+      </div>
+    )
+  }
+
   if (screen === 'start') {
     return (
       <div className="app">
         <main className="screen screen-start">
           <div className="screen-body">
-            <StartScreen onCreate={() => setScreen('create')} onJoin={() => setScreen('join')} />
+            <StartScreen onCreate={() => setScreen('create')} onJoin={() => setScreen('join')} message={accountMessage} />
           </div>
         </main>
       </div>
@@ -196,6 +234,14 @@ export default function App() {
       <NoticeToast notice={toast} onDone={markSeen} />
       <main className="screen">
         <div className="screen-body">
+          {accountMessage && (
+            <div className="notice-card account-result" role="status">
+              <p>{accountMessage}</p>
+              <button type="button" className="notice-close" aria-label="알림 닫기" onClick={() => setAccountMessage(null)}>
+                ×
+              </button>
+            </div>
+          )}
           {!me.partner && <InvitePanel code={me.space.inviteCode} />}
           {me.space.options.weddingRequest === 'partner' && (
             <WeddingAsk partnerName={me.partner?.nickname} onAnswer={(on) => changeOptions({ wedding: on })} busy={optBusy} />

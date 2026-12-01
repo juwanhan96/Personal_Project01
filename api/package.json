@@ -8,9 +8,10 @@
     "deploy": "wrangler deploy",
     "db:migrate:local": "wrangler d1 migrations apply uri-sai-e-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply uri-sai-e-db --remote",
-    "test": "node --test test/"
+    "test": "node --test --test-concurrency=1 test/"
   },
   "dependencies": {
+    "better-auth": "^1.7.29",
     "hono": "^4.13.23"
   },
   "devDependencies": {

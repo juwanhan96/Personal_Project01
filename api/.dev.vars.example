@@ -4,7 +4,15 @@
 # 로컬 개발 도구 켜기: /api/dev/* 경로, X-Debug-Now 헤더로 현재 시각 바꾸기
 DEV_TOOLS=1
 
-# 12단계 소셜 로그인 때 채운다
-# BETTER_AUTH_SECRET=
-# KAKAO_CLIENT_ID=
-# KAKAO_CLIENT_SECRET=
+# 간편 로그인(12단계): 로컬 주소 (배포 주소는 wrangler.jsonc의 vars)
+BETTER_AUTH_URL=http://localhost:8787
+WEB_URL=http://localhost:5173
+
+# 아래는 비밀 값. 직접 채운다(채팅·커밋에 붙이지 않는다). 배포는 `npx wrangler secret put 이름`.
+# BETTER_AUTH_SECRET=      # 32자 이상 무작위 문자열
+# KAKAO_CLIENT_ID=         # 카카오 REST API 키
+# KAKAO_CLIENT_SECRET=     # 카카오 Client Secret 코드
+# GOOGLE_CLIENT_ID=
+# GOOGLE_CLIENT_SECRET=
+# NAVER_CLIENT_ID=
+# NAVER_CLIENT_SECRET=

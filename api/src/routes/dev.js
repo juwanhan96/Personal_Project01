@@ -5,6 +5,7 @@ import { getNow } from '../lib/time.js'
 import { cardViewFor, createServiceCard } from '../lib/cards.js'
 import { createSpace, joinSpace } from './spaces.js'
 import { purgeOldAnswers } from '../lib/records.js'
+import { completeHandoff } from './account.js'
 
 // 개발·테스트 전용. DEV_TOOLS=1(로컬 .dev.vars)일 때만 열린다. 배포 환경에서는 404.
 const dev = new Hono()
@@ -45,5 +46,29 @@ dev.post('/next-card', requireMember, async (c) => {
 
 // 매일 정리 작업(Cron)을 지금 실행한다. X-Debug-Now로 바꾼 시각 기준 → 30일 삭제를 기다리지 않고 확인
 dev.post('/purge', async (c) => c.json(await purgeOldAnswers(c.env.DB, getNow(c))))
+
+// 가짜 로그인: 카카오·구글을 거치지 않고 '로그인이 끝난 뒤'의 처리(계정 연결·다른 기기 불러오기)를 시험한다.
+// body: { h?: 연결용 일회용 표(없으면 불러오기), provider, accountId(제공자 회원번호), name }
+dev.post('/fake-login', async (c) => {
+  const db = c.env.DB
+  const { h, provider = 'kakao', accountId = '1', name = '테스트' } = await readJson(c)
+  const iso = new Date().toISOString()
+  let userId = (await db.prepare('SELECT userId FROM account WHERE providerId = ? AND accountId = ?').bind(provider, String(accountId)).first())?.userId
+  if (!userId) {
+    userId = crypto.randomUUID()
+    await db.batch([
+      db.prepare('INSERT INTO "user" (id, name, email, emailVerified, createdAt, updatedAt) VALUES (?, ?, ?, 0, ?, ?)')
+        .bind(userId, name, `${provider}-${accountId}@users.sai.invalid`, iso, iso),
+      db.prepare('INSERT INTO account (id, accountId, providerId, userId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind(crypto.randomUUID(), String(accountId), provider, userId, iso, iso),
+    ])
+  }
+  let handoff = h
+  if (!handoff) {
+    handoff = crypto.randomUUID()
+    await db.prepare('INSERT INTO auth_handoffs (id, kind, created_at) VALUES (?, ?, ?)').bind(handoff, 'restore', getNow(c)).run()
+  }
+  return c.json({ location: await completeHandoff(c, handoff, userId) })
+})
 
 export default dev

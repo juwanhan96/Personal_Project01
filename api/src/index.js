@@ -4,6 +4,8 @@ import spaces from './routes/spaces.js'
 import cards from './routes/cards.js'
 import hearts from './routes/hearts.js'
 import records from './routes/records.js'
+import account from './routes/account.js'
+import { makeAuth } from './lib/better-auth.js'
 import { purgeOldAnswers } from './lib/records.js'
 import dev from './routes/dev.js'
 
@@ -28,6 +30,9 @@ app.route('/api/spaces', spaces)
 app.route('/api/cards', cards)
 app.route('/api/heart-notes', hearts)
 app.route('/api/records', records)
+app.route('/api/account', account)
+// Better Auth (카카오·구글·네이버 로그인 시작·콜백). 콜백 주소: {API}/api/auth/callback/{제공자}
+app.on(['GET', 'POST'], '/api/auth/*', (c) => makeAuth(c.env).handler(c.req.raw))
 app.route('/api/dev', dev)
 
 app.notFound((c) => c.json({ error: 'NOT_FOUND', message: '없는 주소예요.' }, 404))

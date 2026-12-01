@@ -85,7 +85,12 @@ test('두 사람이 동시에 [다음 카드 열기]를 눌러도 한 장만 생
   const t = await space()
   const { data } = await current(t.me, T0)
   await answerBoth(t, data.card, T0)
-  const [a, b] = await Promise.all([next(t.me, T0 + 1000), next(t.partner, T0 + 1000)])
+  // 화면처럼 '보고 있던 카드(fromCardId)'를 함께 보낸다. 없으면 늦게 처리된 요청이 새 카드를 기준으로 판단해 409가 될 수 있다
+  const from = { fromCardId: data.card.id }
+  const [a, b] = await Promise.all([
+    call('POST', '/api/cards/next', { token: t.me, body: from, now: T0 + 1000 }),
+    call('POST', '/api/cards/next', { token: t.partner, body: from, now: T0 + 1000 }),
+  ])
   assert.equal(a.data.card.id, b.data.card.id)
   assert.equal((await current(t.me, T0 + 2000)).data.day.count, 2)
 })
