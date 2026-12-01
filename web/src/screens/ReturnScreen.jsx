@@ -10,7 +10,7 @@ const clean = (v) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)
 
 // 쓰던 공간으로 돌아가기: 다시 초대 코드(8자리) / 열쇠 코드(12자리) / 로그인해 둔 계정.
 // 잘못된 코드를 여러 번 넣으면 서버가 잠시 막는다(그 안내도 서버 문구 그대로 보여 준다).
-export default function ReturnScreen({ initialCode = '', onDone, onBack }) {
+export default function ReturnScreen({ initialCode = '', onDone, onBack, backLabel = '← 처음으로' }) {
   const [code, setCode] = useState(clean(initialCode))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -32,7 +32,7 @@ export default function ReturnScreen({ initialCode = '', onDone, onBack }) {
   return (
     <form className="form-screen" onSubmit={submit}>
       <button type="button" className="link-back" onClick={onBack}>
-        ← 처음으로
+        {backLabel}
       </button>
       <h1 className="form-title">{RETURN_COPY.title}</h1>
 

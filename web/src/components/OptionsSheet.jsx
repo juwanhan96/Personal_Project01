@@ -1,10 +1,9 @@
 import ChoiceGroup from './ChoiceGroup'
-import { AccountSection, KeySection, LeaveSection, RejoinSection } from './AccountPanels'
-import { CHURCH_CHOICES, FAITH_CHOICES, KIDS_CHOICES, MAILBOX_COPY, NEXT_COPY, OPTION_COPY, weddingStatus } from '../lib/messages'
+import { AccountSection, KeySection, LeaveSection, RejoinSection, SelfSection } from './AccountPanels'
+import { CHURCH_CHOICES, FAITH_CHOICES, KIDS_CHOICES, NEXT_COPY, OPTION_COPY, weddingStatus } from '../lib/messages'
 
 // 옵션: 내 계정 / 질문 방향(고르는 즉시 서버에 저장) / 하루 카드 수 / 다시 초대하기 / 열쇠 코드 / 나가기
-// onNewSpace: 새 사이 만들기(시작 화면으로), onMailbox: 우편함(사이가 2개 이상일 때만)
-export default function OptionsSheet({ me, token, onChange, onMe, onLogin, onLeft, onClose, onNewSpace, onMailbox, busy, error }) {
+export default function OptionsSheet({ me, token, onChange, onMe, onLogin, onLeft, onClose, busy, error }) {
   const { options, relation, inviteCode } = me.space
   const wedding = weddingStatus(options, me.partner?.nickname)
 
@@ -18,6 +17,7 @@ export default function OptionsSheet({ me, token, onChange, onMe, onLogin, onLef
           </button>
         </div>
         <AccountSection account={me.account} onLogin={onLogin} />
+        <SelfSection me={me} token={token} onMe={onMe} />
 
         <h3 className="sheet-section">질문 방향</h3>
         <p className="field-help">{OPTION_COPY.changedLater}</p>
@@ -112,18 +112,6 @@ export default function OptionsSheet({ me, token, onChange, onMe, onLogin, onLef
           <p className="field-help sheet-code">처음 초대 코드 {inviteCode}</p>
         )}
         <KeySection token={token} />
-        <h3 className="sheet-section">{MAILBOX_COPY.optionsTitle}</h3>
-        <p className="field-help">{MAILBOX_COPY.optionsHelp}</p>
-        <div className="invite-actions">
-          <button type="button" className="btn btn-small" onClick={onNewSpace}>
-            {MAILBOX_COPY.newSpace}
-          </button>
-          {onMailbox && (
-            <button type="button" className="btn btn-small" onClick={onMailbox}>
-              {MAILBOX_COPY.optionsMailbox}
-            </button>
-          )}
-        </div>
         <LeaveSection account={me.account} token={token} onLeft={onLeft} />
       </div>
     </div>

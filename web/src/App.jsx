@@ -13,6 +13,7 @@ import MailboxScreen from './screens/MailboxScreen'
 import LoginSheet from './components/LoginSheet'
 import LoginNudge from './components/LoginNudge'
 import LinkOthersSheet from './components/LinkOthersSheet'
+import AccountSheet from './components/AccountSheet'
 import MultiNudge from './components/MultiNudge'
 import SpaceHeader from './components/SpaceHeader'
 import InvitePanel from './components/InvitePanel'
@@ -80,7 +81,7 @@ export default function App() {
   const [screen, setScreen] = useState(FIRST.screen)
   const [spaceCount, setSpaceCount] = useState(() => getItems().length)
   const accountResult = BOOT.account
-  const inviteCode = BOOT.invite
+  const [inviteCode, setInviteCode] = useState(BOOT.invite) // 초대 링크로 온 코드(한 번 쓰면 비움)
   const [accountMessage, setAccountMessage] = useState(() =>
     accountResult && accountResult.result !== 'restore' && !BOOT.leaveAfterLink
       ? (ACCOUNT_COPY.result[accountResult.result] ?? ACCOUNT_COPY.result.error)
@@ -89,6 +90,9 @@ export default function App() {
   // 시작 화면·우편함에 보여 줄 안내(나간 뒤, 접속이 끊겼을 때). keyCode는 [그냥 나가기] 뒤에만
   const [startInfo, setStartInfo] = useState(null)
   const [loginOpen, setLoginOpen] = useState(false)
+  const [loginToken, setLoginToken] = useState(null) // 우편함에서 로그인: 이 사이를 계정에 연결
+  const [accountToken, setAccountToken] = useState(null) // 우편함의 [계정] 창
+  const [otherNews, setOtherNews] = useState(false) // 지금 보는 사이 말고 다른 사이에 새 카드·답장(점만 표시)
   // 로그인 직후 한 번: "이 기기의 다른 사이도 계정에 묶을까요?"
   const [askLinkOthers, setAskLinkOthers] = useState(() => accountResult?.result === 'linked' && !BOOT.leaveAfterLink)
   const [multiNudge, setMultiNudge] = useState(false) // 비회원이 두 번째 사이를 만들었을 때
@@ -193,6 +197,30 @@ export default function App() {
     }
   }, [token, screen, fetchMe])
 
+  // 다른 사이 소식 점: 이 기기의 다른 사이 토큰으로만 묻는다(기기 주인에게만 가는 응답, 상대에게는 가지 않음)
+  useEffect(() => {
+    if (!token || screen !== 'main') return
+    let alive = true
+    const tick = async () => {
+      const others = getItems()
+        .map((x) => x.token)
+        .filter((t) => t !== token)
+      if (others.length === 0) return alive && setOtherNews(false)
+      try {
+        const { items } = await apiFetch('/api/spaces/list', { method: 'POST', body: { tokens: others } })
+        if (alive) setOtherNews(items.some((x) => x.hasNews))
+      } catch {
+        // 점은 보조 표시라 실패해도 조용히 넘어간다
+      }
+    }
+    tick()
+    const t = setInterval(tick, ME_POLL_MS)
+    return () => {
+      alive = false
+      clearInterval(t)
+    }
+  }, [token, screen])
+
   // [카카오로 연결하고 나가기]: 연결하고 돌아왔으면 이 사이에서 나간다(한 번만)
   const leftRef = useRef(false)
   useEffect(() => {
@@ -212,26 +240,24 @@ export default function App() {
     setStartInfo(null)
     setAccountMessage(null)
     setTokenState(data.token)
-    setMe({ member: data.member, partner: null, space: data.space, notices: [] })
+    // 만든 직후는 초대 코드 화면을 바로 그리고, 들어간 경우는 상대 정보까지 받아서 그린다(제목이 '기다리는 중'으로 잠깐 보이지 않게)
+    setMe(created ? { member: data.member, partner: null, space: data.space, notices: [] } : null)
     setTab('card')
     setJustCreated(created)
     if (created && before >= 1) setMultiNudge(true) // 두 번째(이상) 사이: 비회원이면 한 번 권유
     setScreen('main')
   }
 
-  // 이미 사이가 있는 기기에서 시작 화면(새 사이 만들기)으로 갔다가 돌아가기
-  function backFromStart() {
-    const items = getItems()
-    if (items.length >= 2) setScreen('mailbox')
-    else if (items.length === 1) openSpace(items[0].token)
+  // 만들기·초대 코드·돌아가기 화면에서 뒤로: 사이가 있으면 우편함, 없으면 시작 화면
+  function backFromForm() {
+    setScreen(getItems().length > 0 ? 'mailbox' : 'start')
   }
-  const startBack = spaceCount > 0 ? backFromStart : null
 
-  function goNewSpace() {
-    setOptionsOpen(false)
-    setStartInfo(null)
-    setScreen('start')
-  }
+  // 초대 링크를 열었는데 이 기기가 이미 그 사이에 있으면 그 사이로
+  const openExisting = useCallback((index) => {
+    const item = getItems()[index]
+    if (item) openSpace(item.token)
+  }, [openSpace])
 
   function goMailbox() {
     setOptionsOpen(false)
@@ -240,15 +266,11 @@ export default function App() {
     setScreen('mailbox')
   }
 
-  // 우편함에서 정리하고 나니 1개 이하
-  const onMailboxShrink = useCallback(
-    (list) => {
-      syncCount()
-      if (list.length === 1) openSpace(list[0].token)
-      else setScreen('start')
-    },
-    [openSpace],
-  )
+  // 우편함에서 정리하고 나니 사이가 하나도 없음
+  const onMailboxEmpty = useCallback(() => {
+    setSpaceCount(0)
+    setScreen('start')
+  }, [])
 
   async function changeOptions(patch) {
     setOptBusy(true)
@@ -310,17 +332,33 @@ export default function App() {
   if (screen === 'mailbox') {
     return (
       <div className="app">
-        <main className="screen">
-          <div className="screen-body">
-            <MailboxScreen
-              onOpen={openSpace}
-              onNew={goNewSpace}
-              onShrink={onMailboxShrink}
-              message={startInfo?.message}
-              onCloseMessage={() => setStartInfo(null)}
-            />
-          </div>
-        </main>
+        <MailboxScreen
+          onOpen={openSpace}
+          onCreate={() => setScreen('create')}
+          onJoin={() => {
+            setInviteCode('')
+            setScreen('join')
+          }}
+          onEmpty={onMailboxEmpty}
+          onLogin={(t) => {
+            setCurrent(t)
+            setLoginToken(t)
+          }}
+          onAccount={setAccountToken}
+          message={startInfo?.message}
+          onCloseMessage={() => setStartInfo(null)}
+        />
+        {loginToken && <LoginSheet token={loginToken} onClose={() => setLoginToken(null)} />}
+        {accountToken && (
+          <AccountSheet
+            token={accountToken}
+            onClose={() => setAccountToken(null)}
+            onLeft={(info) => {
+              setAccountToken(null)
+              goHome(info)
+            }}
+          />
+        )}
         {linkOthersSheet}
       </div>
     )
@@ -335,7 +373,6 @@ export default function App() {
               onCreate={() => setScreen('create')}
               onJoin={() => setScreen('join')}
               onReturn={() => setScreen('return')}
-              onBack={startBack}
               message={startInfo?.message ?? accountMessage}
               keyCode={startInfo?.keyCode}
             />
@@ -346,18 +383,26 @@ export default function App() {
   }
 
   if (screen === 'create' || screen === 'join' || screen === 'return') {
-    // 처음 화면에서 왔으면 시작 화면으로, 링크로 바로 왔고 사이가 있으면 원래 화면으로
-    const back = () => setScreen('start')
+    const back = backFromForm
+    const hasSpaces = spaceCount > 0
+    const backLabel = hasSpaces ? '← 우편함' : '← 처음으로'
     return (
       <div className="app">
         <main className="screen screen-form">
           <div className="screen-body">
             {screen === 'create' ? (
-              <CreateSpaceScreen onDone={(d) => enter(d, true)} onBack={back} />
+              <CreateSpaceScreen onDone={(d) => enter(d, true)} onBack={back} backLabel={backLabel} />
             ) : screen === 'return' ? (
-              <ReturnScreen initialCode={BOOT.returnCode} onDone={(d) => enter(d, false)} onBack={back} />
+              <ReturnScreen initialCode={BOOT.returnCode} onDone={(d) => enter(d, false)} onBack={back} backLabel={backLabel} />
             ) : (
-              <JoinScreen initialCode={inviteCode} onDone={(d) => enter(d, false)} onBack={back} />
+              <JoinScreen
+                initialCode={inviteCode}
+                onDone={(d) => enter(d, false)}
+                onBack={back}
+                onOpenExisting={openExisting}
+                backLabel={backLabel}
+                hasSpaces={hasSpaces}
+              />
             )}
           </div>
         </main>
@@ -404,7 +449,7 @@ export default function App() {
   return (
     <div className="app">
       <SpaceHeader
-        me={me.member}
+        alias={me.member.alias}
         partner={me.partner}
         relation={me.space.relation}
         onOptions={() => setOptionsOpen(true)}
@@ -413,7 +458,8 @@ export default function App() {
         notices={notices}
         unseen={unseen.length}
         onLogin={linked ? null : () => setLoginOpen(true)}
-        onMailbox={spaceCount >= 2 ? goMailbox : null}
+        onMailbox={goMailbox}
+        otherNews={otherNews}
       />
       <NoticeToast notice={toast} onDone={markSeen} />
       <main className="screen">
@@ -455,8 +501,6 @@ export default function App() {
             setLoginOpen(true)
           }}
           onLeft={goHome}
-          onNewSpace={goNewSpace}
-          onMailbox={spaceCount >= 2 ? goMailbox : null}
           onClose={() => setOptionsOpen(false)}
           busy={optBusy}
           error={optError}

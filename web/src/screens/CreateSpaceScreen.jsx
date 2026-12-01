@@ -6,7 +6,7 @@ import { CHURCH_CHOICES, FAITH_CHOICES, KIDS_CHOICES, OPTION_COPY, RELATION_CHOI
 
 const NICKNAME_MAX = 12
 
-export default function CreateSpaceScreen({ onDone, onBack }) {
+export default function CreateSpaceScreen({ onDone, onBack, backLabel = '← 처음으로' }) {
   const [nickname, setNickname] = useState('')
   const [relation, setRelation] = useState(null)
   const [faith, setFaith] = useState('none') // 기본값: 신앙 질문 빼기
@@ -40,7 +40,7 @@ export default function CreateSpaceScreen({ onDone, onBack }) {
   return (
     <form className="form-screen" onSubmit={submit}>
       <button type="button" className="link-back" onClick={onBack}>
-        ← 처음으로
+        {backLabel}
       </button>
       <h1 className="form-title">새 공간 만들기</h1>
 

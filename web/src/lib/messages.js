@@ -92,6 +92,8 @@ export function noticeText(notice, partnerName) {
       return `${p}이 결혼 이야기를 껐어요. 다음 카드부터 나오지 않아요.`
     case 'partner_rejoined':
       return `${p}이 다시 초대 코드로 다시 들어왔어요.`
+    case 'nickname_changed':
+      return `${notice.payload?.from}님이 닉네임을 '${notice.payload?.to}'(으)로 바꿨어요.`
     default:
       return null
   }
@@ -295,9 +297,14 @@ export const LEAVE_COPY = {
 
 export const MAILBOX_COPY = {
   title: '우편함',
-  help: '사이를 골라 들어가요.',
   newSpace: '+ 새 사이 만들기',
-  headerButton: '사이',
+  headerButton: '우편함', // 사이 안 머리글 왼쪽 [‹ 우편함]
+  newsDot: '다른 사이에 새 소식이 있어요', // 점의 스크린 리더용 설명(어느 사이·몇 개인지는 말하지 않는다)
+  logo: '사이',
+  join: '초대 코드로 들어가기',
+  full: '사이는 한 사람당 5개까지예요. 쓰지 않는 사이에서 나가면 새로 만들거나 들어갈 수 있어요.',
+  account: '계정',
+  login: '로그인',
   waitingName: '기다리는 중',
   me: (name) => `나: ${name}`,
   status: {
@@ -308,16 +315,35 @@ export const MAILBOX_COPY = {
     quiet: '오늘 이야기는 여기까지',
   },
   loading: '사이를 불러오는 중이에요…',
-  // 새 사이 만들기에서 돌아가기
-  back: '← 돌아가기',
   // 비회원이 두 번째 사이를 만들었을 때 한 번
   nudge: '사이가 늘었어요. 계정에 묶어 두면 잃어버리지 않아요.',
   nudgeLogin: '로그인하기',
   nudgeClose: '닫기',
-  // 옵션
-  optionsTitle: '다른 사이',
-  optionsHelp: '연인, 가족과 관계마다 사이를 따로 만들 수 있어요(최대 5개). 상대는 내 다른 사이를 알 수 없어요.',
-  optionsMailbox: '우편함 보기',
+}
+
+// 사이 이름: 내가 붙인 별칭, 없으면 "상대 닉네임 · 관계"
+export function spaceTitle(alias, partnerName, relationLabel) {
+  return alias || `${partnerName ?? MAILBOX_COPY.waitingName} · ${relationLabel}`
+}
+
+// 옵션 · 이 사이에서의 나 (별칭은 나만, 닉네임은 상대에게 보인다)
+export const SELF_COPY = {
+  title: '이 사이',
+  aliasLabel: '사이 별칭',
+  aliasHelp: '나에게만 보이는 이름이에요. 상대에게는 보이지 않아요. 비우면 "상대 닉네임 · 관계"로 보여요.',
+  nicknameLabel: '내 닉네임',
+  nicknameHelp: '상대에게 보이는 내 이름이에요. 바꾸면 상대에게 알려 줘요.',
+  save: '저장',
+  saved: '저장했어요',
+}
+
+// 초대 링크로 들어가기 (이미 사이가 있는 기기 포함)
+export const INVITE_JOIN_COPY = {
+  title: (name) => `${name}님의 초대예요`,
+  sub: (relation) => `${relation} 사이 · 새 사이로 들어갈까요?`,
+  keep: '지금 쓰던 사이는 그대로 남아요.',
+  full: '이미 두 사람이 함께하고 있는 사이예요.',
+  checking: '초대를 확인하는 중이에요…',
 }
 
 // 로그인 직후 "이 기기의 다른 사이도 계정에 묶을까요?" (자동으로 묶지 않는다)

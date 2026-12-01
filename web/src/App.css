@@ -608,31 +608,31 @@
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
-.space-names {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* 사이 안 머리글: [‹ 우편함] · 사이 이름(별칭 또는 "상대 · 관계") · 알림·기록·옵션 (16단계) */
+.mailbox-back {
+  position: relative;
+  flex: none;
+  padding-left: 0;
+  color: var(--ink);
+}
+.news-dot {
+  position: absolute;
+  top: 6px;
+  right: -6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.space-title {
+  flex: 1;
   min-width: 0;
   margin: 0;
+  text-align: center;
   font-weight: 700;
-}
-.space-names > span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.space-heart {
-  flex: none;
-  color: var(--accent);
-  font-size: 0.9em;
-}
-.space-partner.is-empty {
-  color: #c4b5a5;
-  font-weight: 600;
-}
-.space-relation {
-  margin-left: 4px;
-  flex: none;
 }
 
 /* ---------- 알림 ---------- */
@@ -1295,12 +1295,6 @@
   border-radius: 999px;
   cursor: pointer;
 }
-/* 좁은 휴대폰: [로그인]이 들어갈 자리를 위해 관계 표시는 숨겨 닉네임 자리를 넓힌다 */
-@media (max-width: 380px) {
-  .space-relation {
-    display: none;
-  }
-}
 .login-nudge {
   display: flex;
   flex-direction: column;
@@ -1484,4 +1478,10 @@
 }
 .mailbox .choice {
   text-align: left;
+}
+.mailbox-logo {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
 }
