@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { apiFetch } from './lib/api'
 import { emptyDraft, toAnswer } from './lib/answer'
+import { revealHint } from './lib/messages'
 import QuestionCard from './components/QuestionCard'
 import AnswerForm from './components/AnswerForm'
 import AnswerView from './components/AnswerView'
@@ -265,7 +266,7 @@ export default function App() {
                   <p className="reveal-title">서로의 답이 열렸어요</p>
                   <AnswerView question={card.question} answer={mine} title="내 답" />
                   <AnswerView question={card.question} answer={view.partner.answer} title="상대의 답" tone="them" />
-                  <p className="hint">답이 달라도 괜찮아요. 서로의 이야기를 조금 더 나눠 보세요.</p>
+                  <p className="hint">{revealHint(card.question, mine, view.partner.answer)}</p>
                 </div>
               )}
             </>
