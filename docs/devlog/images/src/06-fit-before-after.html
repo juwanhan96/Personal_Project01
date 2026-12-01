@@ -1,0 +1,15 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px;align-items:start}
+.shot{background:#fff;border-radius:22px;box-shadow:0 4px 0 #EADBD0;padding:12px;position:relative}
+.frame{position:relative;height:540px;overflow:hidden;border-radius:14px}
+.frame img{width:100%;display:block}
+.cap{font-size:16px;margin-top:10px;line-height:1.45}.cap b{display:block;font-size:19px}
+.bad{color:#B4483F}.good{color:#3F8A74}
+</style></head><body>
+<h1>답이 열린 화면, 한 번에 보이게</h1><div class="sub">휴대폰 390×844 화면. 같은 조건(알림 3개, 선택형 답 + 덧붙인 말)으로 만든 공간의 실제 화면</div>
+<div class="row">
+ <div class="shot"><div class="frame"><img src="06-raw-before.png" style="height:auto"></div><div class="cap"><b class="bad">고치기 전</b>큰 카드(300px)와 알림 상자가 위를 차지해 상대 답 아래끝이 953px. 화면(844px) 밖으로 잘림</div></div>
+ <div class="shot"><div class="frame"><img src="06-raw-after.png"></div><div class="cap"><b class="good">고친 뒤</b>질문 카드를 두 줄로 접고, 알림은 위쪽 한 줄 띠로. 상대 답 아래끝 472px (375×667에서도 보임)</div></div>
+ <div class="shot"><div class="frame"><img src="06-raw-bell.png"></div><div class="cap"><b>지난 알림은 종에서</b>띠는 4초 뒤 저절로 사라지고, 최근 3일 알림은 머리글의 종을 눌러 다시 본다</div></div>
+</div>
+<div class="foot">개인프로젝트01 · 우리 사이에 · 화면 높이 맞추기 (AI 자동 캡처)</div></body></html>

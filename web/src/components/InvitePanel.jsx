@@ -38,9 +38,26 @@ export default function InvitePanel({ code, big = false }) {
     }
   }
 
+  // 카드 화면 위: 한 줄로 작게 (상대를 기다리는 동안만)
+  if (!big) {
+    return (
+      <div className="invite invite-line">
+        <span className="invite-title">{INVITE_COPY.waiting}</span>
+        <span className="invite-code-small" aria-label={`초대 코드 ${code.split('').join(' ')}`}>
+          {code}
+        </span>
+        <button type="button" className="btn btn-small" onClick={copy}>
+          {copied ? INVITE_COPY.copied : '복사'}
+        </button>
+        <button type="button" className="btn btn-small" onClick={share}>
+          보내기
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <div className={`invite${big ? ' invite-big' : ''}`}>
-      {!big && <p className="invite-title">{INVITE_COPY.waiting}</p>}
+    <div className="invite invite-big">
       <p className="invite-code" aria-label={`초대 코드 ${code.split('').join(' ')}`}>
         {code}
       </p>

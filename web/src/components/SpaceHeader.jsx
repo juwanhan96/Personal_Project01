@@ -1,6 +1,7 @@
 import { RELATIONS } from '../lib/labels'
+import NoticeBell from './NoticeBell'
 
-export default function SpaceHeader({ me, partner, relation, onOptions }) {
+export default function SpaceHeader({ me, partner, relation, onOptions, notices, unseen }) {
   return (
     <header className="space-header">
       <p className="space-names">
@@ -11,9 +12,12 @@ export default function SpaceHeader({ me, partner, relation, onOptions }) {
         <span className={partner ? 'space-partner' : 'space-partner is-empty'}>{partner?.nickname ?? '기다리는 중'}</span>
         <span className="chip space-relation">{RELATIONS[relation]}</span>
       </p>
-      <button type="button" className="btn-ghost" onClick={onOptions}>
-        옵션
-      </button>
+      <div className="space-actions">
+        <NoticeBell items={notices} unseen={unseen} />
+        <button type="button" className="btn-ghost" onClick={onOptions}>
+          옵션
+        </button>
+      </div>
     </header>
   )
 }

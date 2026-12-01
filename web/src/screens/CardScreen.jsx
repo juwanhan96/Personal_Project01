@@ -186,7 +186,7 @@ export default function CardScreen({ token, partnerName }) {
         <p className="empty">{error ? '카드를 불러오지 못했어요.' : '카드를 불러오는 중이에요…'}</p>
       ) : (
         <>
-          <QuestionCard question={card.question} flipped={flipped} />
+          <QuestionCard question={card.question} flipped={flipped} compact={revealed} />
 
           {!flipped && !closed && (
             <div className="stack">

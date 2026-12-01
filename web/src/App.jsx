@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from './lib/api'
 import { clearToken, getToken, setToken } from './lib/session'
-import { INVITE_COPY } from './lib/messages'
+import { INVITE_COPY, noticeText } from './lib/messages'
 import StartScreen from './screens/StartScreen'
 import CreateSpaceScreen from './screens/CreateSpaceScreen'
 import JoinScreen from './screens/JoinScreen'
 import CardScreen from './screens/CardScreen'
 import SpaceHeader from './components/SpaceHeader'
 import InvitePanel from './components/InvitePanel'
-import Notices from './components/Notices'
+import WeddingAsk from './components/WeddingAsk'
+import NoticeToast from './components/NoticeToast'
 import OptionsSheet from './components/OptionsSheet'
 import './App.css'
 
-const DISMISSED_KEY = 'uri-dismissed-notices-v1'
+const SEEN_KEY = 'uri-seen-notices-v1' // 한 줄 띠로 이미 보여 준 알림 (기기에만 저장)
 const ME_POLL_MS = 20_000 // 상대가 들어왔는지, 옵션을 바꿨는지 확인하는 주기
 
 // 초대 링크(?code=ABC234)로 들어온 경우 코드를 꺼내고 주소창에서는 지운다
@@ -23,9 +24,9 @@ function takeInviteCode() {
   return code ?? ''
 }
 
-function readDismissed() {
+function readSeen() {
   try {
-    return JSON.parse(localStorage.getItem(DISMISSED_KEY)) ?? []
+    return JSON.parse(localStorage.getItem(SEEN_KEY)) ?? []
   } catch {
     return []
   }
@@ -40,7 +41,7 @@ export default function App() {
   const [optionsOpen, setOptionsOpen] = useState(false)
   const [optBusy, setOptBusy] = useState(false)
   const [optError, setOptError] = useState(null)
-  const [dismissed, setDismissed] = useState(readDismissed)
+  const [seen, setSeen] = useState(readSeen)
   const [loadError, setLoadError] = useState(null)
 
   const fetchMe = useCallback(async () => {
@@ -95,15 +96,26 @@ export default function App() {
     }
   }
 
-  function dismiss(id) {
-    const next = [...dismissed, id].slice(-50)
-    setDismissed(next)
-    try {
-      localStorage.setItem(DISMISSED_KEY, JSON.stringify(next))
-    } catch {
-      // 무시
-    }
-  }
+  // 한 줄 띠로 보여 준 알림을 '봄'으로 기록한다
+  const markSeen = useCallback((id) => {
+    setSeen((prev) => {
+      if (prev.includes(id)) return prev
+      const next = [...prev, id].slice(-100)
+      try {
+        localStorage.setItem(SEEN_KEY, JSON.stringify(next))
+      } catch {
+        // 무시
+      }
+      return next
+    })
+  }, [])
+
+  // 상대가 한 일(최근 3일, 최신순)을 문구로. 아직 띠로 보지 않은 것 중 가장 오래된 것부터 하나씩 띄운다.
+  const notices = (me?.notices ?? [])
+    .map((n) => ({ id: n.id, createdAt: n.createdAt, text: noticeText(n, me.partner?.nickname) }))
+    .filter((n) => n.text)
+  const unseen = notices.filter((n) => !seen.includes(n.id))
+  const toast = unseen.at(-1) ?? null
 
   if (screen === 'start') {
     return (
@@ -169,11 +181,21 @@ export default function App() {
 
   return (
     <div className="app">
-      <SpaceHeader me={me.member} partner={me.partner} relation={me.space.relation} onOptions={() => setOptionsOpen(true)} />
+      <SpaceHeader
+        me={me.member}
+        partner={me.partner}
+        relation={me.space.relation}
+        onOptions={() => setOptionsOpen(true)}
+        notices={notices}
+        unseen={unseen.length}
+      />
+      <NoticeToast notice={toast} onDone={markSeen} />
       <main className="screen">
         <div className="screen-body">
           {!me.partner && <InvitePanel code={me.space.inviteCode} />}
-          <Notices me={me} dismissed={dismissed} onDismiss={dismiss} onWedding={(on) => changeOptions({ wedding: on })} busy={optBusy} />
+          {me.space.options.weddingRequest === 'partner' && (
+            <WeddingAsk partnerName={me.partner?.nickname} onAnswer={(on) => changeOptions({ wedding: on })} busy={optBusy} />
+          )}
           <CardScreen token={token} partnerName={me.partner?.nickname} />
         </div>
       </main>

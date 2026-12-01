@@ -128,3 +128,13 @@ export const NEXT_COPY = {
   dailyLimitHelp: '바꾸면 내일(새벽 4시)부터 적용돼요.',
   dailyLimitPending: (n) => `내일부터 ${n}장으로 바뀌어요.`,
 }
+
+// 지난 알림에 붙이는 "얼마 전"
+export function timeAgo(then, now) {
+  const m = Math.max(0, Math.floor((now - then) / 60_000))
+  if (m < 1) return '방금'
+  if (m < 60) return `${m}분 전`
+  const h = Math.floor(m / 60)
+  if (h < 24) return `${h}시간 전`
+  return `${Math.floor(h / 24)}일 전`
+}
