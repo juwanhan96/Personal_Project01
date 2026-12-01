@@ -1666,6 +1666,10 @@
 .postcard-progress.is-small {
   grid-template-columns: auto 44px;
 }
+/* 우편함 박스 안(세로 flex)에서는 늘어나지 않게: 늘어나면 숫자가 막대에서 멀리 떨어진다 */
+.mailbox-main .postcard-progress {
+  align-self: flex-start;
+}
 .progress-cells {
   display: flex;
   gap: 2px;
