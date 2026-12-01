@@ -1,6 +1,8 @@
 import { Hono } from 'hono'
 import { fail, readJson } from '../lib/http.js'
-import { hashToken, newInviteCode, newToken, requireMember } from '../lib/auth.js'
+import { KEY_LEN, REJOIN_LEN, hashToken, newInviteCode, newKeyCode, newRejoinCode, newToken, requireMember } from '../lib/auth.js'
+import { blockedUntil, recordFail } from '../lib/limit.js'
+import { accountView } from './account.js'
 import { getNow } from '../lib/time.js'
 import { startPausedCards, withDailyLimit } from '../lib/cards.js'
 import { START_LEVEL, dayKey, nextReset } from '../lib/schedule.js'
@@ -10,6 +12,7 @@ const RELATIONS = ['couple', 'married', 'parent_child']
 const FAITH = ['both', 'one_side', 'none']
 const NICKNAME_MAX = 12
 const NOTICE_WINDOW = 3 * 24 * 60 * 60 * 1000 // 상대의 변경 알림은 3일 동안 보여 준다
+const REJOIN_MS = 7 * 24 * 60 * 60 * 1000 // 다시 초대 코드의 만료(화면에는 보이지 않는 넉넉한 기한)
 
 const spaces = new Hono()
 
@@ -134,9 +137,9 @@ spaces.post('/join', async (c) => {
 async function meView(c, member) {
   const db = c.env.DB
   const now = getNow(c)
-  const [rawSpace, partner, events] = await Promise.all([
+  const [rawSpace, partner, events, account] = await Promise.all([
     db.prepare('SELECT * FROM spaces WHERE id = ?').bind(member.space_id).first(),
-    db.prepare('SELECT nickname FROM members WHERE space_id = ? AND id <> ?').bind(member.space_id, member.id).first(),
+    db.prepare('SELECT id, nickname FROM members WHERE space_id = ? AND id <> ?').bind(member.space_id, member.id).first(),
     // 상대가 한 일만 알림으로 보낸다(내가 한 일은 이미 안다)
     db
       .prepare(
@@ -146,13 +149,20 @@ async function meView(c, member) {
       )
       .bind(member.space_id, member.id, now - NOTICE_WINDOW)
       .all(),
+    accountView(db, member),
   ])
+  // 상대 자리의 다시 초대 코드: 만든 쪽(상대가 아닌 사람)에게만, 지금 유효한 것 하나
+  const rejoin = partner
+    ? await db.prepare('SELECT code, created_at FROM rejoin_codes WHERE member_id = ? AND expires_at > ?').bind(partner.id, now).first()
+    : null
   const space = withDailyLimit(rawSpace, now)
   return {
     member: { id: member.id, nickname: member.nickname },
     partner: partner ? { nickname: partner.nickname } : null,
     space: spaceView(space, member.id),
     storyCount: await storyCount(db, member.space_id), // 우리가 나눈 이야기 N개
+    account, // 소셜 계정 연결 상태(머리글 [로그인]·옵션의 계정 칸)
+    rejoin: rejoin ? { code: rejoin.code, createdAt: rejoin.created_at } : null,
     notices: events.results.map((e) => ({
       id: e.id,
       type: e.type,
@@ -163,6 +173,96 @@ async function meView(c, member) {
 }
 
 spaces.get('/me', requireMember, async (c) => c.json(await meView(c, c.get('member'))))
+
+// ───────────── 쓰던 공간으로 돌아가기 ─────────────
+
+// [다시 초대하기]: 상대 자리 전용 코드를 새로 만든다(A든 B든). 예전 코드는 바로 무효가 된다.
+spaces.post('/rejoin-code', requireMember, async (c) => {
+  const db = c.env.DB
+  const member = c.get('member')
+  const now = getNow(c)
+  const partner = await db.prepare('SELECT id FROM members WHERE space_id = ? AND id <> ?').bind(member.space_id, member.id).first()
+  if (!partner) return fail(c, 409, 'NO_PARTNER', '아직 상대가 들어오지 않았어요. 처음 초대 코드를 보내 주세요.')
+  for (let i = 0; i < 5; i++) {
+    try {
+      await db
+        .prepare(
+          `INSERT INTO rejoin_codes (member_id, code, created_by, created_at, expires_at) VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(member_id) DO UPDATE SET code = excluded.code, created_by = excluded.created_by,
+             created_at = excluded.created_at, expires_at = excluded.expires_at`,
+        )
+        .bind(partner.id, newRejoinCode(), member.id, now, now + REJOIN_MS)
+        .run()
+      return c.json(await meView(c, member))
+    } catch (e) {
+      if (!String(e.message).includes('UNIQUE')) throw e // 다른 공간의 코드와 겹치면 다시 뽑는다
+    }
+  }
+  throw new Error('다시 초대 코드를 만들지 못했어요')
+})
+
+// 내 열쇠 코드(예비). 본인에게만 보인다. 처음 볼 때 만든다.
+spaces.get('/key-code', requireMember, async (c) => {
+  const db = c.env.DB
+  const member = c.get('member')
+  for (let i = 0; i < 5; i++) {
+    const row = await db.prepare('SELECT key_code FROM members WHERE id = ?').bind(member.id).first()
+    if (row?.key_code) return c.json({ keyCode: row.key_code })
+    try {
+      await db.prepare('UPDATE members SET key_code = ? WHERE id = ? AND key_code IS NULL').bind(newKeyCode(), member.id).run()
+    } catch (e) {
+      if (!String(e.message).includes('UNIQUE')) throw e
+    }
+  }
+  throw new Error('열쇠 코드를 만들지 못했어요')
+})
+
+// 시작 화면 "쓰던 공간으로 돌아가기": 다시 초대 코드(8자리) 또는 열쇠 코드(12자리)로 들어온다.
+// - 다시 초대 코드: 한 번 쓰면 끝. 그 자리의 예전 기기 접속은 모두 끊는다.
+// - 열쇠 코드: 이 기기용 토큰을 하나 더 발급한다(로그인으로 다른 기기에서 불러오기와 같은 방식).
+// 잘못된 코드를 계속 넣으면 잠시 막는다.
+spaces.post('/return', async (c) => {
+  const db = c.env.DB
+  const now = getNow(c)
+  const until = await blockedUntil(c, now)
+  if (until) {
+    const min = Math.max(1, Math.ceil((until - now) / 60000))
+    return fail(c, 429, 'TOO_MANY_TRIES', `잘못된 코드를 여러 번 넣었어요. ${min}분 뒤에 다시 시도해 주세요.`)
+  }
+  const { code: raw } = await readJson(c)
+  const code = typeof raw === 'string' ? raw.toUpperCase().replace(/[^A-Z0-9]/g, '') : ''
+  let target = null
+  if (code.length === REJOIN_LEN) {
+    // 지우면서 확인해 동시에 두 번 써도 한 번만 통과한다
+    const row = await db.prepare('DELETE FROM rejoin_codes WHERE code = ? AND expires_at > ? RETURNING member_id').bind(code, now).first()
+    if (row) target = { id: row.member_id, kind: 'rejoin' }
+  } else if (code.length === KEY_LEN) {
+    const row = await db.prepare('SELECT id FROM members WHERE key_code = ?').bind(code).first()
+    if (row) target = { id: row.id, kind: 'key' }
+  }
+  if (!target) {
+    await recordFail(c, now)
+    if (code.length === 6) {
+      return fail(c, 400, 'FIRST_INVITE_CODE', "처음 초대 코드로는 돌아갈 수 없어요. 상대에게 '다시 초대하기'를 부탁해 주세요.")
+    }
+    return fail(c, 404, 'CODE_NOT_FOUND', '코드를 다시 확인해 주세요. 다시 초대 코드는 한 번만 쓸 수 있어요.')
+  }
+
+  const token = newToken()
+  const hash = await hashToken(token)
+  const member = await db.prepare('SELECT id, space_id, nickname FROM members WHERE id = ?').bind(target.id).first()
+  if (target.kind === 'rejoin') {
+    await db.batch([
+      db.prepare('UPDATE members SET token_hash = ? WHERE id = ?').bind(hash, member.id),
+      db.prepare('DELETE FROM member_tokens WHERE member_id = ?').bind(member.id),
+      eventStatement(db, member.space_id, member.id, 'partner_rejoined', null, now),
+    ])
+  } else {
+    await db.prepare('INSERT INTO member_tokens (token_hash, member_id, created_at) VALUES (?, ?, ?)').bind(hash, member.id, now).run()
+  }
+  const space = await db.prepare('SELECT * FROM spaces WHERE id = ?').bind(member.space_id).first()
+  return c.json({ token, via: target.kind, member: { id: member.id, nickname: member.nickname }, space: spaceView(space, member.id) })
+})
 
 // 질문 방향 옵션 바꾸기. 두 사람 누구나 바꿀 수 있고, 바뀐 내용은 상대에게 알림으로 보인다.
 // 다음 카드부터 적용된다(카드를 뽑을 때 그 시점의 옵션을 쓰므로 따로 할 일이 없다).

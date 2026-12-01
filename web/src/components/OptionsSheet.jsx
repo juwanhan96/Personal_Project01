@@ -1,8 +1,9 @@
 import ChoiceGroup from './ChoiceGroup'
+import { AccountSection, KeySection, LeaveSection, RejoinSection } from './AccountPanels'
 import { CHURCH_CHOICES, FAITH_CHOICES, KIDS_CHOICES, NEXT_COPY, OPTION_COPY, weddingStatus } from '../lib/messages'
 
-// 질문 방향 옵션. 고르는 즉시 서버에 저장된다.
-export default function OptionsSheet({ me, onChange, onClose, busy, error }) {
+// 옵션: 내 계정 / 질문 방향(고르는 즉시 서버에 저장) / 하루 카드 수 / 다시 초대하기 / 열쇠 코드 / 나가기
+export default function OptionsSheet({ me, token, onChange, onMe, onLogin, onLeft, onClose, busy, error }) {
   const { options, relation, inviteCode } = me.space
   const wedding = weddingStatus(options, me.partner?.nickname)
 
@@ -10,11 +11,14 @@ export default function OptionsSheet({ me, onChange, onClose, busy, error }) {
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label="옵션" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
-          <h2>질문 방향 옵션</h2>
+          <h2>옵션</h2>
           <button type="button" className="notice-close" aria-label="닫기" onClick={onClose}>
             ×
           </button>
         </div>
+        <AccountSection account={me.account} onLogin={onLogin} />
+
+        <h3 className="sheet-section">질문 방향</h3>
         <p className="field-help">{OPTION_COPY.changedLater}</p>
         {error && (
           <p className="error" role="alert">
@@ -99,7 +103,15 @@ export default function OptionsSheet({ me, onChange, onClose, busy, error }) {
           </div>
         </div>
 
-        <p className="field-help sheet-code">초대 코드 {inviteCode}</p>
+        <h3 className="sheet-section">쓰던 공간으로 돌아오기</h3>
+        {/* 처음 초대 코드는 상대가 들어오기 전에만 보여 준다(다시 들어올 때 재사용하지 않음) */}
+        {me.partner ? (
+          <RejoinSection me={me} token={token} onMe={onMe} />
+        ) : (
+          <p className="field-help sheet-code">처음 초대 코드 {inviteCode}</p>
+        )}
+        <KeySection token={token} />
+        <LeaveSection account={me.account} token={token} onLeft={onLeft} />
       </div>
     </div>
   )

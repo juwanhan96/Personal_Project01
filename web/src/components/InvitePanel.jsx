@@ -1,42 +1,17 @@
 import { useState } from 'react'
 import { INVITE_COPY } from '../lib/messages'
-
-function inviteLink(code) {
-  return `${window.location.origin}${window.location.pathname}?code=${code}`
-}
+import { appLink, copyText, shareLink } from '../lib/share'
 
 // 초대 코드 보여 주기 + 복사 / 링크 보내기. big=true면 공간을 막 만든 직후의 큰 화면용.
 export default function InvitePanel({ code, big = false }) {
   const [copied, setCopied] = useState(false)
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(code)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch {
-      window.prompt('초대 코드를 복사해 주세요', code)
-    }
+  const flash = (ok) => {
+    if (!ok) return
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
   }
-
-  async function share() {
-    const data = { title: '사이', text: INVITE_COPY.shareText(code), url: inviteLink(code) }
-    if (navigator.share) {
-      try {
-        await navigator.share(data)
-      } catch {
-        // 공유 창을 닫은 경우
-      }
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(`${data.text}\n${data.url}`)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch {
-      window.prompt('초대 링크를 복사해 주세요', data.url)
-    }
-  }
+  const copy = async () => flash(await copyText(code, '초대 코드를 복사해 주세요'))
+  const share = async () => flash(await shareLink({ text: INVITE_COPY.shareText(code), url: appLink(`code=${code}`) }))
 
   // 카드 화면 위: 한 줄로 작게 (상대를 기다리는 동안만)
   if (!big) {

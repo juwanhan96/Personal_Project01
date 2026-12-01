@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { apiFetch } from './lib/api'
 import { clearToken, getToken, setToken } from './lib/session'
-import { takeAccountResult } from './lib/account'
-import { ACCOUNT_COPY, INVITE_COPY, RECORD_COPY, noticeText } from './lib/messages'
+import { logoutDevice, takeAccountResult, takeLeaveAfterLink } from './lib/account'
+import { ACCOUNT_COPY, INVITE_COPY, LEAVE_COPY, RECORD_COPY, noticeText } from './lib/messages'
 import StartScreen from './screens/StartScreen'
 import CreateSpaceScreen from './screens/CreateSpaceScreen'
 import JoinScreen from './screens/JoinScreen'
 import CardScreen from './screens/CardScreen'
 import RecordsScreen from './screens/RecordsScreen'
+import ReturnScreen from './screens/ReturnScreen'
+import LoginSheet from './components/LoginSheet'
+import LoginNudge from './components/LoginNudge'
 import SpaceHeader from './components/SpaceHeader'
 import InvitePanel from './components/InvitePanel'
 import WeddingAsk from './components/WeddingAsk'
@@ -18,12 +21,27 @@ import './App.css'
 const SEEN_KEY = 'uri-seen-notices-v1' // 한 줄 띠로 이미 보여 준 알림 (기기에만 저장)
 const ME_POLL_MS = 20_000 // 상대가 들어왔는지, 옵션을 바꿨는지 확인하는 주기
 
-// 초대 링크(?code=ABC234)로 들어온 경우 코드를 꺼내고 주소창에서는 지운다
-function takeInviteCode() {
+// 주소에 실려 온 값(?code= 초대 링크, ?return= 다시 초대 링크)을 꺼내고 주소창에서는 지운다
+function takeQuery(name) {
   const params = new URLSearchParams(window.location.search)
-  const code = params.get('code')
-  if (code) window.history.replaceState(null, '', window.location.pathname)
-  return code ?? ''
+  const v = params.get(name)
+  if (v) window.history.replaceState(null, '', window.location.pathname)
+  return v ?? ''
+}
+
+// 페이지를 열 때 한 번만 읽는다(개발 모드에서 효과가 두 번 돌아도 같은 값).
+// 로그인하고 돌아온 결과(/?account=…&code=…)를 먼저 읽는다: code가 초대 코드로 읽히지 않게.
+const BOOT = (() => {
+  const account = takeAccountResult()
+  const leaveAfterLink = takeLeaveAfterLink() && account?.result === 'linked' // [카카오로 연결하고 나가기]
+  return { account, leaveAfterLink, invite: takeQuery('code'), returnCode: takeQuery('return') }
+})()
+
+function firstScreen(restoring) {
+  if (getToken()) return BOOT.leaveAfterLink ? 'leaving' : 'main'
+  if (restoring) return 'restoring'
+  if (BOOT.returnCode) return 'return'
+  return BOOT.invite ? 'join' : 'start'
 }
 
 function readSeen() {
@@ -36,14 +54,18 @@ function readSeen() {
 
 export default function App() {
   const [token, setTokenState] = useState(getToken)
-  // 로그인하고 돌아온 결과(/?account=…&code=…)를 먼저 읽는다. code가 초대 코드로 읽히지 않게 초대 코드보다 먼저.
-  const [accountResult] = useState(takeAccountResult)
-  const [inviteCode] = useState(takeInviteCode)
+  const accountResult = BOOT.account
+  const inviteCode = BOOT.invite
   const restoring = !getToken() && accountResult?.result === 'restore' && accountResult.code
-  const [screen, setScreen] = useState(() => (getToken() ? 'main' : restoring ? 'restoring' : inviteCode ? 'join' : 'start'))
+  const [screen, setScreen] = useState(() => firstScreen(restoring))
   const [accountMessage, setAccountMessage] = useState(() =>
-    accountResult && accountResult.result !== 'restore' ? (ACCOUNT_COPY.result[accountResult.result] ?? ACCOUNT_COPY.result.error) : null,
+    accountResult && accountResult.result !== 'restore' && !BOOT.leaveAfterLink
+      ? (ACCOUNT_COPY.result[accountResult.result] ?? ACCOUNT_COPY.result.error)
+      : null,
   )
+  // 시작 화면에 보여 줄 안내(나간 뒤, 접속이 끊겼을 때). keyCode는 [그냥 나가기] 뒤에만
+  const [startInfo, setStartInfo] = useState(null)
+  const [loginOpen, setLoginOpen] = useState(false)
   const [me, setMe] = useState(null)
   const [justCreated, setJustCreated] = useState(false)
   const [optionsOpen, setOptionsOpen] = useState(false)
@@ -63,7 +85,7 @@ export default function App() {
         setScreen('main')
       })
       .catch(() => {
-        setAccountMessage(ACCOUNT_COPY.result.error)
+        setStartInfo({ message: ACCOUNT_COPY.result.error })
         setScreen('start')
       })
   }, [restoring, accountResult])
@@ -78,9 +100,10 @@ export default function App() {
       setLoadError(null)
     } catch (e) {
       if (e.status === 401) {
-        // 서버에 없는 토큰이면 처음 화면으로
+        // 서버에 없는 토큰이면 처음 화면으로(다른 기기에서 '다시 초대 코드'로 들어와 이 기기가 끊긴 경우 등)
         clearToken()
         setTokenState(null)
+        setStartInfo({ message: LEAVE_COPY.cutOff })
         setScreen('start')
       } else {
         setLoadError(e.message)
@@ -104,7 +127,28 @@ export default function App() {
     }
   }, [token, fetchMe])
 
+  // 이 기기에서 나간 뒤: 시작 화면으로
+  const left = useCallback((info) => {
+    clearToken()
+    setTokenState(null)
+    setMe(null)
+    setOptionsOpen(false)
+    setTab('card')
+    setAccountMessage(null)
+    setStartInfo(info)
+    setScreen('start')
+  }, [])
+
+  // [카카오로 연결하고 나가기]: 연결하고 돌아왔으면 이 기기에서 나간다(한 번만)
+  const leftRef = useRef(false)
+  useEffect(() => {
+    if (screen !== 'leaving' || leftRef.current) return
+    leftRef.current = true
+    logoutDevice(getToken()).then(() => left({ message: LEAVE_COPY.afterLinkLeave }))
+  }, [screen, left])
+
   function enter(data, created) {
+    setStartInfo(null)
     setToken(data.token)
     setTokenState(data.token)
     setMe({ member: data.member, partner: null, space: data.space, notices: [] })
@@ -145,12 +189,12 @@ export default function App() {
   const unseen = notices.filter((n) => !seen.includes(n.id))
   const toast = unseen.at(-1) ?? null
 
-  if (screen === 'restoring') {
+  if (screen === 'restoring' || screen === 'leaving') {
     return (
       <div className="app">
         <main className="screen">
           <div className="screen-body">
-            <p className="empty">쓰던 공간을 불러오는 중이에요…</p>
+            <p className="empty">{screen === 'leaving' ? '이 기기에서 나가는 중이에요…' : '쓰던 공간을 불러오는 중이에요…'}</p>
           </div>
         </main>
       </div>
@@ -162,20 +206,28 @@ export default function App() {
       <div className="app">
         <main className="screen screen-start">
           <div className="screen-body">
-            <StartScreen onCreate={() => setScreen('create')} onJoin={() => setScreen('join')} message={accountMessage} />
+            <StartScreen
+              onCreate={() => setScreen('create')}
+              onJoin={() => setScreen('join')}
+              onReturn={() => setScreen('return')}
+              message={startInfo?.message ?? accountMessage}
+              keyCode={startInfo?.keyCode}
+            />
           </div>
         </main>
       </div>
     )
   }
 
-  if (screen === 'create' || screen === 'join') {
+  if (screen === 'create' || screen === 'join' || screen === 'return') {
     return (
       <div className="app">
         <main className="screen screen-form">
           <div className="screen-body">
             {screen === 'create' ? (
               <CreateSpaceScreen onDone={(d) => enter(d, true)} onBack={() => setScreen('start')} />
+            ) : screen === 'return' ? (
+              <ReturnScreen initialCode={BOOT.returnCode} onDone={(d) => enter(d, false)} onBack={() => setScreen('start')} />
             ) : (
               <JoinScreen initialCode={inviteCode} onDone={(d) => enter(d, false)} onBack={() => setScreen('start')} />
             )}
@@ -230,6 +282,7 @@ export default function App() {
         recordsOn={tab === 'records'}
         notices={notices}
         unseen={unseen.length}
+        onLogin={me.account?.linked ? null : () => setLoginOpen(true)}
       />
       <NoticeToast notice={toast} onDone={markSeen} />
       <main className="screen">
@@ -251,6 +304,7 @@ export default function App() {
           ) : (
             <>
               <CardScreen token={token} partnerName={me.partner?.nickname} />
+              {!me.account?.linked && <LoginNudge token={token} />}
               <button type="button" className="story-link" onClick={() => setTab('records')}>
                 ♥ {RECORD_COPY.homeLink(me.storyCount ?? 0)} →
               </button>
@@ -259,8 +313,22 @@ export default function App() {
         </div>
       </main>
       {optionsOpen && (
-        <OptionsSheet me={me} onChange={changeOptions} onClose={() => setOptionsOpen(false)} busy={optBusy} error={optError} />
+        <OptionsSheet
+          me={me}
+          token={token}
+          onChange={changeOptions}
+          onMe={setMe}
+          onLogin={() => {
+            setOptionsOpen(false)
+            setLoginOpen(true)
+          }}
+          onLeft={left}
+          onClose={() => setOptionsOpen(false)}
+          busy={optBusy}
+          error={optError}
+        />
       )}
+      {loginOpen && <LoginSheet token={token} onClose={() => setLoginOpen(false)} />}
     </div>
   )
 }

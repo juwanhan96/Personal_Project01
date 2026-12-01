@@ -25,6 +25,16 @@ export function newInviteCode() {
   return [...bytes].map((b) => CODE_CHARS[b % CODE_CHARS.length]).join('')
 }
 
+function randomCode(n) {
+  const bytes = crypto.getRandomValues(new Uint8Array(n))
+  return [...bytes].map((b) => CODE_CHARS[b % CODE_CHARS.length]).join('')
+}
+// 다시 초대 코드 8자리, 열쇠 코드 12자리 (처음 초대 코드 6자리와 길이로 구분한다)
+export const REJOIN_LEN = 8
+export const KEY_LEN = 12
+export const newRejoinCode = () => randomCode(REJOIN_LEN)
+export const newKeyCode = () => randomCode(KEY_LEN)
+
 // 토큰으로 사람(member)을 찾아 c.get('member')에 넣는다.
 export async function requireMember(c, next) {
   const match = (c.req.header('Authorization') ?? '').match(/^Bearer\s+(.+)$/)
@@ -39,5 +49,6 @@ export async function requireMember(c, next) {
     .first()
   if (!member) return fail(c, 401, 'UNAUTHORIZED', '참여 정보를 찾을 수 없어요.')
   c.set('member', member)
+  c.set('tokenHash', hash) // 이 기기에서 나가기(로그아웃)할 때 이 토큰만 끊는다
   await next()
 }

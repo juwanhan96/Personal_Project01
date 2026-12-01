@@ -1,10 +1,15 @@
 import { useState } from 'react'
-import LoginButtons from '../components/LoginButtons'
-import { startRestore } from '../lib/account'
-import { ACCOUNT_COPY } from '../lib/messages'
+import { copyText, groupCode } from '../lib/share'
+import { INVITE_COPY, LEAVE_COPY, RETURN_COPY } from '../lib/messages'
 
-export default function StartScreen({ onCreate, onJoin, message }) {
-  const [restoring, setRestoring] = useState(false)
+// message: 로그인 결과·나가기 안내. keyCode: [그냥 나가기] 뒤에 작게 보여 주는 내 열쇠 코드
+export default function StartScreen({ onCreate, onJoin, onReturn, message, keyCode }) {
+  const [copied, setCopied] = useState(false)
+  async function copy() {
+    if (!(await copyText(keyCode))) return
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
   return (
     <div className="start">
       <div className="start-card">
@@ -18,9 +23,17 @@ export default function StartScreen({ onCreate, onJoin, message }) {
         </p>
       </div>
       {message && (
-        <p className="notice start-message" role="status">
-          {message}
-        </p>
+        <div className="notice start-message" role="status">
+          <p>{message}</p>
+          {keyCode && (
+            <p className="start-key">
+              {LEAVE_COPY.keyLine} <b>{groupCode(keyCode)}</b>
+              <button type="button" className="btn btn-small" onClick={copy}>
+                {copied ? INVITE_COPY.copied : '복사'}
+              </button>
+            </p>
+          )}
+        </div>
       )}
       <div className="stack">
         <button type="button" className="btn btn-primary" onClick={onCreate}>
@@ -30,17 +43,10 @@ export default function StartScreen({ onCreate, onJoin, message }) {
           초대 코드로 들어가기
         </button>
         <p className="hint">가입 없이 닉네임만으로 시작할 수 있어요.</p>
-        {/* 12단계: 다른 기기에서 로그인해 쓰던 공간 불러오기 */}
-        {restoring ? (
-          <div className="restore-box">
-            <p className="field-help">{ACCOUNT_COPY.restoreHelp}</p>
-            <LoginButtons onPick={startRestore} />
-          </div>
-        ) : (
-          <button type="button" className="link-back restore-link" onClick={() => setRestoring(true)}>
-            {ACCOUNT_COPY.restoreTitle} →
-          </button>
-        )}
+        {/* 다시 초대 코드 · 열쇠 코드 · 로그인해 둔 계정으로 쓰던 공간에 돌아가기 */}
+        <button type="button" className="link-back restore-link" onClick={onReturn}>
+          {RETURN_COPY.link} →
+        </button>
       </div>
     </div>
   )

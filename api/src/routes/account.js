@@ -149,4 +149,20 @@ account.post('/redeem', async (c) => {
   return c.json({ token })
 })
 
+// 이 기기에서 나가기 / 로그아웃: 지금 기기의 토큰만 끊는다(다른 기기와 상대는 그대로).
+// 처음 기기의 토큰(members.token_hash)이면 아무도 모르는 값으로 바꿔 끊는다.
+// 다시 들어오는 길: 로그인(계정 연결한 사람), 상대의 '다시 초대하기', 내 열쇠 코드.
+account.post('/logout', requireMember, async (c) => {
+  const db = c.env.DB
+  const hash = c.get('tokenHash')
+  const del = await db.prepare('DELETE FROM member_tokens WHERE token_hash = ?').bind(hash).run()
+  if (del.meta.changes === 0) {
+    await db
+      .prepare('UPDATE members SET token_hash = ? WHERE id = ? AND token_hash = ?')
+      .bind(await hashToken(newToken()), c.get('member').id, hash)
+      .run()
+  }
+  return c.json({ ok: true })
+})
+
 export default account

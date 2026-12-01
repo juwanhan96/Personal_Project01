@@ -90,6 +90,8 @@ export function noticeText(notice, partnerName) {
       return '결혼 이야기가 함께 켜졌어요. 다음 카드부터 섞여 나와요.'
     case 'wedding_off':
       return `${p}이 결혼 이야기를 껐어요. 다음 카드부터 나오지 않아요.`
+    case 'partner_rejoined':
+      return `${p}이 다시 초대 코드로 다시 들어왔어요.`
     default:
       return null
   }
@@ -205,8 +207,6 @@ export const ACCOUNT_COPY = {
   saved: '저장됨 ✓',
   unsave: '저장 취소',
   linkedAs: (provider, name) => `${PROVIDER_NAMES[provider] ?? ''} 계정에 연결됨${name ? ` · ${name}` : ''}`,
-  restoreTitle: '다른 기기에서 쓰던 공간 불러오기',
-  restoreHelp: '이전에 로그인해서 저장해 둔 계정으로 들어가면, 쓰던 공간이 그대로 열려요.',
   noProviders: '지금은 로그인을 준비하고 있어요.',
   result: {
     linked: '계정에 연결했어요. 이제 다른 기기에서도 이 공간을 열 수 있어요.',
@@ -218,4 +218,66 @@ export const ACCOUNT_COPY = {
 }
 
 export const PROVIDER_NAMES = { kakao: '카카오', google: '구글', naver: '네이버' }
-export const providerLogin = (p) => `${PROVIDER_NAMES[p]}로 로그인`
+// 공식 버튼 레이블. 카카오는 카카오 디자인 가이드, 구글은 Google 브랜딩 가이드("Google로 로그인")
+export const PROVIDER_LABELS = { kakao: '카카오 로그인', google: 'Google로 로그인', naver: '네이버 로그인' }
+
+// ───────────── 로그인 유도 · 계정 칸 · 쓰던 공간으로 돌아가기 · 나가기 ─────────────
+
+export const LOGIN_COPY = {
+  headerButton: '로그인',
+  sheetTitle: '로그인',
+  sheetHelp: '지금 쓰는 공간과 기록을 내 계정에 연결해요. 연결하면 다른 기기에서도 이어서 볼 수 있어요.',
+  sheetNote: '가입 없이 계속 써도 괜찮아요. 로그인은 언제든 할 수 있어요.',
+  nudge: '로그인하면 다른 기기에서도 이어서 볼 수 있어요',
+  nudgeButton: '카카오로 계속하기',
+  nudgeClose: '닫기',
+}
+
+export const ACCOUNT_SECTION = {
+  title: '내 계정',
+  guest: '아직 로그인하지 않았어요. 이 기기에서만 공간을 열 수 있어요.',
+  login: '로그인하기',
+}
+
+export const REJOIN_COPY = {
+  title: (name) => `${name}님 다시 초대하기`,
+  help: (name) => `${name}님이 휴대폰을 바꿨거나 접속을 잃었을 때 보내 주세요. 원래 닉네임과 기록 그대로 다시 들어와요.`,
+  make: '다시 초대 코드 만들기',
+  remake: '새로 만들기',
+  remakeHelp: '코드는 한 번만 쓸 수 있어요. 새로 만들면 예전 코드는 바로 쓸 수 없어요.',
+  shareText: (code) => `'사이'에서 쓰던 공간으로 돌아오는 코드예요: ${code}`,
+}
+
+export const KEY_COPY = {
+  title: '내 열쇠 코드',
+  help: '두 사람 모두 접속을 잃었을 때 쓰는 예비 코드예요. 나에게만 보여요. 상대에게 알려 주지 마세요.',
+  show: '열쇠 코드 보기',
+}
+
+export const RETURN_COPY = {
+  link: '쓰던 공간으로 돌아가기',
+  title: '쓰던 공간으로 돌아가기',
+  codeLabel: '다시 초대 코드 또는 열쇠 코드',
+  codeHelp: "상대에게 '다시 초대하기'를 부탁해 받은 8자리 코드나, 내 열쇠 코드(12자리)를 넣어 주세요.",
+  submit: '들어가기',
+  loginTitle: '로그인해 둔 계정이 있으면',
+  loginHelp: '이전에 계정에 연결해 둔 공간이 그대로 열려요.',
+}
+
+export const LEAVE_COPY = {
+  title: '이 기기에서 나가기',
+  logout: '로그아웃',
+  logoutHelp: '다시 로그인하면 이 공간으로 돌아올 수 있어요.',
+  leave: '이 기기에서 나가기',
+  warn: '나가면 이 기기에서는 공간을 다시 열 수 없어요.',
+  linkAndLeave: '카카오로 연결하고 나가기',
+  recommended: '추천',
+  justLeave: '그냥 나가기',
+  cancel: '취소',
+  // 나간 뒤 시작 화면
+  afterLogout: '로그아웃했어요. 다시 로그인하면 이 공간으로 돌아올 수 있어요.',
+  afterLinkLeave: '계정에 연결하고 이 기기에서 나왔어요. 다시 로그인하면 이 공간으로 돌아올 수 있어요.',
+  afterLeave: "다시 들어오려면 상대에게 '다시 초대하기'를 부탁하세요.",
+  keyLine: '내 열쇠 코드',
+  cutOff: "이 기기에서는 더 이상 공간을 열 수 없어요. '쓰던 공간으로 돌아가기'로 다시 들어올 수 있어요.",
+}

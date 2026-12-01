@@ -3,6 +3,7 @@ import { apiFetch } from './api'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 const PENDING_SAVE_KEY = 'uri-pending-save-v1' // 로그인하러 가기 전에 누른 [내 계정에 저장하기] 카드
+const LEAVE_AFTER_LINK_KEY = 'uri-leave-after-link-v1' // [카카오로 연결하고 나가기]: 연결하고 돌아오면 이 기기에서 나간다
 
 let providersCache = null
 export async function loadProviders() {
@@ -15,13 +16,13 @@ export async function loadProviders() {
 }
 
 // 지금 기기를 계정에 연결: 일회용 표를 받아 로그인 시작 주소로 이동
-export async function startLink(token, provider, pendingSaveCardId) {
-  if (pendingSaveCardId) {
-    try {
-      localStorage.setItem(PENDING_SAVE_KEY, pendingSaveCardId)
-    } catch {
-      // 무시
-    }
+export async function startLink(token, provider, pendingSaveCardId, { leaveAfter = false } = {}) {
+  try {
+    if (pendingSaveCardId) localStorage.setItem(PENDING_SAVE_KEY, pendingSaveCardId)
+    if (leaveAfter) localStorage.setItem(LEAVE_AFTER_LINK_KEY, '1')
+    else localStorage.removeItem(LEAVE_AFTER_LINK_KEY)
+  } catch {
+    // 무시
   }
   const { url } = await apiFetch('/api/account/ticket', { method: 'POST', token, body: { provider } })
   window.location.assign(url)
@@ -53,4 +54,24 @@ export function takeAccountResult() {
   const rest = params.toString()
   window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''))
   return { result, code }
+}
+
+// 연결하고 나가기를 고른 채 돌아왔는지(한 번 읽으면 지운다)
+export function takeLeaveAfterLink() {
+  try {
+    const v = localStorage.getItem(LEAVE_AFTER_LINK_KEY) === '1'
+    localStorage.removeItem(LEAVE_AFTER_LINK_KEY)
+    return v
+  } catch {
+    return false
+  }
+}
+
+// 이 기기에서 나가기 / 로그아웃: 서버에서 이 기기 토큰을 끊는다(실패해도 기기에서는 지운다)
+export async function logoutDevice(token) {
+  try {
+    await apiFetch('/api/account/logout', { method: 'POST', token })
+  } catch {
+    // 이미 끊긴 토큰 등
+  }
 }

@@ -15,7 +15,7 @@
 .screen-title {
   margin: 0;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .timer {
   margin: 0;
@@ -101,7 +101,7 @@
 .back-title {
   margin: 8px 0 0;
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .back-sub {
   margin: 0;
@@ -357,7 +357,7 @@
 .reveal-title {
   margin: 0;
   text-align: center;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 16px;
 }
 .reveal {
@@ -506,7 +506,7 @@
 .start-title {
   margin: 8px 0 0;
   font-size: 30px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .start-en {
   margin: -4px 0 4px;
@@ -531,7 +531,7 @@
 .form-title {
   margin: 0;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .field-help {
   margin: -2px 4px 4px;
@@ -550,7 +550,7 @@
 }
 .code-input {
   font-size: 24px !important;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.3em;
   text-align: center;
   text-transform: uppercase;
@@ -586,7 +586,7 @@
 .invite-code {
   margin: 0;
   font-size: 26px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.25em;
   padding-left: 0.25em; /* 글자 간격 때문에 오른쪽으로 쏠리지 않게 */
 }
@@ -614,7 +614,7 @@
   gap: 6px;
   min-width: 0;
   margin: 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 .space-names > span {
   white-space: nowrap;
@@ -622,6 +622,7 @@
   text-overflow: ellipsis;
 }
 .space-heart {
+  flex: none;
   color: var(--accent);
   font-size: 0.9em;
 }
@@ -728,7 +729,7 @@
 .depth-title {
   margin: 0;
   text-align: center;
-  font-weight: 800;
+  font-weight: 700;
 }
 .depth-options,
 .limit-options {
@@ -895,7 +896,7 @@
   background: var(--accent);
   color: #fff;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 16px;
 }
 .bell-backdrop {
@@ -919,7 +920,7 @@
 }
 .bell-title {
   margin: 0 0 8px;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 15px;
 }
 .bell-empty {
@@ -964,7 +965,7 @@
 }
 .invite-code-small {
   margin-right: auto;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.12em;
 }
 .invite-line .btn-small {
@@ -1059,7 +1060,7 @@
 }
 .story-count {
   margin: 4px 0 0;
-  font-weight: 800;
+  font-weight: 700;
   color: #b4483f;
 }
 .record-list {
@@ -1157,30 +1158,55 @@
   gap: 8px;
 }
 .btn-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
   min-height: 46px;
+  padding: 0 16px;
   border-radius: 12px;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  background: var(--paper);
-  color: var(--ink);
 }
-/* 카카오 로그인 버튼 안내(노란 배경 #FEE500, 검은 글자) */
+.btn-login:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.login-symbol {
+  flex: none;
+}
+/* 카카오 디자인 가이드: 컨테이너 #FEE500, 심볼 #000000(공식 말풍선), 레이블 #000000 85%, 둥근 모서리 12px */
 .btn-login.is-kakao {
   background: #fee500;
-  border-color: #fee500;
   color: rgba(0, 0, 0, 0.85);
 }
+/* Google 브랜딩 가이드(밝은 테마): 흰 바탕 #FFFFFF, 테두리 #747775, 글자 #1F1F1F, Roboto Medium, 공식 G 로고.
+   카카오 버튼과 같은 크기·같은 폭으로 둬서 덜 눈에 띄지 않게 한다. */
 .btn-login.is-google {
-  background: #fff;
-  border-color: #dadce0;
+  background: #ffffff;
+  border-color: #747775;
   color: #1f1f1f;
+  font-family: 'Roboto', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-weight: 500;
 }
 .btn-login.is-naver {
   background: #03c75a;
-  border-color: #03c75a;
   color: #fff;
+}
+.btn-login.is-small {
+  width: auto;
+  min-height: 36px;
+  padding: 0 12px;
+  gap: 6px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.btn-login.is-small .login-symbol {
+  width: 15px;
+  height: 15px;
 }
 .account-box {
   padding: 12px 14px;
@@ -1233,6 +1259,133 @@
 }
 .account-result {
   margin: 8px 0;
+}
+
+/* ---------- 로그인 유도 · 계정 칸 · 쓰던 공간으로 돌아가기 · 나가기 ---------- */
+/* 머리글의 작은 [로그인]: 로그인 화면으로 가는 서비스 버튼(서비스 색) */
+.btn-header-login {
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+/* 좁은 휴대폰: [로그인]이 들어갈 자리를 위해 관계 표시는 숨겨 닉네임 자리를 넓힌다 */
+@media (max-width: 380px) {
+  .space-relation {
+    display: none;
+  }
+}
+.login-nudge {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px dashed var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.login-nudge p {
+  margin: 0;
+}
+.login-nudge-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.login-nudge-actions .btn-ghost {
+  font-size: 13px;
+}
+.sheet-section {
+  margin: 6px 0 -6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--muted);
+}
+.account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.account-row .field-help {
+  margin: 0;
+}
+.account-row .btn {
+  flex: none;
+}
+.code-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 2px dashed var(--line);
+}
+.code-box-code {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.code-box-code.is-key {
+  font-size: 18px;
+}
+.code-box .hint {
+  margin: 0;
+}
+.rejoin-make,
+.key-show,
+.leave .btn-small {
+  align-self: flex-start;
+}
+.leave-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.leave-warn {
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+.leave-recommended {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.leave-recommended .chip {
+  align-self: flex-start;
+}
+.start-message p {
+  margin: 0;
+}
+.start-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px !important;
+  font-size: 12px;
+  color: var(--muted);
+}
+.start-key b {
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.return-input {
+  letter-spacing: 0.12em;
+  font-size: 22px !important;
 }
 
 /* ---------- 넓은 화면 (PC) ----------
