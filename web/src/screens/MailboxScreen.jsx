@@ -3,14 +3,21 @@ import { apiFetch } from '../lib/api'
 import { loadMailbox, sortMailbox } from '../lib/mailbox'
 import { RELATIONS } from '../lib/labels'
 import { MAILBOX_COPY, spaceTitle } from '../lib/messages'
+import { PixelArt } from '../components/pixel/Pixel'
+import HeartProfile from '../components/pixel/HeartProfile'
+import PostcardProgress from '../components/pixel/PostcardProgress'
+import { sealRows, stampRows } from '../lib/pixels'
+
+const NEW_STAMP = stampRows('heart')
+const WAIT_SEAL = sealRows('g', 'k')
 
 const LIMIT = 5
 
-// 박스 모양: 서버 목록 응답의 상태 기준
-// - mine   내 차례(새 카드 / 상대 답장 도착 / 둘 다 답해 열어볼 수 있음): 진한 테두리 + 연한 분홍 배경 + 글자 뱃지
-// - next   다음 카드를 열 수 있음(중간 단계): 얇은 테라코타 테두리(1px), 바탕색, 뱃지 없음
-// - calm   상대 차례 · 오늘은 여기까지: 회색 테두리, 바탕색
-// - invite 상대가 아직 안 들어옴: 회색 점선 테두리
+// 박스 모양: 서버 목록 응답의 상태 기준 (17단계: 엽서 콘셉트)
+// - mine   내 차례(새 엽서 / 답장 도착): 우표가 붙은 새 엽서. 진한 테두리 + 연한 분홍 배경 + 글자 뱃지
+// - next   다음 엽서를 열 수 있음(중간 단계): 뜯어 둔 엽서. 얇은 테라코타 테두리, 위쪽 절취선
+// - calm   상대 차례 · 오늘은 여기까지: 봉인된 채 기다리는 엽서. 회색 테두리 + 작은 봉랍
+// - invite 상대가 아직 안 들어옴: 아직 주소가 비어 있는 엽서. 회색 점선
 // 회색 상태도 글자는 흐리게 하지 않는다(테두리·배경만 차분하게).
 function tone(status) {
   if (MAILBOX_COPY.badge[status]) return 'mine'
@@ -94,12 +101,26 @@ function MailboxRow({ item, onOpen, onAlias }) {
   return (
     <div className={`mailbox-row is-${t}`}>
       <button type="button" className="mailbox-open" onClick={() => onOpen(item.token)}>
+        <HeartProfile relation={item.relation} size={40} />
+        <span className="mailbox-main">
         <span className="mailbox-name">
           <b>{title}</b>
           {item.alias && <span className="chip">{relation}</span>}
           {badge && <span className="mailbox-badge">{badge}</span>}
         </span>
         <span className="mailbox-meta">{[status, MAILBOX_COPY.me(item.myNickname)].filter(Boolean).join(' · ')}</span>
+        <PostcardProgress storyCount={item.storyCount ?? 0} small />
+        </span>
+        {t === 'mine' && (
+          <span className="mailbox-mark">
+            <PixelArt rows={NEW_STAMP} scale={3} />
+          </span>
+        )}
+        {t === 'calm' && (
+          <span className="mailbox-mark">
+            <PixelArt rows={WAIT_SEAL} scale={2} />
+          </span>
+        )}
       </button>
       <button type="button" className="mailbox-pencil" aria-label={MAILBOX_COPY.editAlias} onClick={start}>
         <PencilIcon />
@@ -142,7 +163,7 @@ export default function MailboxScreen({ onOpen, onCreate, onJoin, onEmpty, onLog
   return (
     <>
       <header className="space-header mailbox-header">
-        <p className="mailbox-logo">{MAILBOX_COPY.logo}</p>
+        <p className="mailbox-logo gm gm-24">{MAILBOX_COPY.logo}</p>
         {items &&
           (linked ? (
             <button type="button" className="btn-ghost" onClick={() => onAccount(linked.token)}>

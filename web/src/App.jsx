@@ -435,7 +435,7 @@ export default function App() {
               <p className="field-help">{INVITE_COPY.help}</p>
               <InvitePanel code={me.space.inviteCode} big />
               <button type="button" className="btn btn-primary" onClick={() => setJustCreated(false)}>
-                첫 카드 보러 가기
+                첫 엽서 보러 가기
               </button>
               <p className="hint">상대가 들어오기 전에 먼저 답해 둘 수 있어요.</p>
             </div>
@@ -460,6 +460,7 @@ export default function App() {
         onLogin={linked ? null : () => setLoginOpen(true)}
         onMailbox={goMailbox}
         otherNews={otherNews}
+        storyCount={me.storyCount ?? 0}
       />
       <NoticeToast notice={toast} onDone={markSeen} />
       <main className="screen">
@@ -481,7 +482,14 @@ export default function App() {
             <RecordsScreen key={token} token={token} onBack={() => setTab('card')} />
           ) : (
             <>
-              <CardScreen key={token} token={token} spaceId={me.space.id} partnerName={me.partner?.nickname} />
+              <CardScreen
+                key={token}
+                token={token}
+                spaceId={me.space.id}
+                partnerName={me.partner?.nickname}
+                myName={me.member.nickname}
+                storyCount={me.storyCount ?? 0}
+              />
               {!linked && <LoginNudge token={token} />}
               <button type="button" className="story-link" onClick={() => setTab('records')}>
                 ♥ {RECORD_COPY.homeLink(me.storyCount ?? 0)} →

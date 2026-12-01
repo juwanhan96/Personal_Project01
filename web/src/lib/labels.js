@@ -4,7 +4,7 @@ export const CATEGORY_LABELS = {
   daily: '일상·취향',
   faith: '신앙·교회생활',
   future: '관계·감정·미래',
-  heart: '속마음',
+  heart: '내가 쓴 엽서',
 }
 
 export const LEVEL_LABELS = {

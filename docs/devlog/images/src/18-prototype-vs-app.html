@@ -1,0 +1,23 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:start}
+.cell{display:flex;flex-direction:column;gap:8px}
+.cell img{width:100%;border-radius:14px;border:1px solid #E4DCCD;background:#F5F1E8}
+.cell span{font-size:15px;color:#5E5650;text-align:center}
+h2{font-size:20px;margin:22px 0 10px}
+</style></head><body>
+<h1>시안 3차와 실제 구현</h1><div class="sub">위: 기준 시안(docs/design/prototype-v3.html) · 아래: 이번 구현(휴대폰 390×844). 시안 코드는 복사하지 않고 지금 컴포넌트 구조에 맞춰 다시 만들었다</div>
+<h2>시안</h2>
+<div class="grid">
+ <div class="cell"><img src="18/proto-0.png"><span>1 · 봉투 도착</span></div>
+ <div class="cell"><img src="18/proto-1.png"><span>2 · 질문 엽서</span></div>
+ <div class="cell"><img src="18/proto-3.png"><span>3 · 상대 답장 봉인</span></div>
+ <div class="cell"><img src="18/proto-4.png"><span>4 · 인장 깨짐 · 풍경</span></div>
+</div>
+<h2>구현</h2>
+<div class="grid">
+ <div class="cell"><img src="18/mobile-1-envelope.png"><span>[▶ 엽서 열기]</span></div>
+ <div class="cell"><img src="18/mobile-2-question.png"><span>TO. 두 사람 · 우표 · [▶ 답장 보내기]</span></div>
+ <div class="cell"><img src="18/mobile-4-sealed.png"><span>흐린 빈 막대 + 인장 (상대 답 없음)</span></div>
+ <div class="cell"><img src="18/mobile-5-revealed.png"><span>공개 · 첫 번째 장까지 엽서 9장</span></div>
+</div>
+<div class="foot">개인프로젝트01 · 사이 · 17단계 디자인 개편</div></body></html>

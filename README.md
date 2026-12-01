@@ -47,3 +47,8 @@ npm run dev:web                                 # http://localhost:5173 (다른 
 - 테스트: `npm run test -w api` (로컬 API가 켜져 있어야 함)
 - 검사·빌드: `npm run lint -w web`, `npm run build -w web`
 - 배포: `npm run deploy:api`, `npm run deploy:web` (wrangler 로그인 필요)
+
+## 글꼴 라이선스
+
+- Pretendard 1.3.9 — SIL Open Font License 1.1, © Kil Hyung-jin. npm `pretendard`로 자체 호스팅, 원문 `web/public/licenses/Pretendard-OFL.txt`
+- Galmuri11 2.40.3 — SIL Open Font License 1.1, © Lee Minseo. npm `galmuri`로 자체 호스팅(Galmuri11 보통·굵게만), 원문 `web/public/licenses/Galmuri-OFL.md`

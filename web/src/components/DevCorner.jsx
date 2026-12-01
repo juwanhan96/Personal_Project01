@@ -5,7 +5,7 @@ import './DevCorner.css'
 
 const HOUR = 60 * 60 * 1000
 
-// 우편함 상태 4가지를 한 번에 만든다(내 차례 · 상대 차례 · 오늘은 여기까지 · 초대 기다림).
+// 우편함 상태를 한 번에 만든다(내 차례 · 다음 엽서 열 수 있음 · 상대 차례 · 오늘은 여기까지 · 초대 기다림, 5개).
 // 상대 쪽 토큰은 이 함수 안에서만 쓰고 기기에 저장하지 않는다. 이 브라우저의 사이 목록은 이 넷으로 바꾼다.
 async function makeMailboxDemo() {
   const post = (path, body, token) => apiFetch(path, { method: 'POST', body, token })
@@ -28,9 +28,14 @@ async function makeMailboxDemo() {
   await post(`/api/cards/${done.card.id}/answers`, answerBody(done.card.question, '내 답'), done.me.token)
   await post(`/api/cards/${done.card.id}/answers`, answerBody(done.card.question, '자기의 답'), done.partner.token)
   await post(`/api/cards/${done.card.id}/open`, {}, done.me.token)
-  // 4) 초대 기다림: 상대가 아직 안 들어옴
+  // 4) 다음 엽서를 열 수 있음(뜯어 둔 엽서): 하루 3장 중 1장, 둘 다 답하고 열어봄
+  const next = await pair('나', 'couple', '너')
+  await post(`/api/cards/${next.card.id}/answers`, answerBody(next.card.question, '내 답'), next.me.token)
+  await post(`/api/cards/${next.card.id}/answers`, answerBody(next.card.question, '너의 답'), next.partner.token)
+  await post(`/api/cards/${next.card.id}/open`, {}, next.me.token)
+  // 5) 초대 기다림: 상대가 아직 안 들어옴
   const invite = await post('/api/spaces', { nickname: '딸', relation: 'parent_child', options: { adultChild: true } })
-  const items = [mine.me, theirs.me, done.me, invite].map((x) => ({ token: x.token, spaceId: x.space.id }))
+  const items = [mine.me, next.me, theirs.me, done.me, invite].map((x) => ({ token: x.token, spaceId: x.space.id }))
   localStorage.setItem('uri-spaces-v1', JSON.stringify({ items, current: null }))
 }
 
@@ -68,7 +73,7 @@ export default function DevCorner() {
   }
 
   async function mailboxDemo() {
-    if (!window.confirm('이 브라우저의 사이 목록을 우편함 상태 4가지(내 차례·상대 차례·오늘은 여기까지·초대 기다림)로 바꿀까요?')) return
+    if (!window.confirm('이 브라우저의 사이 목록을 우편함 상태 5가지(내 차례·다음 엽서·상대 차례·오늘은 여기까지·초대 기다림)로 바꿀까요?')) return
     try {
       await makeMailboxDemo()
       window.location.assign(window.location.pathname)
@@ -86,7 +91,7 @@ export default function DevCorner() {
             이 브라우저 초기화
           </button>
           <button type="button" onClick={mailboxDemo}>
-            우편함 상태 4가지 만들기
+            우편함 상태 만들기
           </button>
           <p className="dev-title">시각 이동 · {formatOffset(offset)}</p>
           <div className="dev-row">

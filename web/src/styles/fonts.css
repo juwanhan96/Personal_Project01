@@ -1,0 +1,21 @@
+/* 글꼴 (17단계 디자인 개편). 모두 SIL OFL 1.1, npm 패키지에서 자체 호스팅한다(CDN 쓰지 않음: Capacitor 앱 대비).
+   - Pretendard: 본문 전체. dynamic subset(쓰는 글자 묶음만 내려받음), 굵기는 400/600/700만 쓴다.
+   - Galmuri11: 짧은 제목·라벨·진행 막대 숫자에만. 12의 배수 크기(12/24/36px)만. 문장에는 쓰지 않는다.
+     galmuri.css를 통째로 불러오면 다른 크기 글꼴까지 빌드에 들어가므로 Galmuri11 보통·굵게 두 개만 직접 선언한다.
+   라이선스 원문: public/licenses/ */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+
+@font-face {
+  font-family: 'Galmuri11';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('galmuri/dist/Galmuri11.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Galmuri11';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('galmuri/dist/Galmuri11-Bold.woff2') format('woff2');
+}

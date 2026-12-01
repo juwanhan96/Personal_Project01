@@ -4,7 +4,7 @@ export default function WeddingAsk({ partnerName, onAnswer, busy }) {
     <div className="notice-card notice-ask">
       <p>
         {partnerName}님이 결혼 이야기를 함께 켜자고 했어요. 함께 켤까요?
-        <small className="choice-desc">켜면 다음 카드부터 결혼 준비 질문이 섞여 나와요. 언제든 끌 수 있어요.</small>
+        <small className="choice-desc">켜면 다음 엽서부터 결혼 준비 질문이 섞여 나와요. 언제든 끌 수 있어요.</small>
       </p>
       <div className="invite-actions">
         <button type="button" className="btn btn-small btn-primary" disabled={busy} onClick={() => onAnswer(true)}>
