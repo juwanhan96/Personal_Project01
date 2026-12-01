@@ -1,0 +1,25 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;align-items:stretch}
+.step{display:flex;align-items:stretch}.arr{align-self:center}
+.step .card{flex:1;font-size:16px;line-height:1.55}
+.step .card b{display:block;font-size:21px;margin-bottom:6px}
+.arr{width:34px;flex:none;text-align:center;font-size:28px;color:#E8736C}
+.small{color:#6B5D57}
+.gate{margin-top:26px;display:flex;gap:24px}
+.gate .card{flex:1;font-size:17px}
+.lock{background:#FFF3E6}
+.open{background:#E8F4EE}
+code{font-family:Consolas,monospace;font-size:15px;background:#FFF3E6;padding:1px 6px;border-radius:6px}
+</style></head><body>
+<h1>카드 한 장이 지나가는 상태</h1><div class="sub">나와 상대가 각자 같은 순서를 지나고, 둘 다 제출해야 공개된다</div>
+<div class="row">
+ <div class="step"><div class="card"><span class="tag" style="background:#FDE4E1;color:#B4483F">1 · 도착</span><b>카드 뒷면</b><span class="small">[카드 뒤집기]<br>도착부터 24시간 남은 시간 표시</span></div><div class="arr">→</div></div>
+ <div class="step"><div class="card"><span class="tag" style="background:#FDEEDC;color:#A9662A">2 · 답하기</span><b>질문 + 답 입력</b><span class="small">주관식: 빈칸이면 제출 불가<br>선택형: 보기 + 직접 쓸게요(글 필수) + 덧붙이기(선택)</span></div><div class="arr">→</div></div>
+ <div class="step"><div class="card"><span class="tag" style="background:#E6E8F6;color:#4F5B9A">3 · 제출</span><b>내 답만 보임</b><span class="small">나 · 상대 제출 상태 표시<br>상대 답 내용은 화면에 그리지 않음</span></div><div class="arr">→</div></div>
+ <div class="step"><div class="card"><span class="tag" style="background:#DFF2EC;color:#3F8A74">4 · 공개</span><b>서로의 답</b><span class="small">[서로의 답 열어보기]<br>내 답 + 상대의 답</span></div></div>
+</div>
+<div class="gate">
+ <div class="card lock"><b>🔒 한 사람만 제출</b><br>[서로의 답 열어보기] 비활성<br>"상대도 답을 제출하면 함께 열어볼 수 있어요."</div>
+ <div class="card open"><b>🔓 두 사람 모두 제출</b><br>버튼 활성. 지금은 화면(reducer)에서 검사 →<br>6단계에서 같은 검사를 <b style="display:inline">서버</b>로 옮긴다</div>
+</div>
+<div class="foot">개인프로젝트01 · 우리 사이에 · 4단계 카드 화면</div></body></html>

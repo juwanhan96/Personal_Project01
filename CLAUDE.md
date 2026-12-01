@@ -136,7 +136,7 @@
 1. 첫 버전 범위 확정 (완료)
 2. 프로젝트 초기화 (Vite React, Git, GitHub 연결) (완료) — npm workspaces 모노레포: `web/`(React 19 + Vite 8, JS), `api/`(Workers + Hono + D1, `wrangler.jsonc`, 바인딩 `DB`, `GET /api/health`). 루트에서 `npm run dev:web` / `npm run dev:api`. D1 `database_id`는 6단계에서 실제 값으로 교체
 3. 질문 데이터 작성 (관계 유형별·단계별, 태그 포함, 카테고리·선택형 보기를 파노라마 장면에 쓸 수 있게 정리) — 초안 완료: `data/questions.json`(179개), 검토용 `docs/questions.md`, 작성 지침 `docs/question-style-guide.md`
-4. 카드 화면 (뒤집기, 답 입력, 제출 상태)
+4. 카드 화면 (뒤집기, 답 입력, 제출 상태) (완료) — `web/src/App.jsx`(useReducer, localStorage 저장), `components/`(QuestionCard·AnswerForm·AnswerView·StatusBoard·DevBar). 질문은 `data/questions.json` 원본을 직접 import(사본 없음). 화면 위 임시 '나 / 상대' 전환 막대(DevBar)로 5단계 공개 흐름까지 미리 확인. 공개 검사는 지금 reducer에 있고 6단계에서 서버로 옮긴다. DevBar는 7단계에서 제거
 5. 두 사람의 답 처리 (둘 다 제출해야 공개)
 6. 서버와 DB 연결 (Workers + D1, 질문 기록·파노라마 테이블 자리 포함)
 7. 상대 연결 (비회원: 초대 코드 + 닉네임, 관계 유형·옵션 선택)

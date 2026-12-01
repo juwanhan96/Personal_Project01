@@ -1,24 +1,437 @@
-.page {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: 16px;
+/* 모바일 우선. 넓은 화면에서도 휴대폰 폭으로 가운데 정렬한다. */
+.app {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
 }
 
-.card {
-  width: min(100%, 360px);
-  aspect-ratio: 3 / 4;
+/* ---------- 임시 테스트 막대 ---------- */
+.devbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 0 -16px;
+  padding: 8px 16px;
+  background: rgba(59, 47, 39, 0.92);
+  color: #f7f0e5;
+  font-size: 13px;
+}
+.devbar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.devbar-label {
+  opacity: 0.75;
+}
+.seg {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 2px;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 4px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.seg button.on {
+  background: #f7f0e5;
+  color: var(--ink);
+  font-weight: 700;
+}
+.devbar-health {
+  margin-left: auto;
+  opacity: 0.75;
+}
+.devbar-health.ok {
+  color: #a6e3c4;
+}
+.devbar-more {
+  margin-top: 6px;
+}
+.devbar-more summary {
+  cursor: pointer;
+  opacity: 0.75;
+}
+.devbar-more .devbar-row {
+  margin-top: 6px;
+}
+.devbar select,
+.devbar-more button {
+  background: #f7f0e5;
+  color: var(--ink);
+  border: 0;
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+.devbar-id {
+  margin: 6px 0 0;
+  opacity: 0.6;
+  font-size: 12px;
+}
+
+/* ---------- 화면 ---------- */
+.screen-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 20px 4px 12px;
+}
+.screen-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.timer {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 40px 0;
+}
+.stack {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 12px;
-  padding: 32px 24px;
+  margin-top: 20px;
+}
+.hint {
+  margin: 0;
   text-align: center;
-  background: var(--card);
-  border-radius: 24px;
-  box-shadow: 0 2px 0 var(--line), 0 12px 32px rgba(120, 84, 50, 0.12);
+  font-size: 13px;
+  color: var(--muted);
 }
 
-.eyebrow { margin: 0; color: var(--muted); font-size: 14px; }
-h1 { margin: 0; font-size: 36px; letter-spacing: -0.02em; }
-.status { margin: 16px 0 0; color: var(--muted); font-size: 13px; }
+/* ---------- 카드 (3D 뒤집기) ---------- */
+.flip {
+  perspective: 1200px;
+}
+.flip-inner {
+  position: relative;
+  height: 300px;
+  transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1);
+  transform-style: preserve-3d;
+}
+.flip.is-flipped .flip-inner {
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 3px 0 var(--line),
+    0 14px 30px rgba(120, 84, 50, 0.14);
+}
+.face-back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #fff8f0;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.22), transparent 45%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 10px, transparent 10px 20px),
+    var(--accent);
+  border: 8px solid var(--paper);
+}
+.back-heart {
+  font-size: 44px;
+  line-height: 1;
+}
+.back-title {
+  margin: 8px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+.back-sub {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.9;
+}
+.face-front {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 24px 18px;
+  background: var(--paper);
+  overflow: hidden;
+}
+/* 카테고리 띠: 카드 모서리에 맞춰 잘리는 곧은 띠 */
+.face-front::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 10px;
+  background: var(--cat-color, var(--cat-daily));
+}
+.cat-daily { --cat-color: var(--cat-daily); }
+.cat-faith { --cat-color: var(--cat-faith); }
+.cat-future { --cat-color: var(--cat-future); }
+.cat-heart { --cat-color: var(--cat-heart); }
+
+.chips {
+  display: flex;
+  gap: 6px;
+}
+.chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f3ebdf;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.chip-cat {
+  background: var(--cat-color);
+  color: #fff;
+}
+.chip-small {
+  margin-left: 6px;
+  vertical-align: 2px;
+  font-size: 11px;
+}
+.question {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.card-foot {
+  margin: 0;
+  text-align: right;
+  font-size: 12px;
+  color: #c4b5a5;
+}
+
+/* ---------- 버튼 ---------- */
+.btn {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.2s;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 3px 0 #c45f54;
+}
+.btn:disabled {
+  background: #e6dccf;
+  color: #a89a8c;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ---------- 답 입력 ---------- */
+.answer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+.field-label {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 4px;
+}
+.field-label em {
+  font-style: normal;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 4px;
+  vertical-align: 1px;
+}
+.req {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.opt {
+  background: #f3ebdf;
+  color: var(--muted);
+}
+.field textarea,
+.field input {
+  width: 100%;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: var(--paper);
+  resize: vertical;
+  font-size: 16px; /* iOS 확대 방지 */
+}
+.field textarea:focus,
+.field input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.count {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.choices {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.choices legend {
+  margin-bottom: 8px;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.choice input {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.choice.is-selected {
+  border-color: var(--accent);
+  background: #fff6f3;
+  font-weight: 700;
+}
+.choice-other {
+  border-style: dashed;
+}
+
+/* ---------- 제출 후 ---------- */
+.answer-view {
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--paper);
+  border: 2px solid var(--line);
+}
+.answer-view.tone-them {
+  border-color: #d9d4ef;
+  background: #fbfaff;
+}
+.answer-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.answer-text,
+.answer-choice {
+  margin: 0;
+  font-size: 17px;
+  white-space: pre-wrap;
+}
+.answer-choice {
+  font-weight: 700;
+}
+.answer-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+
+.status-board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.status-board li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f3ebdf;
+  font-size: 13px;
+  color: var(--muted);
+}
+.status-board b {
+  margin-left: auto;
+  font-weight: 700;
+}
+.status-board .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #cbbba9;
+}
+.status-board li.done {
+  background: #e3f1ea;
+  color: var(--done);
+}
+.status-board li.done .dot {
+  background: var(--done);
+}
+
+.reveal-title {
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: 17px;
+}
+.reveal .answer-view {
+  animation: pop 0.4s ease-out both;
+}
+.reveal .answer-view + .answer-view {
+  animation-delay: 0.15s;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner,
+  .reveal .answer-view {
+    transition: none;
+    animation: none;
+  }
+}

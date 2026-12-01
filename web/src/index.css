@@ -1,14 +1,46 @@
 :root {
-  --bg: #f7f1e8;
-  --card: #fffdf8;
+  --bg: #f7f0e5;
+  --paper: #fffdf8;
   --ink: #3b2f27;
   --muted: #8a7b6e;
   --line: #eadfcf;
+  --accent: #e0766a;
+  --accent-ink: #ffffff;
+  --accent-soft: #fde6e1;
+  --done: #5c9a7f;
+
+  /* 카테고리 색 (앞면 띠) */
+  --cat-daily: #f2b27a;
+  --cat-faith: #8fbf9f;
+  --cat-future: #7f8fc6;
+  --cat-heart: #e79aa8;
+
   font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  line-height: 1.5;
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; }
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  /* 아주 옅은 종이 결 */
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.6), transparent 40%),
+    repeating-linear-gradient(0deg, rgba(120, 90, 60, 0.018) 0 2px, transparent 2px 4px),
+    var(--bg);
+  min-height: 100dvh;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
