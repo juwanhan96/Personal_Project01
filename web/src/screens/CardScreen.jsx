@@ -146,6 +146,14 @@ export default function CardScreen({ token, partnerName }) {
       setView(v)
     })
 
+  // 보너스 카드: 오늘 카드를 다 쓴 뒤 [조금 더 이야기 나눠 볼까요?]
+  const openBonus = () =>
+    run(async () => {
+      const v = await apiFetch('/api/cards/next', { method: 'POST', token, body: { fromCardId: view.card.id, bonus: true } })
+      setViewingId(null)
+      setView(v)
+    })
+
   function showCard(id) {
     setError(null)
     setView(null)
@@ -193,7 +201,7 @@ export default function CardScreen({ token, partnerName }) {
         <p className="empty">{error ? '카드를 불러오지 못했어요.' : '카드를 불러오는 중이에요…'}</p>
       ) : (
         <>
-          <QuestionCard question={card.question} flipped={flipped} compact={revealed} />
+          <QuestionCard question={card.question} flipped={flipped} compact={revealed} bonus={card.bonus} />
 
           {!flipped && !closed && (
             <div className="stack">
@@ -255,10 +263,11 @@ export default function CardScreen({ token, partnerName }) {
             <NextCard
               follow={view.follow}
               // 속마음 카드 뒤에도 깊이를 고른다(그 선택은 다음 서비스 질문 카드에 적용)
-              showDepth={revealed}
+              showDepth={revealed && !card.bonus}
               depth={view.me.depth ?? 'same'}
               onDepth={chooseDepth}
               onOpen={openNext}
+              onBonus={openBonus}
               onGo={goCurrent}
               busy={busy}
               note={closed ? NEXT_COPY.afterClosed : null}

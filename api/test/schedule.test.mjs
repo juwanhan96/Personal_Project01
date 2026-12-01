@@ -297,7 +297,7 @@ test('다음 카드 흐름: 두 사람에게 같은 상태(follow), 누가 먼�
   const card3 = (await nextFrom(t.me, card2.id, undefined, now + 2000)).data.card
   await answerBoth(t, card3, now + 3000)
   for (const token of [t.me, t.partner]) {
-    assert.deepEqual((await view(token, card3.id, now + 4000)).data.follow, { state: 'done_today' })
+    assert.deepEqual((await view(token, card3.id, now + 4000)).data.follow, { state: 'done_today', bonusLeft: 2 })
   }
   // 날이 바뀌어 새 카드가 오면: 자동 도착
   await current(t.me, RESET_DAY2 + H)

@@ -119,6 +119,10 @@ export const NEXT_COPY = {
   open: '다음 카드 열기',
   todayCount: (count, limit) => `오늘 ${count}/${limit}장`,
   doneForToday: '오늘 카드는 여기까지예요. 내일 새벽 4시에 새 카드가 와요.',
+  // 보너스 카드(카드 규칙 11): 답하지 않아도 불이익 없음, 하루 2장까지
+  bonus: '조금 더 이야기 나눠 볼까요?',
+  bonusHelp: '보너스 카드는 답하지 않아도 돼요. 내일 새벽 4시에 조용히 사라져요.',
+  bonusChip: '보너스',
   afterClosed: '다음 카드는 조금 가벼운 이야기로 준비할게요.',
   // 이 카드 뒤에 새 카드가 열렸을 때 (누가 열었는지에 따라)
   opened: (f) =>

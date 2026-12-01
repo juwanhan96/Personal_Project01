@@ -1,6 +1,6 @@
 import { ANSWER_WINDOW } from './time.js'
 import { getQuestion, pickQuestion, publicQuestion } from './questions.js'
-import { DAY, dayKey, dayStart, nextReset, planLevel } from './schedule.js'
+import { BONUS_PER_DAY, DAY, dayKey, dayStart, nextReset, planLevel } from './schedule.js'
 
 // 상대가 아직 들어오지 않은 동안의 마감 시각 = '멈춤'(카드 규칙 9).
 // 상대가 들어오는 순간 그 시각을 도착 시각으로 바꾸고 24시간이 시작된다(startPausedCards).
@@ -71,7 +71,17 @@ export function withDailyLimit(space, now) {
 export async function countToday(db, spaceId, now) {
   const start = dayStart(now)
   const row = await db
-    .prepare('SELECT COUNT(*) AS n FROM cards WHERE space_id = ? AND arrived_at >= ? AND arrived_at < ?')
+    .prepare('SELECT COUNT(*) AS n FROM cards WHERE space_id = ? AND arrived_at >= ? AND arrived_at < ? AND is_bonus = 0')
+    .bind(spaceId, start, start + DAY)
+    .first()
+  return row.n
+}
+
+// 오늘 받은 보너스 카드 수 (하루 N장과 따로 센다)
+export async function countBonusToday(db, spaceId, now) {
+  const start = dayStart(now)
+  const row = await db
+    .prepare('SELECT COUNT(*) AS n FROM cards WHERE space_id = ? AND arrived_at >= ? AND arrived_at < ? AND is_bonus = 1')
     .bind(spaceId, start, start + DAY)
     .first()
   return row.n
@@ -82,11 +92,21 @@ export async function countToday(db, spaceId, now) {
 // mode 'next' : [다음 카드 열기]. afterArrivedAt 뒤로 새 카드가 없고, 오늘 카드 수가 하루 N장보다 적을 때만.
 // 두 사람이 동시에 눌러도 한 장만 생기도록 조건을 INSERT 문 안에서 검사한다. 이미 생겼으면 null.
 // 아직 열리지 않은 속마음(heart_notes)이 있으면 먼저 남긴 것부터 속마음 카드로, 없으면 서비스 질문 카드로.
+// mode 'bonus': [조금 더 이야기 나눠 볼까요?]. 오늘 카드를 다 쓴 뒤 하루 BONUS_PER_DAY장까지(카드 규칙 11).
+//              서비스 질문만, 마감은 다음 새벽 4시, 하루 N장·단계 계산에 넣지 않는다.
 export async function arriveCard(db, space, now, { mode, afterArrivedAt = 0, openedBy = null }) {
   const start = dayStart(now)
   const arrivedAt = mode === 'daily' ? Math.max(start, space.created_at) : now
   // 상대가 아직 없으면 24시간을 멈춰 둔다(만든 사람은 미리 답할 수 있음)
   const alone = (await memberCount(db, space.id)) < 2
+  if (mode === 'bonus') {
+    const where = `NOT EXISTS (SELECT 1 FROM cards WHERE space_id = ? AND arrived_at > ? AND arrived_at <= ?)
+      AND (SELECT COUNT(*) FROM cards WHERE space_id = ? AND arrived_at >= ? AND arrived_at < ? AND is_bonus = 0) >= ?
+      AND (SELECT COUNT(*) FROM cards WHERE space_id = ? AND arrived_at >= ? AND arrived_at < ? AND is_bonus = 1) < ?`
+    const params = [space.id, afterArrivedAt, now, space.id, start, start + DAY, space.daily_limit, space.id, start, start + DAY, BONUS_PER_DAY]
+    // 답하지 않아도 불이익 없음: 다음 날 새벽 4시에 조용히 닫히고(사라지고) 단계도 바꾸지 않는다
+    return arriveServiceCard(db, space, now, { arrivedAt, closesAt: nextReset(now), openedBy, where, params, bonus: true })
+  }
   const closesAt = alone ? PAUSED_UNTIL : arrivedAt + ANSWER_WINDOW
   const [where, params] =
     mode === 'daily'
@@ -96,7 +116,7 @@ export async function arriveCard(db, space, now, { mode, afterArrivedAt = 0, ope
         ]
       : [
           `NOT EXISTS (SELECT 1 FROM cards WHERE space_id = ? AND arrived_at > ? AND arrived_at <= ?)
-           AND (SELECT COUNT(*) FROM cards WHERE space_id = ? AND arrived_at >= ? AND arrived_at < ?) < ?`,
+           AND (SELECT COUNT(*) FROM cards WHERE space_id = ? AND arrived_at >= ? AND arrived_at < ? AND is_bonus = 0) < ?`,
           [space.id, afterArrivedAt, now, space.id, start, start + DAY, space.daily_limit],
         ]
 
@@ -143,13 +163,24 @@ async function latestDepthVotes(db, spaceId, sinceArrivedAt, now) {
   return [...seen.values()]
 }
 
-async function arriveServiceCard(db, space, now, { arrivedAt, closesAt, openedBy, where, params }) {
+async function arriveServiceCard(db, space, now, { arrivedAt, closesAt, openedBy, where, params, bonus = false }) {
+  // 단계 계산의 기준은 직전 '정규' 서비스 카드(보너스 카드는 단계로 세지 않는다)
   const prev = await db
-    .prepare("SELECT * FROM cards WHERE space_id = ? AND kind = 'service' AND arrived_at <= ? ORDER BY arrived_at DESC LIMIT 1")
+    .prepare("SELECT * FROM cards WHERE space_id = ? AND kind = 'service' AND is_bonus = 0 AND arrived_at <= ? ORDER BY arrived_at DESC LIMIT 1")
     .bind(space.id, now)
     .first()
-  const votes = prev ? await latestDepthVotes(db, space.id, prev.arrived_at, now) : []
-  const plan = planLevel({ space, prev, prevStatus: prev ? cardStatus(prev, now) : null, votes, now })
+  let plan
+  if (bonus) {
+    // 보너스: 지금 단계 그대로, 하위 단계 섞기만(직전 서비스 카드가 섞인 카드였으면 섞지 않음)
+    const prevAny = await db
+      .prepare("SELECT * FROM cards WHERE space_id = ? AND kind = 'service' AND arrived_at <= ? ORDER BY arrived_at DESC LIMIT 1")
+      .bind(space.id, now)
+      .first()
+    plan = { ...planLevel({ space, prev: prevAny, prevStatus: null, votes: [], now }), raised: false }
+  } else {
+    const votes = prev ? await latestDepthVotes(db, space.id, prev.arrived_at, now) : []
+    plan = planLevel({ space, prev, prevStatus: prev ? cardStatus(prev, now) : null, votes, now })
+  }
 
   const usedIds = await usedQuestionIds(db, space.id)
   let q = pickQuestion(space, { level: plan.cardLevel, usedIds })
@@ -172,21 +203,22 @@ async function arriveServiceCard(db, space, now, { arrivedAt, closesAt, openedBy
     closes_at: closesAt,
     both_answered_at: null,
     opened_by: openedBy,
+    is_bonus: bonus ? 1 : 0,
   }
   const [inserted] = await db.batch([
     db
       .prepare(
-        `INSERT INTO cards (id, space_id, kind, question_id, level, category, is_mixed, arrived_at, closes_at, opened_by)
-         SELECT ?, ?, 'service', ?, ?, ?, ?, ?, ?, ? WHERE ${where}`,
+        `INSERT INTO cards (id, space_id, kind, question_id, level, category, is_mixed, arrived_at, closes_at, opened_by, is_bonus)
+         SELECT ?, ?, 'service', ?, ?, ?, ?, ?, ?, ?, ? WHERE ${where}`,
       )
-      .bind(card.id, space.id, card.question_id, card.level, card.category, card.is_mixed, card.arrived_at, card.closes_at, openedBy, ...params),
+      .bind(card.id, space.id, card.question_id, card.level, card.category, card.is_mixed, card.arrived_at, card.closes_at, openedBy, bonus ? 1 : 0, ...params),
     // 카드가 실제로 들어갔을 때만 공간의 현재 단계를 바꾼다
     db
       .prepare(
         `UPDATE spaces SET current_level = ?, level_raised_on = CASE WHEN ? = 1 THEN ? ELSE level_raised_on END
          WHERE id = ? AND EXISTS (SELECT 1 FROM cards WHERE id = ?)`,
       )
-      .bind(plan.level, plan.raised ? 1 : 0, dayKey(now), space.id, card.id),
+      .bind(bonus ? space.current_level : plan.level, plan.raised ? 1 : 0, dayKey(now), space.id, card.id),
   ])
   return inserted.meta.changes > 0 ? card : null
 }
@@ -220,7 +252,7 @@ export async function pendingCards(db, spaceId, exceptId, memberId, now) {
     .prepare(
       `SELECT c.*, a.id AS my_answer FROM cards c
        LEFT JOIN answers a ON a.card_id = c.id AND a.member_id = ?
-       WHERE c.space_id = ? AND c.id <> ? AND c.both_answered_at IS NULL AND c.closes_at > ? AND c.arrived_at <= ?
+       WHERE c.space_id = ? AND c.id <> ? AND c.both_answered_at IS NULL AND c.closes_at > ? AND c.arrived_at <= ? AND c.is_bonus = 0
        ORDER BY c.arrived_at DESC`,
     )
     .bind(memberId, spaceId, exceptId ?? '', now, now)
@@ -301,6 +333,7 @@ export async function cardViewFor(db, card, member, now) {
       arrivedAt: card.arrived_at,
       closesAt: card.closes_at,
       paused: isPaused(card), // 상대가 들어오기 전: 24시간이 아직 시작되지 않음
+      bonus: card.is_bonus === 1, // 보너스 카드(하루 N장·단계에 넣지 않음)
       status: cardStatus(card, now),
       question: card.kind === 'heart' ? q : publicQuestion(q),
     },
@@ -338,7 +371,9 @@ export async function followFor(db, space, card, member, now) {
   if (cardStatus(card, now) === 'open') return { state: 'waiting' }
   const count = await countToday(db, space.id, now)
   // 날이 바뀌어 오늘 카드가 아직 없으면 열 수 있다(누르면 오늘 첫 카드가 온다)
-  return { state: count >= space.daily_limit ? 'done_today' : 'can_open' }
+  if (count < space.daily_limit) return { state: 'can_open' }
+  // 오늘 카드를 다 씀: [조금 더 이야기 나눠 볼까요?]로 받을 수 있는 보너스 카드 수
+  return { state: 'done_today', bonusLeft: Math.max(0, BONUS_PER_DAY - (await countBonusToday(db, space.id, now))) }
 }
 
 // 내가 남긴, 아직 카드로 열리지 않은 속마음 (한 사람당 하나)

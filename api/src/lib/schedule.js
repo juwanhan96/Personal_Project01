@@ -22,6 +22,9 @@ export function nextReset(now) {
   return dayStart(now) + DAY
 }
 
+// 보너스 카드: 오늘 카드를 다 쓴 뒤 하루 최대 이만큼 더 받을 수 있다(카드 규칙 11)
+export const BONUS_PER_DAY = 2
+
 // 관계별 시작 단계 (CLAUDE.md '관계 유형' 표: 커플 1, 부부 2, 부모와 성인 자녀 1)
 export const START_LEVEL = { couple: 1, married: 2, parent_child: 1 }
 

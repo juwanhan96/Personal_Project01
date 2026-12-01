@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { fail, readJson } from '../lib/http.js'
 import { requireMember } from '../lib/auth.js'
+import { BONUS_PER_DAY } from '../lib/schedule.js'
 import { getNow } from '../lib/time.js'
 import { validateAnswer } from '../lib/answer.js'
 import {
@@ -8,6 +9,7 @@ import {
   cardQuestion,
   cardStatus,
   cardViewFor,
+  countBonusToday,
   countToday,
   dayInfo,
   ensureTodayCard,
@@ -91,7 +93,8 @@ cards.post('/next', async (c) => {
   if (!from) return fail(c, 404, 'CARD_NOT_FOUND', '카드를 찾을 수 없어요.')
   if (body.depth !== undefined) {
     if (!DEPTH_CHOICES.includes(body.depth)) return fail(c, 400, 'INVALID_DEPTH', '가볍게 / 지금 정도로 / 조금 더 깊게 중에 골라 주세요.')
-    if (from.both_answered_at) await saveDepth(db, from, member, body.depth, now)
+    // 보너스 카드는 단계로 세지 않으므로 깊이를 저장하지 않는다
+    if (from.both_answered_at && from.is_bonus !== 1) await saveDepth(db, from, member, body.depth, now)
   }
 
   // 날이 바뀌었으면 오늘 첫 카드가 곧 다음 카드다
@@ -105,11 +108,18 @@ cards.post('/next', async (c) => {
   if (cardStatus(from, now) === 'open') {
     return fail(c, 409, 'CARD_IN_PROGRESS', '지금 카드를 두 사람이 모두 답하면 다음 카드를 열 수 있어요.')
   }
-  if ((await countToday(db, space.id, now)) >= space.daily_limit) {
+  const doneToday = (await countToday(db, space.id, now)) >= space.daily_limit
+  // 보너스 카드: 오늘 카드를 다 쓴 뒤에만, 하루 BONUS_PER_DAY장까지(카드 규칙 11)
+  if (body.bonus === true) {
+    if (!doneToday) return fail(c, 409, 'NOT_DONE_TODAY', '오늘 카드를 먼저 나눠 주세요.')
+    if ((await countBonusToday(db, space.id, now)) >= BONUS_PER_DAY) {
+      return fail(c, 409, 'BONUS_LIMIT', '오늘은 더 나눌 카드가 없어요. 내일 새벽 4시에 새 카드가 와요.')
+    }
+  } else if (doneToday) {
     return fail(c, 409, 'DAILY_LIMIT', '오늘 카드는 여기까지예요. 내일 새벽 4시에 새 카드가 와요.')
   }
   const card = await arriveCard(db, space, now, {
-    mode: 'next',
+    mode: body.bonus === true ? 'bonus' : 'next',
     afterArrivedAt: latest.arrived_at,
     openedBy: member.id,
   })
@@ -190,6 +200,7 @@ cards.post('/:id/depth', async (c) => {
   const card = await getCardInSpace(db, c.req.param('id'), member.space_id)
   if (!card) return fail(c, 404, 'CARD_NOT_FOUND', '카드를 찾을 수 없어요.')
   if (!card.both_answered_at) return fail(c, 403, 'NOT_BOTH_ANSWERED', '두 사람 모두 답한 뒤에 고를 수 있어요.')
+  if (card.is_bonus === 1) return fail(c, 400, 'BONUS_NO_DEPTH', '보너스 카드는 단계에 넣지 않아 깊이를 고르지 않아요.')
   const { choice } = await readJson(c)
   if (!DEPTH_CHOICES.includes(choice)) return fail(c, 400, 'INVALID_DEPTH', '가볍게 / 지금 정도로 / 조금 더 깊게 중에 골라 주세요.')
   await saveDepth(db, card, member, choice, getNow(c))

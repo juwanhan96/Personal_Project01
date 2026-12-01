@@ -974,6 +974,10 @@
     radial-gradient(circle, rgba(255, 255, 255, 0.16) 2px, transparent 2.5px) 0 0 / 18px 18px,
     var(--cat-heart);
 }
+.chip-bonus {
+  background: #e9f0fb;
+  color: #4f5b9a;
+}
 .chip-author {
   background: #fbe9ee;
   color: #b05a6c;
