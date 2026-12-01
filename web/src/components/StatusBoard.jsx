@@ -1,5 +1,5 @@
 // 제출 여부만 보여준다. 상대 답의 내용은 여기서 다루지 않는다.
-export default function StatusBoard({ mine, theirs }) {
+export default function StatusBoard({ mine, theirs, partnerName }) {
   return (
     <ul className="status-board">
       <li className={mine ? 'done' : ''}>
@@ -8,7 +8,7 @@ export default function StatusBoard({ mine, theirs }) {
       </li>
       <li className={theirs ? 'done' : ''}>
         <span className="dot" />
-        상대 <b>{theirs ? '제출 완료' : '아직 답하는 중'}</b>
+        {partnerName ?? '상대'} <b>{theirs ? '제출 완료' : '아직 답하는 중'}</b>
       </li>
     </ul>
   )

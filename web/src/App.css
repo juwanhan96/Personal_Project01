@@ -5,76 +5,6 @@
   padding: 0 16px 48px;
 }
 
-/* ---------- 임시 테스트 막대 ---------- */
-.devbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  margin: 0 -16px;
-  padding: 8px 16px;
-  background: rgba(59, 47, 39, 0.92);
-  color: #f7f0e5;
-  font-size: 13px;
-}
-.devbar-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.devbar-label {
-  opacity: 0.75;
-}
-.seg {
-  display: inline-flex;
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
-  padding: 2px;
-}
-.seg button {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  padding: 4px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-}
-.seg button.on {
-  background: #f7f0e5;
-  color: var(--ink);
-  font-weight: 700;
-}
-.devbar-health {
-  margin-left: auto;
-  opacity: 0.75;
-}
-.devbar-health.ok {
-  color: #a6e3c4;
-}
-.devbar-more {
-  margin-top: 6px;
-}
-.devbar-more summary {
-  cursor: pointer;
-  opacity: 0.75;
-}
-.devbar-more .devbar-row {
-  margin-top: 6px;
-}
-.devbar select,
-.devbar-more button {
-  background: #f7f0e5;
-  color: var(--ink);
-  border: 0;
-  border-radius: 8px;
-  padding: 4px 8px;
-}
-.devbar-id {
-  margin: 6px 0 0;
-  opacity: 0.6;
-  font-size: 12px;
-}
-
 /* ---------- 화면 ---------- */
 .screen-head {
   display: flex;
@@ -453,6 +383,275 @@
   }
 }
 
+/* ---------- 버튼 더 ---------- */
+.btn-secondary {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  box-shadow: 0 3px 0 var(--line);
+}
+.btn-small {
+  width: auto;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--line);
+}
+.btn-small.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+.btn-ghost {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 4px;
+  cursor: pointer;
+}
+.link-back {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ---------- 시작 화면 ---------- */
+.start {
+  padding-top: 32px;
+}
+.start-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 300px;
+  border-radius: 28px;
+  border: 8px solid var(--paper);
+  color: #fff8f0;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.22), transparent 45%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 10px, transparent 10px 20px),
+    var(--accent);
+  box-shadow:
+    0 3px 0 var(--line),
+    0 14px 30px rgba(120, 84, 50, 0.14);
+}
+.start-title {
+  margin: 8px 0 0;
+  font-size: 30px;
+  font-weight: 800;
+}
+.start-sub {
+  margin: 0;
+  font-size: 15px;
+  opacity: 0.95;
+}
+
+/* ---------- 입력 화면 ---------- */
+.form-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px 0 24px;
+}
+.form-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+.field-help {
+  margin: -2px 4px 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.choice-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.choice.check input {
+  border-radius: 4px;
+}
+.code-input {
+  font-size: 24px !important;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ---------- 초대 ---------- */
+.created {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 32px;
+}
+.invite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  border-radius: 20px;
+  border: 2px dashed var(--line);
+  background: var(--paper);
+}
+.invite-big {
+  padding: 28px 16px;
+  border-color: var(--accent);
+}
+.invite-title {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.invite-code {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  padding-left: 0.25em; /* 글자 간격 때문에 오른쪽으로 쏠리지 않게 */
+}
+.invite-big .invite-code {
+  font-size: 40px;
+}
+.invite-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 공간 머리글 ---------- */
+.space-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.space-names {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-weight: 800;
+}
+.space-names > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.space-heart {
+  color: var(--accent);
+  font-size: 0.9em;
+}
+.space-partner.is-empty {
+  color: #c4b5a5;
+  font-weight: 600;
+}
+.space-relation {
+  margin-left: 4px;
+  flex: none;
+}
+
+/* ---------- 알림 ---------- */
+.notices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.notice-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 40px 12px 14px;
+  border-radius: 16px;
+  background: #fff6ec;
+  border: 1px solid #f1dcc4;
+  font-size: 14px;
+}
+.notice-card p {
+  margin: 0;
+}
+.notice-card.is-on {
+  background: #e8f4ee;
+  border-color: #cfe6da;
+}
+.notice-ask {
+  padding-right: 14px;
+  border-color: var(--accent);
+}
+.notice-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---------- 옵션 시트 ---------- */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(59, 47, 39, 0.35);
+}
+.sheet {
+  width: min(100%, 540px);
+  max-height: 88dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 16px 28px;
+  border-radius: 24px 24px 0 0;
+  background: var(--bg);
+}
+.sheet-head {
+  position: relative;
+}
+.sheet-head h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.sheet-head .notice-close {
+  top: -4px;
+}
+.sheet-code {
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
 /* ---------- 넓은 화면 (PC) ----------
    모바일 규칙은 그대로 두고, 1024px 이상에서만
    - 기둥 폭 540px
@@ -482,19 +681,32 @@
       0 0 60px rgba(120, 84, 50, 0.1);
   }
 
-  .devbar {
-    margin: 0;
-    padding: 8px 20px;
+  /* 공간 머리글은 확대 상자 밖에 있으므로 글자를 직접 키운다 */
+  .space-header {
+    padding: 14px 20px;
+    font-size: 18px;
   }
 
   /* 카드 중심이 화면 세로 가운데쯤 오도록 위쪽 여백을 준다.
      내용 전체를 가운데 정렬하면 카드를 뒤집어 입력칸이 생길 때 카드가 위로 튀므로,
      카드 위치를 기준으로 여백을 고정하고 내용은 아래로만 늘어나게 한다.
-     --above-card: 기둥 맨 위에서 카드 중심까지(임시 막대 73px + 머리글 + 카드 절반).
-     7단계에서 임시 막대를 지우면 이 값도 줄인다. */
+     --above-card: 기둥 맨 위에서 카드 중심까지(공간 머리글 + 오늘의 카드 제목 + 카드 절반).
+     초대 코드·알림이 카드 위에 있으면 그만큼 카드가 아래로 내려간다. */
   .screen {
-    --above-card: 325px;
+    --above-card: 320px;
     padding-top: max(0px, calc(50dvh - var(--above-card)));
+  }
+  /* 카드 위에 초대 코드나 알림이 있으면 그것만으로도 카드가 충분히 내려오므로 여백을 빼고 위에서부터 */
+  .screen:has(.notices, .invite) {
+    padding-top: 16px;
+  }
+  /* 시작 화면은 카드 대신 시작 카드 기준 */
+  .screen-start {
+    --above-card: 218px;
+  }
+  /* 입력이 긴 화면은 위에서부터 */
+  .screen-form {
+    padding-top: 24px;
   }
 
   /* 확대는 안쪽 상자에만 건다(바깥 여백까지 1.2배가 되지 않게) */

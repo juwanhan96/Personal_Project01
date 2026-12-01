@@ -52,7 +52,7 @@ test('공간 만들기: 닉네임·관계를 검사하고 토큰을 준다', asy
   assert.equal(me.data.partner, null)
 })
 
-test('초대 코드로 들어오기: 없는 코드 404, 세 번째 사람 409', async () => {
+test('초대 코드로 들어오기: 없는 코드 404, 세 번째 사람 409 (소문자도 받음)', async () => {
   const { space } = await testSpace()
   assert.equal((await call('POST', '/api/spaces/join', { body: { inviteCode: 'ZZZZZZ', nickname: '셋' } })).status, 404)
   const full = await call('POST', '/api/spaces/join', { body: { inviteCode: space.inviteCode.toLowerCase(), nickname: '셋' } })
@@ -163,4 +163,86 @@ test('기본 옵션 공간에는 태그 붙은 질문(신앙·결혼·자녀)이
       }
     }
   }
+})
+
+test('공간 만들기 옵션: 관계에 맞는 옵션만 반영, 결혼 준비 중은 요청으로만 남는다', async () => {
+  const married = await call('POST', '/api/spaces', {
+    body: { nickname: '하나', relation: 'married', options: { faith: 'both', diffChurch: true, kids: true, wedding: true } },
+  })
+  assert.deepEqual(married.data.space.options, { faith: 'both', diffChurch: true, kids: true, wedding: false, weddingRequest: null })
+
+  const couple = await call('POST', '/api/spaces', {
+    body: { nickname: '둘', relation: 'couple', options: { faith: 'one_side', diffChurch: true, kids: true, wedding: true } },
+  })
+  // 한 사람만 신앙 → 같은 교회 옵션 무시, 커플 → 자녀 옵션 무시, 결혼 준비 중은 켜지지 않고 요청만
+  assert.deepEqual(couple.data.space.options, { faith: 'one_side', diffChurch: false, kids: false, wedding: false, weddingRequest: 'me' })
+
+  // 상대가 들어오면 "상대가 보낸 요청"으로 보이고, 만든 사람에게는 들어왔다는 알림
+  const joined = await call('POST', '/api/spaces/join', { body: { inviteCode: couple.data.space.inviteCode, nickname: '셋' } })
+  assert.equal(joined.data.space.options.weddingRequest, 'partner')
+  const creator = await call('GET', '/api/spaces/me', { token: couple.data.token })
+  assert.equal(creator.data.partner.nickname, '셋')
+  assert.equal(creator.data.notices[0].type, 'partner_joined')
+})
+
+test('결혼 준비 중: 두 사람 모두 동의해야 켜지고, 끄기는 한 사람만 해도 바로 꺼진다', async () => {
+  const { tokens } = await testSpace('couple')
+  const opt = (token, body) => call('PATCH', '/api/spaces/options', { token, body })
+
+  let r = await opt(tokens.me, { wedding: true })
+  assert.equal(r.data.space.options.wedding, false)
+  assert.equal(r.data.space.options.weddingRequest, 'me')
+
+  // 내가 한 번 더 눌러도 켜지지 않는다
+  r = await opt(tokens.me, { wedding: true })
+  assert.equal(r.data.space.options.wedding, false)
+
+  // 상대 화면: 요청이 보이고 알림이 있다
+  r = await call('GET', '/api/spaces/me', { token: tokens.partner })
+  assert.equal(r.data.space.options.weddingRequest, 'partner')
+  assert.equal(r.data.notices[0].type, 'wedding_requested')
+
+  // 상대가 동의 → 켜짐
+  r = await opt(tokens.partner, { wedding: true })
+  assert.equal(r.data.space.options.wedding, true)
+  assert.equal(r.data.space.options.weddingRequest, null)
+
+  // 한 사람이 끄면 바로 꺼짐
+  r = await opt(tokens.me, { wedding: false })
+  assert.equal(r.data.space.options.wedding, false)
+  r = await call('GET', '/api/spaces/me', { token: tokens.partner })
+  assert.equal(r.data.notices[0].type, 'wedding_off')
+
+  // 받은 요청을 넘기면 요청만 조용히 사라지고, 요청한 사람에게 알림은 가지 않는다
+  await opt(tokens.me, { wedding: true })
+  const before = (await call('GET', '/api/spaces/me', { token: tokens.me })).data.notices.map((n) => n.id)
+  r = await opt(tokens.partner, { wedding: false })
+  assert.equal(r.data.space.options.weddingRequest, null)
+  r = await call('GET', '/api/spaces/me', { token: tokens.me })
+  assert.equal(r.data.space.options.weddingRequest, null)
+  assert.deepEqual(r.data.notices.map((n) => n.id), before, '넘기기 전후로 요청한 사람에게 새 알림이 생기지 않아야 한다')
+})
+
+test('옵션 바꾸기: 누구나 바꿀 수 있고 상대에게 알림, 관계에 맞지 않는 옵션은 400', async () => {
+  const { tokens } = await testSpace('married')
+  let r = await call('PATCH', '/api/spaces/options', { token: tokens.partner, body: { faith: 'both', kids: true } })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.space.options.faith, 'both')
+  r = await call('GET', '/api/spaces/me', { token: tokens.me })
+  const changed = r.data.notices.filter((n) => n.type === 'option_changed').map((n) => n.payload.option).sort()
+  assert.deepEqual(changed, ['faith', 'kids'])
+  assert.equal((await call('PATCH', '/api/spaces/options', { token: tokens.me, body: { wedding: true } })).status, 400)
+  assert.equal((await call('PATCH', '/api/spaces/options', { token: tokens.me, body: { faith: 'maybe' } })).status, 400)
+
+  // 다음 카드부터 적용: 신앙 '함께'인 부부 공간에서는 faith 태그 질문이 후보에 들어온다
+  const seen = new Set()
+  for (let i = 0; i < 25; i++) {
+    const { data } = await call('POST', '/api/dev/next-card', { token: tokens.me })
+    seen.add(data.card.question.id)
+  }
+  assert.ok([...seen].every((id) => byId.get(id).tags.every((t) => ['faith', 'kids'].includes(t))))
+})
+
+test('초대 코드 형식이 틀리면 400', async () => {
+  assert.equal((await call('POST', '/api/spaces/join', { body: { inviteCode: 'ABC', nickname: '셋' } })).status, 400)
 })

@@ -1,0 +1,96 @@
+import { useState } from 'react'
+import { apiFetch } from '../lib/api'
+import ChoiceGroup from '../components/ChoiceGroup'
+import { CHURCH_CHOICES, FAITH_CHOICES, KIDS_CHOICES, OPTION_COPY, RELATION_CHOICES } from '../lib/messages'
+
+const NICKNAME_MAX = 12
+
+export default function CreateSpaceScreen({ onDone, onBack }) {
+  const [nickname, setNickname] = useState('')
+  const [relation, setRelation] = useState(null)
+  const [faith, setFaith] = useState('none') // 기본값: 신앙 질문 빼기
+  const [diffChurch, setDiffChurch] = useState(false)
+  const [kids, setKids] = useState(false)
+  const [wedding, setWedding] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+
+  const valid = nickname.trim().length > 0 && relation
+
+  async function submit(e) {
+    e.preventDefault()
+    if (!valid || busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      const data = await apiFetch('/api/spaces', {
+        method: 'POST',
+        body: { nickname: nickname.trim(), relation, options: { faith, diffChurch, kids, wedding } },
+      })
+      onDone(data)
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="form-screen" onSubmit={submit}>
+      <button type="button" className="link-back" onClick={onBack}>
+        ← 처음으로
+      </button>
+      <h1 className="form-title">새 공간 만들기</h1>
+
+      <label className="field">
+        <span className="field-label">내 닉네임</span>
+        <input
+          type="text"
+          value={nickname}
+          maxLength={NICKNAME_MAX}
+          onChange={(e) => setNickname(e.target.value)}
+          placeholder="상대에게 보일 이름"
+          autoFocus
+        />
+      </label>
+
+      <ChoiceGroup name="relation" legend="우리는 어떤 사이인가요?" options={RELATION_CHOICES} value={relation} onChange={setRelation} />
+
+      {relation && (
+        <>
+          <ChoiceGroup
+            name="faith"
+            legend={OPTION_COPY.faithQuestion}
+            help={OPTION_COPY.faithHelp}
+            options={FAITH_CHOICES}
+            value={faith}
+            onChange={setFaith}
+          />
+          {faith === 'both' && (
+            <ChoiceGroup name="church" legend={OPTION_COPY.churchQuestion} options={CHURCH_CHOICES} value={diffChurch} onChange={setDiffChurch} />
+          )}
+          {relation === 'married' && (
+            <ChoiceGroup name="kids" legend={OPTION_COPY.kidsQuestion} options={KIDS_CHOICES} value={kids} onChange={setKids} />
+          )}
+          {relation === 'couple' && (
+            <label className={`choice check${wedding ? ' is-selected' : ''}`}>
+              <input type="checkbox" checked={wedding} onChange={(e) => setWedding(e.target.checked)} />
+              <span>
+                {OPTION_COPY.weddingLabel}
+                <small className="choice-desc">{OPTION_COPY.weddingHelp}</small>
+              </span>
+            </label>
+          )}
+        </>
+      )}
+
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="btn btn-primary" disabled={!valid || busy}>
+        {busy ? '만드는 중…' : '공간 만들기'}
+      </button>
+    </form>
+  )
+}

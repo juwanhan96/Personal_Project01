@@ -1,278 +1,185 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from './lib/api'
-import { emptyDraft, toAnswer } from './lib/answer'
-import { revealHint } from './lib/messages'
-import QuestionCard from './components/QuestionCard'
-import AnswerForm from './components/AnswerForm'
-import AnswerView from './components/AnswerView'
-import StatusBoard from './components/StatusBoard'
-import DevBar from './components/DevBar'
+import { clearToken, getToken, setToken } from './lib/session'
+import { INVITE_COPY } from './lib/messages'
+import StartScreen from './screens/StartScreen'
+import CreateSpaceScreen from './screens/CreateSpaceScreen'
+import JoinScreen from './screens/JoinScreen'
+import CardScreen from './screens/CardScreen'
+import SpaceHeader from './components/SpaceHeader'
+import InvitePanel from './components/InvitePanel'
+import Notices from './components/Notices'
+import OptionsSheet from './components/OptionsSheet'
 import './App.css'
 
-// 화면은 서버가 준 카드 상태(view)를 그대로 그린다.
-// 상대 답을 보여줄지는 서버가 정한다: view.partner.answer가 있을 때만 보인다.
+const DISMISSED_KEY = 'uri-dismissed-notices-v1'
+const ME_POLL_MS = 20_000 // 상대가 들어왔는지, 옵션을 바꿨는지 확인하는 주기
 
-const SESSION_KEY = 'uri-dev-session-v1' // 임시: 테스트 공간의 두 사람 토큰 (7단계에서 실제 참여 흐름으로 바뀜)
-const UI_KEY = 'uri-card-ui-v1' // 카드별 뒤집기·작성 중인 답 (기기에만 저장)
-const OTHER_OF = { me: 'partner', partner: 'me' }
-const POLL_MS = 5000
+// 초대 링크(?code=ABC234)로 들어온 경우 코드를 꺼내고 주소창에서는 지운다
+function takeInviteCode() {
+  const params = new URLSearchParams(window.location.search)
+  const code = params.get('code')
+  if (code) window.history.replaceState(null, '', window.location.pathname)
+  return code ?? ''
+}
 
-function readJson(key, fallback) {
+function readDismissed() {
   try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback
+    return JSON.parse(localStorage.getItem(DISMISSED_KEY)) ?? []
   } catch {
-    return fallback
+    return []
   }
-}
-function writeJson(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // 저장을 못 해도 화면은 동작한다
-  }
-}
-
-function useNow(intervalMs = 30_000) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), intervalMs)
-    return () => clearInterval(t)
-  }, [intervalMs])
-  return now
-}
-
-function formatRemaining(ms) {
-  if (ms <= 0) return '답할 수 있는 시간이 지났어요'
-  const h = Math.floor(ms / 3_600_000)
-  const m = Math.floor((ms % 3_600_000) / 60_000)
-  return h > 0 ? `${h}시간 ${m}분 남았어요` : `${m}분 남았어요`
 }
 
 export default function App() {
-  const [session, setSession] = useState(() => readJson(SESSION_KEY, null))
-  const [viewer, setViewer] = useState('me')
-  const [view, setView] = useState(null)
-  const [ui, setUi] = useState(() => readJson(UI_KEY, {}))
-  const [qtype, setQtype] = useState('all')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
-  const now = useNow()
+  const [token, setTokenState] = useState(getToken)
+  const [inviteCode] = useState(takeInviteCode)
+  const [screen, setScreen] = useState(() => (getToken() ? 'main' : inviteCode ? 'join' : 'start'))
+  const [me, setMe] = useState(null)
+  const [justCreated, setJustCreated] = useState(false)
+  const [optionsOpen, setOptionsOpen] = useState(false)
+  const [optBusy, setOptBusy] = useState(false)
+  const [optError, setOptError] = useState(null)
+  const [dismissed, setDismissed] = useState(readDismissed)
+  const [loadError, setLoadError] = useState(null)
 
-  const token = session?.tokens?.[viewer]
-  const uiKey = view ? `${viewer}:${view.card.id}` : null
-  const cardUi = (uiKey && ui[uiKey]) || { flipped: false, draft: emptyDraft() }
-
-  const setCardUi = (patch) =>
-    setUi((prev) => {
-      const next = { ...prev, [uiKey]: { ...cardUi, ...patch } }
-      writeJson(UI_KEY, next)
-      return next
-    })
-
-  // 서버 요청 하나를 감싼다: 진행 표시 + 오류 문구
-  const run = useCallback(async (fn) => {
-    setBusy(true)
-    setError(null)
+  const fetchMe = useCallback(async () => {
     try {
-      return await fn()
+      setMe(await apiFetch('/api/spaces/me', { token }))
+      setLoadError(null)
     } catch (e) {
-      setError(e.message)
-      return null
-    } finally {
-      setBusy(false)
-    }
-  }, [])
-
-  const createTestSpace = useCallback(
-    (relation, level = 1) =>
-      run(async () => {
-        const data = await apiFetch('/api/dev/test-space', { method: 'POST', body: { relation } })
-        if (level !== 1) {
-          await apiFetch('/api/dev/level', { method: 'POST', token: data.tokens.me, body: { level } })
-        }
-        const next = { relation, level, tokens: data.tokens }
-        writeJson(SESSION_KEY, next)
-        setSession(next)
-      }),
-    [run],
-  )
-
-  // 처음 들어오면 테스트 공간을 만든다 (개발 모드에서 효과가 두 번 돌아도 한 번만)
-  const creatingRef = useRef(false)
-  useEffect(() => {
-    if (session || creatingRef.current) return
-    creatingRef.current = true
-    createTestSpace('couple')
-  }, [session, createTestSpace])
-
-  // 보는 사람이 바뀌거나 공간이 바뀌면 지금 카드를 다시 받는다
-  useEffect(() => {
-    if (!token) return
-    let cancelled = false
-    apiFetch('/api/cards/current', { token })
-      .then((v) => !cancelled && setView(v))
-      .catch((e) => !cancelled && setError(e.message))
-    return () => {
-      cancelled = true
+      if (e.status === 401) {
+        // 서버에 없는 토큰이면 처음 화면으로
+        clearToken()
+        setTokenState(null)
+        setScreen('start')
+      } else {
+        setLoadError(e.message)
+      }
     }
   }, [token])
 
-  // 이전 사람의 화면이 잠깐 남지 않도록 비우고 바꾼다
-  const switchViewer = (next) => {
-    if (next === viewer) return
-    setView(null)
-    setError(null)
-    setViewer(next)
+  // 내 정보는 처음 한 번 + 주기적으로, 화면에 다시 돌아왔을 때 다시 받는다
+  useEffect(() => {
+    if (!token) return
+    let alive = true
+    const tick = () => alive && fetchMe()
+    tick()
+    const t = setInterval(tick, ME_POLL_MS)
+    const onVisible = () => document.visibilityState === 'visible' && tick()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      alive = false
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [token, fetchMe])
+
+  function enter(data, created) {
+    setToken(data.token)
+    setTokenState(data.token)
+    setMe({ member: data.member, partner: null, space: data.space, notices: [] })
+    setJustCreated(created)
+    setScreen('main')
   }
 
-  // 내가 제출했고 상대를 기다리는 중이면 5초마다 확인한다 (기기 두 대로 쓸 때)
-  const waiting = Boolean(view?.me.answer && !view.partner.submitted && view.card.status === 'open')
-  useEffect(() => {
-    if (!waiting || !token) return
-    const t = setInterval(async () => {
-      try {
-        setView(await apiFetch(`/api/cards/${view.card.id}`, { token }))
-      } catch {
-        // 다음 차례에 다시 시도
-      }
-    }, POLL_MS)
-    return () => clearInterval(t)
-  }, [waiting, token, view?.card.id])
+  async function changeOptions(patch) {
+    setOptBusy(true)
+    setOptError(null)
+    try {
+      setMe(await apiFetch('/api/spaces/options', { method: 'PATCH', token, body: patch }))
+    } catch (e) {
+      setOptError(e.message)
+    } finally {
+      setOptBusy(false)
+    }
+  }
 
-  const submit = () =>
-    run(async () => {
-      const body = toAnswer(view.card.question, cardUi.draft)
-      setView(await apiFetch(`/api/cards/${view.card.id}/answers`, { method: 'POST', token, body }))
-    })
+  function dismiss(id) {
+    const next = [...dismissed, id].slice(-50)
+    setDismissed(next)
+    try {
+      localStorage.setItem(DISMISSED_KEY, JSON.stringify(next))
+    } catch {
+      // 무시
+    }
+  }
 
-  const open = () =>
-    run(async () => {
-      setView(await apiFetch(`/api/cards/${view.card.id}/open`, { method: 'POST', token }))
-    })
+  if (screen === 'start') {
+    return (
+      <div className="app">
+        <main className="screen screen-start">
+          <div className="screen-body">
+            <StartScreen onCreate={() => setScreen('create')} onJoin={() => setScreen('join')} />
+          </div>
+        </main>
+      </div>
+    )
+  }
 
-  const newCard = () =>
-    run(async () => {
-      await apiFetch('/api/dev/next-card', { method: 'POST', token: session.tokens.me, body: { type: qtype } })
-      setView(await apiFetch('/api/cards/current', { token }))
-    })
+  if (screen === 'create' || screen === 'join') {
+    return (
+      <div className="app">
+        <main className="screen screen-form">
+          <div className="screen-body">
+            {screen === 'create' ? (
+              <CreateSpaceScreen onDone={(d) => enter(d, true)} onBack={() => setScreen('start')} />
+            ) : (
+              <JoinScreen initialCode={inviteCode} onDone={(d) => enter(d, false)} onBack={() => setScreen('start')} />
+            )}
+          </div>
+        </main>
+      </div>
+    )
+  }
 
-  const changeLevel = (level) =>
-    run(async () => {
-      await apiFetch('/api/dev/level', { method: 'POST', token: session.tokens.me, body: { level } })
-      await apiFetch('/api/dev/next-card', { method: 'POST', token: session.tokens.me, body: { type: qtype } })
-      const next = { ...session, level }
-      writeJson(SESSION_KEY, next)
-      setSession(next)
-      setView(await apiFetch('/api/cards/current', { token }))
-    })
+  // main
+  if (!me) {
+    return (
+      <div className="app">
+        <main className="screen">
+          <div className="screen-body">
+            <p className="empty">{loadError ?? '불러오는 중이에요…'}</p>
+          </div>
+        </main>
+      </div>
+    )
+  }
 
-  const marks = view
-    ? { [viewer]: Boolean(view.me.answer), [OTHER_OF[viewer]]: view.partner.submitted }
-    : { me: false, partner: false }
-
-  const card = view?.card
-  const mine = view?.me.answer
-  const flipped = Boolean(mine) || cardUi.flipped
-  const bothAnswered = card?.status === 'answered'
-  const closed = card?.status === 'closed'
+  // 공간을 막 만든 직후: 초대 코드를 크게 보여 준다
+  if (justCreated && !me.partner) {
+    return (
+      <div className="app">
+        <main className="screen">
+          <div className="screen-body">
+            <div className="created">
+              <h1 className="form-title">{INVITE_COPY.title}</h1>
+              <p className="field-help">{INVITE_COPY.help}</p>
+              <InvitePanel code={me.space.inviteCode} big />
+              <button type="button" className="btn btn-primary" onClick={() => setJustCreated(false)}>
+                첫 카드 보러 가기
+              </button>
+              <p className="hint">상대가 들어오기 전에 먼저 답해 둘 수 있어요.</p>
+            </div>
+          </div>
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className="app">
-      <DevBar
-        viewer={viewer}
-        onViewer={switchViewer}
-        marks={marks}
-        relation={session?.relation ?? 'couple'}
-        onRelation={(r) => {
-          setView(null)
-          createTestSpace(r, session?.level ?? 1)
-        }}
-        level={session?.level ?? 1}
-        onLevel={changeLevel}
-        qtype={qtype}
-        onQtype={setQtype}
-        onNewCard={newCard}
-        cardInfo={card ? `질문 ID: ${card.question.id ?? '속마음'} · 카드 ${card.id.slice(0, 8)}` : ''}
-        busy={busy}
-      />
-
+      <SpaceHeader me={me.member} partner={me.partner} relation={me.space.relation} onOptions={() => setOptionsOpen(true)} />
       <main className="screen">
         <div className="screen-body">
-          <header className="screen-head">
-            <p className="screen-title">오늘의 카드</p>
-            {card && !bothAnswered && <p className="timer">⏳ {formatRemaining(card.closesAt - now)}</p>}
-          </header>
-
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-
-          {!card ? (
-            <p className="empty">{error ? '카드를 불러오지 못했어요.' : '카드를 불러오는 중이에요…'}</p>
-          ) : (
-            <>
-              <QuestionCard question={card.question} flipped={flipped} />
-
-              {!flipped && !closed && (
-                <div className="stack">
-                  <button type="button" className="btn btn-primary" onClick={() => setCardUi({ flipped: true })}>
-                    카드 뒤집기
-                  </button>
-                  <p className="hint">카드가 도착한 때부터 24시간 동안 답할 수 있어요.</p>
-                </div>
-              )}
-
-              {flipped && !mine && !closed && (
-                <AnswerForm
-                  question={card.question}
-                  draft={cardUi.draft}
-                  onChange={(draft) => setCardUi({ draft })}
-                  onSubmit={submit}
-                  submitting={busy}
-                />
-              )}
-
-              {closed && !mine && (
-                <div className="stack">
-                  <p className="notice">답할 수 있는 24시간이 지나 카드가 닫혔어요.</p>
-                </div>
-              )}
-
-              {mine && !view.me.opened && (
-                <div className="stack">
-                  <AnswerView question={card.question} answer={mine} title="내 답 · 지금은 나만 볼 수 있어요" />
-                  {closed ? (
-                    <p className="notice">상대가 답하지 않아 카드가 닫혔어요. 내 답은 나만 다시 볼 수 있어요.</p>
-                  ) : (
-                    <>
-                      <StatusBoard mine theirs={view.partner.submitted} />
-                      <button type="button" className="btn btn-primary" disabled={!bothAnswered || busy} onClick={open}>
-                        서로의 답 열어보기
-                      </button>
-                      <p className="hint">
-                        {bothAnswered
-                          ? '두 사람 모두 답했어요. 서로의 답을 열어 볼까요?'
-                          : '상대도 답을 제출하면 함께 열어볼 수 있어요.'}
-                      </p>
-                    </>
-                  )}
-                </div>
-              )}
-
-              {mine && view.me.opened && view.partner.answer && (
-                <div className="stack reveal">
-                  <p className="reveal-title">서로의 답이 열렸어요</p>
-                  <AnswerView question={card.question} answer={mine} title="내 답" />
-                  <AnswerView question={card.question} answer={view.partner.answer} title="상대의 답" tone="them" />
-                  <p className="hint">{revealHint(card.question, mine, view.partner.answer)}</p>
-                </div>
-              )}
-            </>
-          )}
+          {!me.partner && <InvitePanel code={me.space.inviteCode} />}
+          <Notices me={me} dismissed={dismissed} onDismiss={dismiss} onWedding={(on) => changeOptions({ wedding: on })} busy={optBusy} />
+          <CardScreen token={token} partnerName={me.partner?.nickname} />
         </div>
       </main>
+      {optionsOpen && (
+        <OptionsSheet me={me} onChange={changeOptions} onClose={() => setOptionsOpen(false)} busy={optBusy} error={optError} />
+      )}
     </div>
   )
 }
