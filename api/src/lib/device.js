@@ -19,7 +19,7 @@ export async function memberForToken(db, token) {
   const hash = await hashToken(token)
   return db
     .prepare(
-      `SELECT id, space_id, nickname, user_id FROM members
+      `SELECT id, space_id, nickname, user_id, alias FROM members
        WHERE token_hash = ? OR id = (SELECT member_id FROM member_tokens WHERE token_hash = ?)`,
     )
     .bind(hash, hash)

@@ -42,7 +42,7 @@ export async function requireMember(c, next) {
   // 처음 참여한 기기의 토큰(members.token_hash) 또는 로그인으로 다른 기기에 발급한 토큰(member_tokens)
   const hash = await hashToken(match[1])
   const member = await c.env.DB.prepare(
-    `SELECT id, space_id, nickname, user_id FROM members
+    `SELECT id, space_id, nickname, user_id, alias FROM members
      WHERE token_hash = ? OR id = (SELECT member_id FROM member_tokens WHERE token_hash = ?)`,
   )
     .bind(hash, hash)

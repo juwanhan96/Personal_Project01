@@ -207,6 +207,7 @@ async function mailboxItem(db, member, now) {
     spaceId: space.id,
     relation: space.relation,
     myNickname: member.nickname,
+    alias: member.alias ?? null, // 내가 붙인 별칭(기기 주인에게만)
     partnerName: partner?.nickname ?? null,
     status,
     hasNews: status === 'new_card' || status === 'answers_ready',
@@ -238,7 +239,8 @@ async function meView(c, member) {
     : null
   const space = withDailyLimit(rawSpace, now)
   return {
-    member: { id: member.id, nickname: member.nickname },
+    // alias: 내가 이 사이에 붙인 별칭(나에게만). 상대의 별칭은 절대 보내지 않는다
+    member: { id: member.id, nickname: member.nickname, alias: member.alias ?? null },
     partner: partner ? { nickname: partner.nickname } : null,
     space: spaceView(space, member.id),
     storyCount: await storyCount(db, member.space_id), // 우리가 나눈 이야기 N개
@@ -254,6 +256,59 @@ async function meView(c, member) {
 }
 
 spaces.get('/me', requireMember, async (c) => c.json(await meView(c, c.get('member'))))
+
+// 이 사이에서의 나: 별칭(나만 보는 사이 이름) · 닉네임(상대에게 보이는 이름)
+// - alias: 12자까지, 빈 값이면 지움(기본 "상대 닉네임 · 관계"). 상대에게 알리지 않는다.
+// - nickname: 1~12자. 바꾸면 상대에게 알림(상대 화면에도 다음 확인 때 반영)
+spaces.patch('/me', requireMember, async (c) => {
+  const db = c.env.DB
+  const member = c.get('member')
+  const now = getNow(c)
+  const body = await readJson(c)
+  const statements = []
+  if ('alias' in body) {
+    if (body.alias !== null && typeof body.alias !== 'string') return fail(c, 400, 'INVALID_ALIAS', '별칭을 다시 적어 주세요.')
+    const alias = (body.alias ?? '').trim()
+    if (alias.length > NICKNAME_MAX) return fail(c, 400, 'INVALID_ALIAS', `별칭은 ${NICKNAME_MAX}자까지예요.`)
+    statements.push(db.prepare('UPDATE members SET alias = ? WHERE id = ?').bind(alias || null, member.id))
+    member.alias = alias || null
+  }
+  if ('nickname' in body) {
+    const nickname = cleanNickname(body.nickname)
+    if (!nickname) return fail(c, 400, 'INVALID_NICKNAME', '닉네임을 적어 주세요.')
+    if (nickname !== member.nickname) {
+      statements.push(
+        db.prepare('UPDATE members SET nickname = ? WHERE id = ?').bind(nickname, member.id),
+        eventStatement(db, member.space_id, member.id, 'nickname_changed', { from: member.nickname, to: nickname }, now),
+      )
+      member.nickname = nickname
+    }
+  }
+  if (statements.length > 0) await db.batch(statements)
+  return c.json(await meView(c, member))
+})
+
+// 초대 링크 미리보기: "○○님의 초대예요. 새 사이로 들어갈까요?"
+// 초대 코드를 가진 사람에게 만든 사람의 닉네임과 관계만 보여 준다(공간 id는 보내지 않는다).
+// 이 기기가 이미 그 사이에 있으면 held(기기 토큰 목록의 순번)로 알려 그 사이로 보낸다.
+spaces.post('/invite-preview', async (c) => {
+  const db = c.env.DB
+  const body = await readJson(c)
+  const inviteCode = typeof body.inviteCode === 'string' ? body.inviteCode.trim().toUpperCase() : ''
+  if (!/^[A-Z0-9]{6}$/.test(inviteCode)) return fail(c, 400, 'INVALID_INVITE', '초대 코드는 6자리예요.')
+  const space = await db.prepare('SELECT id, relation FROM spaces WHERE invite_code = ?').bind(inviteCode).first()
+  if (!space) return fail(c, 404, 'INVITE_NOT_FOUND', '초대 코드를 다시 확인해 주세요.')
+  const device = await deviceCheck(c, body.deviceTokens)
+  const held = device.members.findIndex((m) => m?.space_id === space.id)
+  const { results } = await db.prepare('SELECT nickname FROM members WHERE space_id = ? ORDER BY joined_at').bind(space.id).all()
+  return c.json({
+    inviterName: results[0]?.nickname ?? null,
+    relation: space.relation,
+    held: held >= 0 ? held : null,
+    full: held < 0 && results.length >= 2,
+    limitReached: held < 0 && device.count + 1 > SPACE_LIMIT,
+  })
+})
 
 // ───────────── 쓰던 공간으로 돌아가기 ─────────────
 

@@ -92,9 +92,17 @@ test('상대는 내 다른 사이를 알 수 없다: A가 B와 커플, A가 C와
     assert.deepEqual(r.data.results, [{ i: 0, result: 'linked' }])
   }
 
-  // A는 자기 기기에서 두 사이를 모두 본다
+  // A가 두 사이에 별칭을 붙인다(나만 보는 이름)
+  const alias1 = `우리자기${tag.slice(0, 4)}`
+  const alias2 = `엄마방${tag.slice(0, 4)}`
+  assert.equal((await call('PATCH', '/api/spaces/me', { token: a1.token, body: { alias: alias1 } })).data.member.alias, alias1)
+  assert.equal((await call('PATCH', '/api/spaces/me', { token: a2.token, body: { alias: alias2 } })).data.member.alias, alias2)
+
+  // A는 자기 기기에서 두 사이를 모두 본다(별칭과 다른 사이 소식 표시용 hasNews 포함)
   const mine = (await list([a1.token, a2.token])).data.items
   assert.deepEqual(mine.map((x) => x.partnerName), ['민준', '엄마'])
+  assert.deepEqual(mine.map((x) => x.alias), [alias1, alias2])
+  assert.ok(mine.every((x) => typeof x.hasNews === 'boolean'))
 
   const bAll = await everything(b.token)
   const cAll = await everything(cc.token)
@@ -110,8 +118,12 @@ test('상대는 내 다른 사이를 알 수 없다: A가 B와 커플, A가 C와
     'A의 답': `SEC-A2-${tag}`,
     'C의 답': `SEC-C-${tag}`,
     'A의 계정 이름': `A계정${tag}`,
+    'A가 이 사이에 붙인 별칭': alias1,
+    'A가 다른 사이에 붙인 별칭': alias2,
   })
   assertHidden('C', cAll, {
+    'A가 이 사이에 붙인 별칭': alias2,
+    'A가 다른 사이에 붙인 별칭': alias1,
     '공간 id': a1.space.id,
     'A의 닉네임': '하린',
     '상대 닉네임': '민준',
@@ -135,6 +147,54 @@ test('상대는 내 다른 사이를 알 수 없다: A가 B와 커플, A가 C와
   // 상대에게 보이는 내 정보는 그 사이의 닉네임뿐
   assert.deepEqual(bAll.me.partner, { nickname: '하린' })
   assert.deepEqual(cAll.me.partner, { nickname: '막내' })
+  // 다른 사이 소식(새 카드·답장) 정보는 기기 주인의 목록 응답에만 있다. 상대의 내 정보·카드·기록에는 없다
+  for (const [who, all] of [['B', bAll], ['C', cAll]]) {
+    for (const key of ['me', 'card', 'records', 'account']) {
+      assert.ok(!JSON.stringify(all[key]).includes('hasNews'), `${who}의 ${key} 응답에 소식 정보가 있음`)
+    }
+    assert.equal(all.list.items.length, 1, `${who}의 목록에는 자기 사이 하나뿐`)
+  }
+})
+
+test('내 닉네임 바꾸기: 상대 화면에 반영되고 알림, 별칭은 비우면 기본으로', async () => {
+  const a = (await create('처음', 'couple')).data
+  const b = (await join('상대', a.space.inviteCode)).data
+  const r = await call('PATCH', '/api/spaces/me', { token: a.token, body: { nickname: '  바뀐이름 ', alias: '우리' } })
+  assert.equal(r.data.member.nickname, '바뀐이름')
+  const seen = (await call('GET', '/api/spaces/me', { token: b.token })).data
+  assert.equal(seen.partner.nickname, '바뀐이름')
+  const n = seen.notices.find((x) => x.type === 'nickname_changed')
+  assert.deepEqual(n.payload, { from: '처음', to: '바뀐이름' })
+  assert.ok(!JSON.stringify(seen).includes('"우리"'), '상대에게 별칭이 감')
+  assert.equal((await call('PATCH', '/api/spaces/me', { token: a.token, body: { alias: '   ' } })).data.member.alias, null)
+  assert.equal((await call('PATCH', '/api/spaces/me', { token: a.token, body: { nickname: ' ' } })).data.error, 'INVALID_NICKNAME')
+  assert.equal((await call('PATCH', '/api/spaces/me', { token: a.token, body: { alias: '열세글자가넘는별칭입니다요' } })).data.error, 'INVALID_ALIAS')
+  // 닉네임을 바꾸지 않으면 알림도 없다
+  await call('PATCH', '/api/spaces/me', { token: a.token, body: { nickname: '바뀐이름' } })
+  const again = (await call('GET', '/api/spaces/me', { token: b.token })).data.notices.filter((x) => x.type === 'nickname_changed')
+  assert.equal(again.length, 1)
+})
+
+test('초대 링크 미리보기: 만든 사람·관계, 이미 그 사이면 held, 꽉 찬 사이·5개 제한', async () => {
+  const c = (await create('씨', 'parent_child')).data
+  const a1 = (await create('에이', 'couple')).data
+  let p = (await call('POST', '/api/spaces/invite-preview', { body: { inviteCode: c.space.inviteCode, deviceTokens: [a1.token] } })).data
+  assert.deepEqual(p, { inviterName: '씨', relation: 'parent_child', held: null, full: false, limitReached: false })
+  assert.ok(!JSON.stringify(p).includes(c.space.id), '공간 id는 보내지 않음')
+  // 들어간 뒤 같은 링크를 다시 열면 그 사이로
+  const joined = (await join('에이', c.space.inviteCode, [a1.token])).data
+  p = (await call('POST', '/api/spaces/invite-preview', { body: { inviteCode: c.space.inviteCode, deviceTokens: [a1.token, joined.token] } })).data
+  assert.equal(p.held, 1)
+  // 다른 기기에서 열면 이미 두 사람
+  p = (await call('POST', '/api/spaces/invite-preview', { body: { inviteCode: c.space.inviteCode } })).data
+  assert.equal(p.full, true)
+  // 5개가 꽉 찬 기기
+  const five = []
+  for (let i = 0; i < 5; i++) five.push((await create(`오${i}`, 'couple', five)).data.token)
+  const d = (await create('디', 'married')).data
+  p = (await call('POST', '/api/spaces/invite-preview', { body: { inviteCode: d.space.inviteCode, deviceTokens: five } })).data
+  assert.equal(p.limitReached, true)
+  assert.equal((await call('POST', '/api/spaces/invite-preview', { body: { inviteCode: 'ZZZZZ9' } })).status, 404)
 })
 
 test('우편함 목록: 상태·최근 활동, 답 내용은 넣지 않음, 없는 토큰은 gone', async () => {
