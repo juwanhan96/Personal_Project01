@@ -90,7 +90,8 @@ test('지금 기기를 계정에 연결 → 다른 기기에서 불러오기(새
   const red = await call('POST', '/api/account/redeem', { body: { code } })
   assert.equal(red.status, 200)
   const meOld = (await call('GET', '/api/spaces/me', { token: t.me })).data
-  const meNew = (await call('GET', '/api/spaces/me', { token: red.data.token })).data
+  assert.equal(red.data.tokens.length, 1, '이 계정에 묶인 사이 하나')
+  const meNew = (await call('GET', '/api/spaces/me', { token: red.data.tokens[0].token })).data
   assert.equal(meNew.member.id, meOld.member.id, '같은 참여 정보(공간·기록 그대로)')
   assert.equal((await call('GET', '/api/spaces/me', { token: t.me })).status, 200, '처음 기기도 그대로 쓸 수 있음')
   assert.equal((await call('POST', '/api/account/redeem', { body: { code } })).data.error, 'INVALID_CODE', '코드는 한 번만')

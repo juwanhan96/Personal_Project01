@@ -3,6 +3,7 @@ import { fail, readJson } from '../lib/http.js'
 import { hashToken, newToken, requireMember } from '../lib/auth.js'
 import { getNow } from '../lib/time.js'
 import { enabledProviders, makeAuth } from '../lib/better-auth.js'
+import { canLink, membersForTokens, readTokens } from '../lib/device.js'
 
 // 간편 로그인 (12단계). 서비스의 신원은 참여 토큰이고, 소셜 계정은 그 참여 정보에 '연결'된다.
 //
@@ -100,18 +101,17 @@ export async function completeHandoff(c, handoffId, userId) {
   if (h.kind === 'link') {
     const member = await db.prepare('SELECT * FROM members WHERE id = ?').bind(h.member_id).first()
     if (!member) return webUrl(c, 'account=error')
-    if (member.user_id && member.user_id !== userId) return webUrl(c, 'account=already_linked')
-    // 같은 공간의 상대가 이미 같은 소셜 계정을 쓰고 있으면 연결하지 않는다(두 사람을 한 계정으로 섞지 않음)
-    const clash = await db
-      .prepare('SELECT 1 FROM members WHERE space_id = ? AND user_id = ? AND id <> ?')
-      .bind(member.space_id, userId, member.id)
-      .first()
-    if (clash) return webUrl(c, 'account=partner_account')
-    await db.prepare('UPDATE members SET user_id = ? WHERE id = ?').bind(userId, member.id).run()
+    // 이미 다른 계정에 묶였거나, 같은 공간의 상대가 같은 계정을 쓰거나(두 사람을 한 계정으로 섞지 않음),
+    // 계정의 사이가 이미 5개면 연결하지 않는다
+    const check = await canLink(db, member, userId)
+    if (check === 'other_account') return webUrl(c, 'account=already_linked')
+    if (check === 'partner_account') return webUrl(c, 'account=partner_account')
+    if (check === 'limit') return webUrl(c, 'account=limit')
+    if (check === 'ok') await db.prepare('UPDATE members SET user_id = ? WHERE id = ?').bind(userId, member.id).run()
     return webUrl(c, 'account=linked')
   }
 
-  // restore: 이 계정에 연결된 가장 최근 참여 정보
+  // restore: 이 계정에 묶인 사이가 하나라도 있으면 일회용 코드(토큰은 /redeem에서 사이마다 발급)
   const member = await db.prepare('SELECT id FROM members WHERE user_id = ? ORDER BY joined_at DESC LIMIT 1').bind(userId).first()
   if (!member) return webUrl(c, 'account=none')
   const code = crypto.randomUUID()
@@ -132,21 +132,55 @@ account.get('/finish', async (c) => {
   return redirectWithCookies(location, out)
 })
 
-// 4) 다른 기기: 일회용 코드 → 이 기기용 새 참여 토큰
+// 4) 다른 기기: 일회용 코드 → 이 계정에 묶인 사이마다 이 기기용 새 참여 토큰(여러 사이).
+// 기기가 이미 가진 사이(deviceTokens)는 건너뛴다.
 account.post('/redeem', async (c) => {
   const db = c.env.DB
   const now = getNow(c)
-  const { code } = await readJson(c)
+  const body = await readJson(c)
+  const { code } = body
   if (typeof code !== 'string') return fail(c, 400, 'INVALID_CODE', '로그인을 다시 시도해 주세요.')
   const h = await db.prepare("SELECT * FROM auth_handoffs WHERE id = ? AND kind = 'code'").bind(code).first()
   if (!h || h.used_at || now - h.created_at > CODE_MS) return fail(c, 400, 'INVALID_CODE', '로그인을 다시 시도해 주세요.')
   const used = await db.prepare('UPDATE auth_handoffs SET used_at = ? WHERE id = ? AND used_at IS NULL').bind(now, code).run()
   if (used.meta.changes === 0) return fail(c, 400, 'INVALID_CODE', '로그인을 다시 시도해 주세요.')
-  const token = newToken()
-  await db.prepare('INSERT INTO member_tokens (token_hash, member_id, created_at) VALUES (?, ?, ?)')
-    .bind(await hashToken(token), h.member_id, now)
-    .run()
-  return c.json({ token })
+  const held = new Set((await membersForTokens(db, readTokens(body.deviceTokens))).filter(Boolean).map((m) => m.id))
+  const { results } = await db
+    .prepare('SELECT id, space_id FROM members WHERE user_id = ? ORDER BY joined_at DESC')
+    .bind(h.user_id)
+    .all()
+  const tokens = []
+  for (const m of results) {
+    if (held.has(m.id)) continue
+    const token = newToken()
+    await db.prepare('INSERT INTO member_tokens (token_hash, member_id, created_at) VALUES (?, ?, ?)')
+      .bind(await hashToken(token), m.id, now)
+      .run()
+    tokens.push({ token, spaceId: m.space_id })
+  }
+  return c.json({ tokens })
+})
+
+// 로그인 직후 "이 기기의 다른 사이도 계정에 묶을까요?"에서 고른 사이만 묶는다.
+// 자동으로 묶지 않는다(기기를 여럿이 같이 쓰는 경우 대비). 요청 토큰(이미 계정에 묶인 사이)의 계정에
+// 본문 tokens의 사이를 묶는다. 두 토큰을 모두 가진 기기만 할 수 있다.
+account.post('/link-device', requireMember, async (c) => {
+  const db = c.env.DB
+  const userId = c.get('member').user_id
+  if (!userId) return fail(c, 403, 'NOT_LINKED', '먼저 로그인해 주세요.')
+  const { tokens: raw } = await readJson(c)
+  const members = await membersForTokens(db, readTokens(raw))
+  const results = []
+  for (const [i, m] of members.entries()) {
+    if (!m) {
+      results.push({ i, result: 'gone' })
+      continue
+    }
+    const check = await canLink(db, m, userId)
+    if (check === 'ok') await db.prepare('UPDATE members SET user_id = ? WHERE id = ? AND user_id IS NULL').bind(userId, m.id).run()
+    results.push({ i, result: check === 'ok' ? 'linked' : check })
+  }
+  return c.json({ results })
 })
 
 // 이 기기에서 나가기 / 로그아웃: 지금 기기의 토큰만 끊는다(다른 기기와 상대는 그대로).
