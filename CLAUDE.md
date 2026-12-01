@@ -1,4 +1,6 @@
-# 우리 사이에 (개인 프로젝트 01)
+# 사이 · Sai (개인 프로젝트 01)
+
+서비스 이름: 한글 **사이**, 영문 **Sai** (2026-12-01에 '우리 사이에'에서 바꿈, devlog 13). 이미 쓴 devlog 00~12 본문의 옛 이름은 기록이라 그대로 둔다.
 
 두 사람이 질문 카드 한 장으로 평소 꺼내기 어려운 이야기를 나누는 웹 서비스.
 두 사람이 연결해 카드를 열고, 각자 답하고, 둘 다 제출하면 서로의 답을 보고, 다음 대화로 이어간다.
@@ -25,9 +27,9 @@
 - 인증: Better Auth (익명 사용자 + 카카오·구글·네이버 소셜 로그인, D1 사용)
 - 예약 작업: Cloudflare Cron Trigger (30일 지난 기록 삭제, 파노라마 24시간 자동 생성)
 - 배포: GitHub + Cloudflare. 지금은 `wrangler`로 직접 올린다(GitHub에 올리면 자동 배포되는 연결은 아직 없음)
-  - 화면: https://uri-sai-e.juwanhan96.workers.dev (Workers 정적 파일, `web/wrangler.jsonc`, `npm run deploy:web`)
-  - API: https://uri-sai-e-api.juwanhan96.workers.dev (`api/wrangler.jsonc`, `npm run deploy:api`)
-  - DB: D1 `uri-sai-e-db`(APAC). 마이그레이션은 `npm run db:migrate:remote -w api`. 새 마이그레이션은 기존 파일을 고치지 말고 번호를 늘려 추가한다
+  - 화면: https://sai-us.juwanhan96.workers.dev (Workers 정적 파일 `sai-us`, `web/wrangler.jsonc`, `npm run deploy:web`)
+  - API: https://sai-us-api.juwanhan96.workers.dev (Worker `sai-us-api`, `api/wrangler.jsonc`, `npm run deploy:api`)
+  - DB: D1 `uri-sai-e-db`(APAC, 이름 변경 전에 만들어 이름은 그대로). 마이그레이션은 `npm run db:migrate:remote -w api`. 새 마이그레이션은 기존 파일을 고치지 말고 번호를 늘려 추가한다
   - 배포 화면의 API 주소는 `web/.env.production`(커밋함), API의 CORS 허용 주소는 `api/wrangler.jsonc`의 `CORS_ORIGINS`
 - 질문과 안내 문구는 미리 작성한 데이터를 쓴다. 운영 중 LLM API는 호출하지 않는다.
 

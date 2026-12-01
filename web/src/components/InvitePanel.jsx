@@ -20,7 +20,7 @@ export default function InvitePanel({ code, big = false }) {
   }
 
   async function share() {
-    const data = { title: '우리 사이에', text: INVITE_COPY.shareText(code), url: inviteLink(code) }
+    const data = { title: '사이', text: INVITE_COPY.shareText(code), url: inviteLink(code) }
     if (navigator.share) {
       try {
         await navigator.share(data)

@@ -508,6 +508,13 @@
   font-size: 30px;
   font-weight: 800;
 }
+.start-en {
+  margin: -4px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  opacity: 0.85;
+}
 .start-sub {
   margin: 0;
   font-size: 15px;

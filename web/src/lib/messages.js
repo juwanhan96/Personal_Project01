@@ -99,7 +99,7 @@ export const INVITE_COPY = {
   title: '공간이 만들어졌어요',
   help: '상대에게 초대 코드를 알려 주세요. 코드를 입력하면 같은 공간에 들어와요.',
   waiting: '상대를 기다리고 있어요',
-  shareText: (code) => `'우리 사이에'에서 질문 카드로 이야기 나눠요. 초대 코드: ${code}`,
+  shareText: (code) => `'사이'에서 질문 카드로 이야기 나눠요. 초대 코드: ${code}`,
   copied: '복사했어요',
 }
 

@@ -38,7 +38,7 @@ export default function QuestionCard({ question, flipped, compact = false, bonus
         <div className={`face face-front cat-${question.category}`} aria-hidden={!flipped}>
           {chips}
           <p className="question">{question.text}</p>
-          <p className="card-foot">우리 사이에</p>
+          <p className="card-foot">사이 · Sai</p>
         </div>
       </div>
     </div>

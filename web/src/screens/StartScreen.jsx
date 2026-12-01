@@ -3,7 +3,8 @@ export default function StartScreen({ onCreate, onJoin }) {
     <div className="start">
       <div className="start-card">
         <span className="back-heart">♥</span>
-        <h1 className="start-title">우리 사이에</h1>
+        <h1 className="start-title">사이</h1>
+        <p className="start-en">Sai</p>
         <p className="start-sub">
           질문 카드 한 장으로
           <br />

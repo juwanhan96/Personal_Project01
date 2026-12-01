@@ -1,7 +1,7 @@
 {
-  "name": "uri-sai-e",
+  "name": "sai",
   "private": true,
-  "description": "우리 사이에 - 질문 카드로 대화를 시작하는 웹 서비스",
+  "description": "사이(Sai) - 질문 카드로 대화를 시작하는 웹 서비스",
   "workspaces": [
     "web",
     "api"
