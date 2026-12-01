@@ -106,6 +106,10 @@ spaces.post('/', async (c) => {
   const nickname = cleanNickname(body.nickname)
   if (!nickname) return fail(c, 400, 'INVALID_NICKNAME', '닉네임을 적어 주세요.')
   if (!RELATIONS.includes(body.relation)) return fail(c, 400, 'INVALID_RELATION', '관계를 골라 주세요.')
+  // 부모와 자녀 질문은 성인 자녀 기준이라, 만드는 사람에게 '자녀가 만 19세 이상' 확인을 받는다
+  if (body.relation === 'parent_child' && body.options?.adultChild !== true) {
+    return fail(c, 400, 'ADULT_CHILD_REQUIRED', '자녀가 만 19세 이상인지 확인해 주세요.')
+  }
   return c.json(await createSpace(c, { nickname, relation: body.relation, options: body.options }), 201)
 })
 

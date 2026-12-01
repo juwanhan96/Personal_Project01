@@ -12,10 +12,12 @@ export default function CreateSpaceScreen({ onDone, onBack }) {
   const [diffChurch, setDiffChurch] = useState(false)
   const [kids, setKids] = useState(false)
   const [wedding, setWedding] = useState(false)
+  const [adultChild, setAdultChild] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
 
-  const valid = nickname.trim().length > 0 && relation
+  // 부모와 자녀는 '자녀가 만 19세 이상' 확인이 있어야 만들 수 있다
+  const valid = nickname.trim().length > 0 && relation && (relation !== 'parent_child' || adultChild)
 
   async function submit(e) {
     e.preventDefault()
@@ -25,7 +27,7 @@ export default function CreateSpaceScreen({ onDone, onBack }) {
     try {
       const data = await apiFetch('/api/spaces', {
         method: 'POST',
-        body: { nickname: nickname.trim(), relation, options: { faith, diffChurch, kids, wedding } },
+        body: { nickname: nickname.trim(), relation, options: { faith, diffChurch, kids, wedding, adultChild } },
       })
       onDone(data)
     } catch (err) {
@@ -54,6 +56,16 @@ export default function CreateSpaceScreen({ onDone, onBack }) {
       </label>
 
       <ChoiceGroup name="relation" legend="우리는 어떤 사이인가요?" options={RELATION_CHOICES} value={relation} onChange={setRelation} />
+
+      {relation === 'parent_child' && (
+        <label className={`choice check${adultChild ? ' is-selected' : ''}`}>
+          <input type="checkbox" checked={adultChild} onChange={(e) => setAdultChild(e.target.checked)} />
+          <span>
+            {OPTION_COPY.adultLabel} <em className="req">필수</em>
+            <small className="choice-desc">{OPTION_COPY.adultHelp}</small>
+          </span>
+        </label>
+      )}
 
       {relation && (
         <>

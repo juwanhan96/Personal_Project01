@@ -246,3 +246,15 @@ test('옵션 바꾸기: 누구나 바꿀 수 있고 상대에게 알림, 관계�
 test('초대 코드 형식이 틀리면 400', async () => {
   assert.equal((await call('POST', '/api/spaces/join', { body: { inviteCode: 'ABC', nickname: '셋' } })).status, 400)
 })
+
+test('부모와 자녀: 자녀가 만 19세 이상이라는 확인이 없으면 만들 수 없다', async () => {
+  const no = await call('POST', '/api/spaces', { body: { nickname: '엄마', relation: 'parent_child' } })
+  assert.equal(no.status, 400)
+  assert.equal(no.data.error, 'ADULT_CHILD_REQUIRED')
+  const off = await call('POST', '/api/spaces', { body: { nickname: '엄마', relation: 'parent_child', options: { adultChild: false } } })
+  assert.equal(off.status, 400)
+  const ok = await call('POST', '/api/spaces', { body: { nickname: '엄마', relation: 'parent_child', options: { adultChild: true } } })
+  assert.equal(ok.status, 201)
+  // 다른 관계에는 필요 없다
+  assert.equal((await call('POST', '/api/spaces', { body: { nickname: '하나', relation: 'couple' } })).status, 201)
+})

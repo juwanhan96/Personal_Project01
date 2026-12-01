@@ -24,7 +24,7 @@ export function revealHint(question, mine, theirs) {
 export const RELATION_CHOICES = [
   { value: 'couple', label: '커플', desc: '연애 중이거나 결혼을 준비하고 있어요' },
   { value: 'married', label: '부부', desc: '함께 살아가고 있어요' },
-  { value: 'parent_child', label: '부모와 자녀', desc: '자녀가 만 19세 이상이에요' },
+  { value: 'parent_child', label: '부모와 자녀', desc: '부모님과 성인 자녀가 함께해요' },
 ]
 
 export const FAITH_CHOICES = [
@@ -48,6 +48,8 @@ export const OPTION_COPY = {
   faithHelp: '고르면 교회와 신앙생활 질문이 섞여 나와요. 나중에 언제든 바꿀 수 있어요.',
   churchQuestion: '다니는 교회는요?',
   kidsQuestion: '자녀가 있나요?',
+  adultLabel: '자녀가 만 19세 이상이에요',
+  adultHelp: '부모와 자녀 질문은 성인 자녀를 기준으로 쓰여 있어요.',
   weddingLabel: '결혼을 준비하고 있어요',
   weddingHelp: '상대도 함께 켜야 결혼 이야기가 섞여 나와요. 상대에게는 “함께 켤까요?”로 물어봐요.',
   changedLater: '바꾼 옵션은 다음 카드부터 적용되고, 상대에게도 알려 드려요.',
