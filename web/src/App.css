@@ -1190,11 +1190,25 @@
   border-color: #747775;
   color: #1f1f1f;
   font-family: 'Roboto', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  font-weight: 500;
+  /* 'Google'은 받아 둔 Roboto 500 그대로(가짜 굵게 만들지 않음), 한글 '로 로그인'은 다른 버튼과 같은 굵기로 */
+  font-weight: 600;
+  font-synthesis: none;
 }
+/* 네이버 로그인 BI: 바탕 NAVER Green #03C75A, 흰 N 로고, 레이블 흰색. 크기·폭은 다른 두 버튼과 같다. */
 .btn-login.is-naver {
   background: #03c75a;
   color: #fff;
+}
+.btn-login .is-naver-n {
+  width: 14px;
+  height: 14px;
+  margin: 0 2px;
+}
+.login-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
 }
 .btn-login.is-small {
   width: auto;

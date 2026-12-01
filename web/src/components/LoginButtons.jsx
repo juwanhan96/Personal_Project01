@@ -26,6 +26,16 @@ export function GoogleG() {
   )
 }
 
+// 네이버 'N' 심볼(흰색, 비율·모양 변형 금지). 네이버 로그인 BI: 바탕 NAVER Green #03C75A, 흰 N 로고, 레이블 흰색.
+// 네이버 디벨로퍼스 공식 리소스로 바꿀 때는 이 컴포넌트만 공식 파일(<img>)로 교체한다.
+export function NaverN() {
+  return (
+    <svg className="login-symbol is-naver-n" width="14" height="14" viewBox="0 0 20 20" aria-hidden focusable="false">
+      <path fill="#FFFFFF" d="M13.56 10.7 6.17 0H0v20h6.44V9.3L13.83 20H20V0h-6.44z" />
+    </svg>
+  )
+}
+
 // 실제 소셜 로그인 버튼(공식 모양). label로 카카오 문구를 상황에 맞게 바꿀 수 있다("카카오로 계속하기" 등).
 export function ProviderButton({ provider, onClick, disabled, label, small = false }) {
   return (
@@ -37,13 +47,15 @@ export function ProviderButton({ provider, onClick, disabled, label, small = fal
     >
       {provider === 'kakao' && <KakaoSymbol />}
       {provider === 'google' && <GoogleG />}
+      {provider === 'naver' && <NaverN />}
       <span className="login-label">{label ?? PROVIDER_LABELS[provider]}</span>
     </button>
   )
 }
 
-// 켜진 제공자(서버에 Client ID가 설정된 것)만 보여 준다. 순서: 카카오 → 구글.
-// 두 버튼은 같은 크기·같은 줄 폭으로 둬서 구글이 카카오보다 덜 눈에 띄지 않게 한다.
+// 켜진 제공자(서버에 Client ID가 설정된 것)만 보여 준다. 순서: 카카오 → 구글 → 네이버.
+// 세 버튼은 같은 크기·같은 폭·같은 간격으로 둬서 어느 하나가 덜 눈에 띄지 않게 한다.
+// 네이버는 '개발중'(검수 전)이라 등록한 테스트 아이디만 로그인되므로 작게 알린다.
 export default function LoginButtons({ onPick, disabled }) {
   const providers = useProviders()
   if (!providers) return null
@@ -53,6 +65,7 @@ export default function LoginButtons({ onPick, disabled }) {
       {providers.map((p) => (
         <ProviderButton key={p} provider={p} disabled={disabled} onClick={() => onPick(p)} />
       ))}
+      {providers.includes('naver') && <p className="login-note">{ACCOUNT_COPY.naverNote}</p>}
     </div>
   )
 }

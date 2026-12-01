@@ -203,6 +203,7 @@ export function formatDate(ms) {
 export const ACCOUNT_COPY = {
   guestNotice: '다른 기기에서도 보려면 로그인하세요.', // CLAUDE.md 문구 그대로
   saveHelp: '저장하면 서로 공개된 상대의 답도 함께 보관돼요.', // CLAUDE.md 문구 그대로
+  naverNote: '네이버 로그인은 검수 전이라 일부 계정만 이용할 수 있어요.',
   save: '내 계정에 저장하기',
   saved: '저장됨 ✓',
   unsave: '저장 취소',
