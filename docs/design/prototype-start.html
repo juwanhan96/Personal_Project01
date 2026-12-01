@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사이 · 시작 화면 시안 (참고용, 서비스 코드 아님)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+body{margin:0;background:#EDE7DA}
+.wrap{padding:20px 10px;font-family:Pretendard,sans-serif;color:#2B2521}
+.phone{max-width:360px;margin:0 auto;background:#F5F1E8;border-radius:36px;border:6px solid #FFFDF9;outline:1px solid #E4DCCD;padding:34px 20px 28px;display:flex;flex-direction:column;align-items:center}
+.gm{font-family:Galmuri11,monospace;-webkit-font-smoothing:none}
+.env{position:relative;width:320px;height:330px}
+.back{position:absolute;left:0;right:0;top:150px;bottom:0;background:#8A3B2B;box-shadow:0 -3px 0 0 #2B2521,-3px 0 0 0 #2B2521,3px 0 0 0 #2B2521;z-index:0}
+.flapOpen{position:absolute;left:0;top:25px;z-index:1;transform-origin:bottom;transform:scaleY(0)}
+.clip{position:absolute;left:27px;right:27px;top:0;bottom:0;overflow:hidden;z-index:2}
+.letter{position:absolute;left:3px;right:3px;top:12px;height:290px;background:#FFFDF9;box-shadow:0 -3px 0 0 #2B2521,-3px 0 0 0 #2B2521,3px 0 0 0 #2B2521;display:flex;flex-direction:column;align-items:center;padding-top:26px;transform:translateY(262px)}
+.pocket{position:absolute;left:0;bottom:0;z-index:3}
+.flapClosed{position:absolute;left:0;top:150px;z-index:4;transform-origin:top}
+.seal{position:absolute;left:50%;top:236px;z-index:5;display:flex;transform:translateX(-50%)}
+.spk{position:absolute;opacity:0}
+.s1 .flapClosed{animation:shut .3s steps(3) forwards}
+@keyframes shut{to{transform:scaleY(0)}}
+.s1 .flapOpen{animation:open .3s steps(3) .3s forwards}
+@keyframes open{to{transform:scaleY(1)}}
+.s1 .crL{animation:crL .5s steps(5) forwards}.s1 .crR{animation:crR .5s steps(5) forwards}
+@keyframes crL{to{transform:translate(-16px,26px) rotate(-30deg);opacity:0}}@keyframes crR{to{transform:translate(16px,26px) rotate(30deg);opacity:0}}
+.s2 .letter{animation:up .8s steps(8) forwards}
+@keyframes up{to{transform:translateY(0)}}
+.s2 .flapClosed,.s3 .flapClosed{transform:scaleY(0)}.s2 .flapOpen,.s3 .flapOpen{transform:scaleY(1)}.s2 .seal,.s3 .seal{opacity:0}
+.s3 .letter{transform:none}
+.s3 .spk{opacity:1;animation:tw 1.6s steps(2) infinite}
+@keyframes tw{50%{opacity:.25}}
+.pbtn{width:100%;height:50px;border:0;background:#A94A37;color:#fff;font:600 16px Pretendard,sans-serif;cursor:pointer;box-shadow:0 -2px 0 0 #8A3B2B,0 2px 0 0 #8A3B2B,-2px 0 0 0 #8A3B2B,2px 0 0 0 #8A3B2B,0 5px 0 2px #8A3B2B}
+.sbtn{width:100%;height:48px;border:0;background:#FFFDF9;color:#2B2521;font:600 16px Pretendard,sans-serif;cursor:pointer;box-shadow:0 -2px 0 0 #2B2521,0 2px 0 0 #2B2521,-2px 0 0 0 #2B2521,2px 0 0 0 #2B2521,0 5px 0 2px #E4DCCD}
+.pbtn:active,.sbtn:active{transform:translateY(3px)}
+svg.p{display:block;image-rendering:pixelated}
+</style></head><body>
+<div class="wrap"><div class="phone">
+<div class="env" id="env"></div>
+<p style="font-size:18px;font-weight:600;line-height:1.6;text-align:center;margin:26px 0 6px">질문 엽서 한 장으로<br>평소 꺼내기 어려운 이야기를 나눠요</p>
+<p style="font-size:14px;color:#5E5650;text-align:center;margin:0 0 26px">연인, 부부, 부모님과 자녀 사이에서</p>
+<button class="pbtn" style="margin-bottom:16px">▶ 새 사이 만들기</button>
+<button class="sbtn" style="margin-bottom:18px">초대 코드로 들어가기</button>
+<button style="background:none;border:0;color:#5E5650;font:400 14px Pretendard,sans-serif;text-decoration:underline;cursor:pointer;padding:8px">다른 기기에서 쓰던 사이 불러오기</button>
+</div>
+<div style="max-width:360px;margin:10px auto 0;text-align:right"><button style="background:none;border:0;color:#5E5650;font:400 13px Pretendard,sans-serif;text-decoration:underline;cursor:pointer" onclick="play()">연출 다시 보기</button></div></div>
+<script>
+const C={k:'#2B2521',r:'#A94A37',b:'#8A3B2B',t:'#D96B52',a:'#E2A83B',p:'#FFFDF9',q:'#F6DDD4',m:'#6E2E22'};
+const G=(w,h,f)=>Array.from({length:h},()=>Array(w).fill(f));
+function S(g,u){const h=g.length,W=g[0].length;let o='';g.forEach((r,y)=>{let x=0;while(x<W){const c=r[x];let n=1;while(x+n<W&&r[x+n]===c)n++;if(C[c])o+=`<rect x="${x}" y="${y}" width="${n}" height="1.03" fill="${C[c]}"/>`;x+=n}});return `<svg class="p" viewBox="0 0 ${W} ${h}" width="${W*u}" height="${h*u}" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`}
+function put(g,pat,ox,oy,col){pat.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.'&&g[oy+y]&&g[oy+y][ox+x]!==undefined)g[oy+y][ox+x]=col||c}))}
+const H7=['.xx.xx.','xxxxxxx','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...'];
+const H5=['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
+function pocket(){const W=64,H=28,g=G(W,H,'.');for(let x=0;x<W;x++){const top=Math.round((1-Math.abs(x-31.5)/32)*16);for(let y=top;y<H;y++){let c='r';if(y<=top+1)c='k';else if(y<=top+3)c='t';if(x===0||x===W-1||y===H-1)c='k';g[y][x]=c}}
+for(let x=1;x<32;x++){const y=Math.round(H-2-(x/31)*(H-2-18));if(g[y][x]==='r')g[y][x]='b';const xm=W-1-x;if(g[y][xm]==='r')g[y][xm]='b'}return g}
+function flap(down,fill){const W=64,H=25,g=G(W,H,'.');for(let i=0;i<H;i++){const y=down?i:H-1-i;const a=Math.round(i*1.28),b=W-1-a;for(let x=a;x<=b;x++){let c=fill;if(x<=a+1||x>=b-1||i===0)c='k';else if(i<=2&&down)c='t';g[y][x]=c}}return g}
+function seal(){const n=15,g=G(n,n,'.');for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=x-7,dy=y-7,th=Math.atan2(dy,dx),R=5.6+0.7*Math.sin(8*th),d=Math.hypot(dx,dy);if(d<R-1.6)g[y][x]='r';else if(d<R)g[y][x]='b';else if(d<R+1)g[y][x]='k'}put(g,H5,5,5,'p');return g}
+const half=(g,L)=>g.map(r=>r.map((c,i)=>(L?i<=7:i>7)?c:'.'));
+function spark(){const g=G(5,5,'.');put(g,['..x..','..x..','xx.xx','..x..','..x..'],0,0,'a');return g}
+function heart(){const g=G(9,9,'.');put(g,H7,1,1,'t');g[2][2]='q';g[2][3]='q';return g}
+const SL=seal();
+const env=document.getElementById('env');
+env.innerHTML=`<div class="spk" style="left:-4px;top:30px">${S(spark(),4)}</div><div class="spk" style="left:18px;top:74px;animation-delay:.5s">${S(spark(),3)}</div><div class="spk" style="right:-2px;top:46px;animation-delay:.9s">${S(spark(),4)}</div><div class="spk" style="right:20px;top:96px;animation-delay:.3s">${S(spark(),3)}</div>
+<div class="back"></div>
+<div class="flapOpen">${S(flap(false,'m'),5)}</div>
+<div class="clip"><div class="letter">${S(heart(),5)}<div class="gm" style="font-size:36px;font-weight:700;line-height:1;margin-top:14px;letter-spacing:2px">사이</div><div class="gm" style="font-size:12px;color:#5E5650;margin-top:10px;letter-spacing:4px">Sai</div></div></div>
+<div class="pocket">${S(pocket(),5)}</div>
+<div class="flapClosed">${S(flap(true,'r'),5)}</div>
+<div class="seal"><div class="crL">${S(half(SL,1),4)}</div><div class="crR" style="margin-left:-60px">${S(half(SL,0),4)}</div></div>`;
+let timers=[];
+function play(){timers.forEach(clearTimeout);timers=[];
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){env.className='env s3';return}
+env.className='env';void env.offsetWidth;
+timers.push(setTimeout(()=>env.className='env s1',700));
+timers.push(setTimeout(()=>env.className='env s2',1350));
+timers.push(setTimeout(()=>env.className='env s3',2200));}
+play();
+</script></body></html>
