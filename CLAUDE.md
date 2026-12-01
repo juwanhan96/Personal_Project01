@@ -24,7 +24,7 @@
 - 프론트엔드: React + Vite (클라이언트 렌더링 SPA, SSR 없음), 반응형 웹
 - 백엔드: Cloudflare Workers + Hono
 - DB: Cloudflare D1
-- 인증: Better Auth (익명 사용자 + 카카오·구글·네이버 소셜 로그인, D1 사용)
+- 인증: 참여 토큰(비회원, 헤더) + Better Auth(카카오·구글·네이버 소셜 로그인만, D1 사용). anonymous 플러그인은 쓰지 않는다(12단계)
 - 예약 작업: Cloudflare Cron Trigger (30일 지난 기록 삭제, 파노라마 24시간 자동 생성)
 - 배포: GitHub + Cloudflare. 지금은 `wrangler`로 직접 올린다(GitHub에 올리면 자동 배포되는 연결은 아직 없음)
   - 화면: https://sai-us.juwanhan96.workers.dev (Workers 정적 파일 `sai-us`, `web/wrangler.jsonc`, `npm run deploy:web`)
@@ -189,7 +189,7 @@
    - 남은 것: 10단계 답변 기록에서 지난 속마음 카드도 함께 보여 주기
 10. 답변 기록과 30일 자동 삭제 (안내 문구, "우리가 나눈 이야기 N개" 카운트) (완료, 배포됨) — 시작 전에 카드 규칙 11(보너스 카드, 마이그레이션 0004) 추가. API `GET /api/records`(`api/src/routes/records.js`), 삭제·이야기 수 `api/src/lib/records.js`(`purgeOldAnswers`, `storyCount`), Worker `scheduled` + `wrangler.jsonc` `triggers.crons ["0 19 * * *"]`(한국 시각 새벽 4시), `GET /api/spaces/me`에 `storyCount`. 개발용 `POST /api/dev/purge`(시각 주입 기준 정리 작업), 개발 모드 구석 도구에 `+30일`·`정리 작업 실행`. 로컬에서 Cron 처리기 확인은 `wrangler dev --test-scheduled` 후 `/__scheduled`. 화면: 머리글 `[기록]`, 홈 아래 "우리가 나눈 이야기 N개 · 기록 보기", `RecordsScreen`. 저장 버튼·로그인 자리는 `RecordsScreen` 카드 아래 주석(12단계). 테스트 `api/test/records.test.mjs`(4개). 배포 DB의 '기록확인A·B' 공간은 Cron 실제 삭제 확인용(다음 새벽 4시 뒤 확인 후 지울 것)
 11. 배포 (직전에 코드 정리·비밀 값 점검) (완료, 2026-12-01) — 배포 전 점검: console.log·debugger 0건, 커밋된 비밀 값 없음, `DEV_TOOLS="0"`, 배포 빌드에 개발 도구 흔적 0건(지울 것 없음). 원격 D1 생성 + 마이그레이션 0001~0003, API·화면 배포, CORS 연결. 배포 주소에서 API 9개·두 브라우저 화면 흐름 확인. 주소와 명령은 위 "기술 조합 · 배포" 참고. 남은 것: GitHub 자동 배포 연결(대시보드), 소셜 로그인 리다이렉트 주소 등록(12단계)
-12. 간편 로그인 (선택 저장, 카카오 → 구글 → 네이버) (진행 중: 세 제공자 키·Redirect URI 등록 완료(로컬·배포 모두 버튼 켜짐, 6개 로그인 시작 주소가 각사 로그인 화면까지 오류 없음). 카카오는 실제 로그인·저장·불러오기 확인 완료, 구글·네이버는 실제 계정 로그인 확인 남음) — 실사용 중 발견한 것(다시 초대·열쇠 코드, 나가기·로그아웃, 로그인 유도, 제목 깨짐, 공식 버튼)은 devlog 15에서 고치고 배포. 마이그레이션 0006 — 시작 전에 이름·주소를 '사이(Sai)'·`sai-us`로 변경(devlog 13). Better Auth 1.7(`api/src/lib/better-auth.js`, D1을 그대로 씀), 경로 `api/src/routes/account.js`(`/api/account/providers·me·ticket·start·finish·redeem`), Better Auth 콜백 `/api/auth/*`. 마이그레이션 0005(Better Auth 테이블, `member_tokens`, `auth_handoffs`). 저장 `POST/DELETE /api/records/:cardId/save`. 화면 `LoginButtons`, `lib/account.js`, 기록 화면 안내·저장 버튼, 시작 화면 "다른 기기에서 쓰던 공간 불러오기". 개발용 `POST /api/dev/fake-login`(로그인 뒤 처리만 시험). 테스트 `api/test/account.test.mjs`(시험용 키를 넣은 두 번째 로컬 API 8788이 있을 때만 실행, 없으면 건너뜀). API 테스트는 파일을 하나씩 차례로 실행(`--test-concurrency=1`, 로컬 서버 두 개가 같은 로컬 DB를 쓰면 잠금이 겹치므로). 네이버는 코드상 키만 넣으면 켜짐
+12. 간편 로그인 (선택 저장, 카카오 → 구글 → 네이버) (완료, 2026-12-02: 세 계정 모두 배포 주소에서 연결 확인. 카카오·Google은 다른 브라우저 불러오기·로그아웃까지 DB로 확인, 네이버는 연결 뒤 불러오기 기록이 없어 테스트 ID로 다시 확인할 것. devlog 14·16) — 실사용 중 발견한 것(다시 초대·열쇠 코드, 나가기·로그아웃, 로그인 유도, 제목 깨짐, 공식 버튼)은 devlog 15에서 고치고 배포. 마이그레이션 0006 — 시작 전에 이름·주소를 '사이(Sai)'·`sai-us`로 변경(devlog 13). Better Auth 1.7(`api/src/lib/better-auth.js`, D1을 그대로 씀), 경로 `api/src/routes/account.js`(`/api/account/providers·me·ticket·start·finish·redeem`), Better Auth 콜백 `/api/auth/*`. 마이그레이션 0005(Better Auth 테이블, `member_tokens`, `auth_handoffs`). 저장 `POST/DELETE /api/records/:cardId/save`. 화면 `LoginButtons`, `lib/account.js`, 기록 화면 안내·저장 버튼, 시작 화면 "다른 기기에서 쓰던 공간 불러오기". 개발용 `POST /api/dev/fake-login`(로그인 뒤 처리만 시험). 테스트 `api/test/account.test.mjs`(시험용 키를 넣은 두 번째 로컬 API 8788이 있을 때만 실행, 없으면 건너뜀). API 테스트는 파일을 하나씩 차례로 실행(`--test-concurrency=1`, 로컬 서버 두 개가 같은 로컬 DB를 쓰면 잠금이 겹치므로). 네이버는 코드상 키만 넣으면 켜짐
 13. 실사용 점검 (브라우저 두 개 또는 휴대폰 두 대)
 14. 파노라마 (이야기 길 → 구간 완성 시 [이대로 만들기]/[직접 꾸미기], 무응답 24시간 뒤 자동 생성 → 상대에게 자동 공유 → 공유 링크: 누구나 생성·누구나 끄기, 관리 화면). 마감 전에 못 끝내면 이후 이어서.
 15. 여유가 있으면: 하트 프로필, 개인 테마, 카드 애니메이션, 쉬어가기·보관
@@ -210,7 +210,7 @@
 2. **큰 파트가 끝날 때 · 정리 한 번**
    - **7단계(상대 연결) 끝**: 임시 테스트 막대(나/상대 전환, 테스트 설정)와 임시 코드 삭제, 서버로 옮긴 뒤 남은 중복 로직(화면 쪽 공개 검사 등) 정리, Vite 초기 템플릿의 안 쓰는 파일(`App.css`, 기본 로고 등) 삭제.
    - **11단계(배포) 직전**: `console.log`·디버그 코드 제거, 테스트용 시각 조작 기능이 실제 서비스에서 켜지지 않는지 확인, 개발 모드 전용 구석 도구(`web/src/components/DevCorner.jsx`: '이 브라우저 초기화'·시각 이동)가 배포 빌드에 없는지 확인(`npm run build` 후 `web/dist`에서 "이 브라우저 초기화", "X-Debug-Now", "dev-corner" 검색 → 0건), 비밀 값(키·토큰·DB ID 외 민감 정보)이 코드나 커밋에 없는지 확인.
-3. **프로젝트 마무리 · 최종 점검**: 안 쓰는 파일과 의존성, 주석으로 남은 옛 코드, `CLAUDE.md`와 실제 코드가 어긋나는 부분을 정리한다. 저장소는 공개되므로 처음 보는 사람이 읽기 쉬운 상태로 둔다.
+3. **프로젝트 마무리 · 최종 점검** (2026-12-02 1차 완료, devlog 16: 지운 것 없음, README 추가): 안 쓰는 파일과 의존성, 주석으로 남은 옛 코드, `CLAUDE.md`와 실제 코드가 어긋나는 부분을 정리한다. 저장소는 공개되므로 처음 보는 사람이 읽기 쉬운 상태로 둔다.
 
 - 정리할 때는 지우기 전에 무엇을 지울지 목록으로 보여 주고, 사용자 확인 후 지운다. 정리 후 lint·build를 다시 통과시키고 화면이 그대로 동작하는지 확인한다.
 - 정리 결과(지운 것, 이유)는 그 시점의 devlog에 한 섹션으로 남긴다.
