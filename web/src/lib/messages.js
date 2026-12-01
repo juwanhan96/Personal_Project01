@@ -92,6 +92,8 @@ export function noticeText(notice, partnerName) {
       return `${p}이 결혼 이야기를 껐어요. 다음 카드부터 나오지 않아요.`
     case 'partner_rejoined':
       return `${p}이 다시 초대 코드로 다시 들어왔어요.`
+    case 'nickname_changed':
+      return `${notice.payload?.from}님이 닉네임을 '${notice.payload?.to}'(으)로 바꿨어요.`
     default:
       return null
   }
@@ -214,6 +216,7 @@ export const ACCOUNT_COPY = {
     none: '이 계정에 연결된 공간이 없어요. 먼저 쓰던 기기에서 로그인해 저장해 주세요.',
     already_linked: '이 기기는 이미 다른 계정에 연결돼 있어요.',
     partner_account: '상대가 이미 같은 계정으로 연결했어요. 각자 자기 계정으로 로그인해 주세요.',
+    limit: '이 계정에는 이미 사이가 5개 있어요. 쓰지 않는 사이에서 나간 뒤 다시 연결해 주세요.',
     error: '로그인을 마치지 못했어요. 다시 시도해 주세요.',
   },
 }
@@ -266,10 +269,17 @@ export const RETURN_COPY = {
 }
 
 export const LEAVE_COPY = {
-  title: '이 기기에서 나가기',
+  title: '나가기',
   logout: '로그아웃',
-  logoutHelp: '다시 로그인하면 이 공간으로 돌아올 수 있어요.',
-  leave: '이 기기에서 나가기',
+  logoutHelp: '이 기기의 모든 사이에서 로그아웃해요. 다시 로그인하면 계정에 묶인 사이로 돌아올 수 있어요.',
+  leave: '이 사이에서 나가기',
+  leaveLinkedHelp: '이 기기에서 이 사이만 닫아요. 다시 로그인하면 돌아올 수 있어요.',
+  // 로그아웃 전 경고: 계정에 묶이지 않은 사이가 이 기기에 있을 때
+  unlinkedWarn: (n) => `이 기기에 계정에 묶이지 않은 사이가 ${n}개 있어요. 함께 로그아웃하면 이 기기에서는 다시 열 수 없어요.`,
+  linkAndLogout: '계정에 묶고 로그아웃',
+  keepAndLogout: '그 사이는 이 기기에 남기고 로그아웃',
+  keptUnlinked: (n) => `계정에 묶지 못한 사이 ${n}개는 이 기기에 남겨 뒀어요.`,
+  afterLeaveLinked: '이 사이에서 나왔어요. 다시 로그인하면 돌아올 수 있어요.',
   warn: '나가면 이 기기에서는 공간을 다시 열 수 없어요.',
   linkAndLeave: '카카오로 연결하고 나가기',
   recommended: '추천',
@@ -281,4 +291,78 @@ export const LEAVE_COPY = {
   afterLeave: "다시 들어오려면 상대에게 '다시 초대하기'를 부탁하세요.",
   keyLine: '내 열쇠 코드',
   cutOff: "이 기기에서는 더 이상 공간을 열 수 없어요. '쓰던 공간으로 돌아가기'로 다시 들어올 수 있어요.",
+}
+
+// ───────────── 여러 사이 · 우편함 (16단계) ─────────────
+
+export const MAILBOX_COPY = {
+  title: '우편함',
+  newSpace: '+ 새 사이 만들기',
+  headerButton: '우편함', // 사이 안 머리글 왼쪽 [‹ 우편함]
+  newsDot: '다른 사이에 새 소식이 있어요', // 점의 스크린 리더용 설명(어느 사이·몇 개인지는 말하지 않는다)
+  logo: '사이',
+  join: '초대 코드로 들어가기',
+  full: '사이는 한 사람당 5개까지예요. 쓰지 않는 사이에서 나가면 새로 만들거나 들어갈 수 있어요.',
+  account: '계정',
+  login: '로그인',
+  waitingName: '새 사이', // 상대가 아직 안 들어온 사이의 기본 제목("새 사이 · 관계")
+  me: (name) => `내 이름: ${name}`,
+  // 내 차례(진한 테두리 + 연한 분홍 배경): 글자 뱃지
+  badge: {
+    new_card: '새 카드가 왔어요',
+    partner_answered: '답장이 도착했어요',
+    answers_ready: '답장이 도착했어요',
+  },
+  // 그 밖(회색 테두리): 상태 문구
+  status: {
+    waiting_answer: (partner) => `${partner}님의 답을 기다리는 중`,
+    waiting_partner: () => '초대를 기다리는 중',
+    can_open: () => '다음 카드를 열 수 있어요',
+    quiet: () => '내일 새벽 4시에 새 카드가 와요',
+  },
+  editAlias: '별칭 바꾸기',
+  aliasSave: '저장',
+  aliasCancel: '취소',
+  aliasPlaceholder: (title) => `${title} (12자까지)`,
+  loading: '사이를 불러오는 중이에요…',
+  // 비회원이 두 번째 사이를 만들었을 때 한 번
+  nudge: '사이가 늘었어요. 계정에 묶어 두면 잃어버리지 않아요.',
+  nudgeLogin: '로그인하기',
+  nudgeClose: '닫기',
+}
+
+// 사이 이름: 내가 붙인 별칭, 없으면 "상대 닉네임 · 관계"
+export function spaceTitle(alias, partnerName, relationLabel) {
+  return alias || `${partnerName ?? MAILBOX_COPY.waitingName} · ${relationLabel}`
+}
+
+// 옵션 · 이 사이에서의 나 (별칭은 나만, 닉네임은 상대에게 보인다)
+export const SELF_COPY = {
+  title: '이 사이',
+  aliasLabel: '사이 별칭',
+  aliasHelp: '나에게만 보이는 이름이에요. 상대에게는 보이지 않아요. 비우면 "상대 닉네임 · 관계"로 보여요.',
+  nicknameLabel: '내 닉네임',
+  nicknameHelp: '상대에게 보이는 내 이름이에요. 바꾸면 상대에게 알려 줘요.',
+  save: '저장',
+  saved: '저장했어요',
+}
+
+// 초대 링크로 들어가기 (이미 사이가 있는 기기 포함)
+export const INVITE_JOIN_COPY = {
+  title: (name) => `${name}님의 초대예요`,
+  sub: (relation) => `${relation} 사이 · 새 사이로 들어갈까요?`,
+  keep: '지금 쓰던 사이는 그대로 남아요.',
+  full: '이미 두 사람이 함께하고 있는 사이예요.',
+  checking: '초대를 확인하는 중이에요…',
+}
+
+// 로그인 직후 "이 기기의 다른 사이도 계정에 묶을까요?" (자동으로 묶지 않는다)
+export const LINK_OTHERS_COPY = {
+  title: '다른 사이도 묶을까요?',
+  help: '이 기기의 다른 사이도 계정에 묶을까요? 이 기기를 다른 사람과 같이 쓴다면 내 사이만 골라 주세요. 묶은 사이는 다른 기기에서 로그인해도 불러와져요.',
+  item: (partner, relation) => `${partner ?? '기다리는 중'} · ${relation}`,
+  confirm: '고른 사이 묶기',
+  skip: '지금은 넘기기',
+  done: (n) => `사이 ${n}개를 계정에 묶었어요.`,
+  failed: (n) => `사이 ${n}개는 묶지 못했어요(상대와 같은 계정이거나 계정의 사이가 5개예요).`,
 }

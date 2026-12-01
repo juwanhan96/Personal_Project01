@@ -1,13 +1,43 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { apiFetch } from '../lib/api'
+import { getTokens } from '../lib/session'
+import { RELATIONS } from '../lib/labels'
+import { INVITE_JOIN_COPY, MAILBOX_COPY } from '../lib/messages'
 
 const NICKNAME_MAX = 12
 
-export default function JoinScreen({ initialCode = '', onDone, onBack }) {
+// 초대 코드로 들어가기. 초대 링크(?code=)로 왔으면 먼저 미리보기: "○○님의 초대예요. 새 사이로 들어갈까요?"
+// - 이 기기가 이미 그 사이에 있으면 onOpenExisting(기기 토큰 순번)으로 그 사이로 보낸다
+// - 5개가 꽉 찼거나 이미 두 사람인 사이면 들어가기 대신 안내
+// 지금 보던 사이에서 나가지 않고 새 사이가 더해진다.
+export default function JoinScreen({ initialCode = '', onDone, onBack, onOpenExisting, backLabel = '← 처음으로', hasSpaces = false }) {
   const [code, setCode] = useState(initialCode.toUpperCase().slice(0, 6))
   const [nickname, setNickname] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [preview, setPreview] = useState(initialCode ? 'loading' : null)
+
+  useEffect(() => {
+    if (!initialCode) return
+    let alive = true
+    apiFetch('/api/spaces/invite-preview', { method: 'POST', body: { inviteCode: initialCode, deviceTokens: getTokens() } })
+      .then((p) => {
+        if (!alive) return
+        if (p.held !== null && onOpenExisting) onOpenExisting(p.held)
+        else setPreview(p)
+      })
+      .catch((e) => {
+        if (!alive) return
+        setPreview(null)
+        setError(e.message)
+      })
+    return () => {
+      alive = false
+    }
+  }, [initialCode, onOpenExisting])
+
+  if (preview === 'loading') return <p className="empty">{INVITE_JOIN_COPY.checking}</p>
+  const blocked = preview?.limitReached ? MAILBOX_COPY.full : preview?.full ? INVITE_JOIN_COPY.full : null
 
   const valid = /^[A-Z0-9]{6}$/.test(code) && nickname.trim().length > 0
 
@@ -17,7 +47,7 @@ export default function JoinScreen({ initialCode = '', onDone, onBack }) {
     setBusy(true)
     setError(null)
     try {
-      onDone(await apiFetch('/api/spaces/join', { method: 'POST', body: { inviteCode: code, nickname: nickname.trim() } }))
+      onDone(await apiFetch('/api/spaces/join', { method: 'POST', body: { inviteCode: code, nickname: nickname.trim(), deviceTokens: getTokens() } }))
     } catch (err) {
       setError(err.message)
       setBusy(false)
@@ -27,9 +57,23 @@ export default function JoinScreen({ initialCode = '', onDone, onBack }) {
   return (
     <form className="form-screen" onSubmit={submit}>
       <button type="button" className="link-back" onClick={onBack}>
-        ← 처음으로
+        {backLabel}
       </button>
-      <h1 className="form-title">초대 코드로 들어가기</h1>
+      {preview ? (
+        <>
+          <h1 className="form-title">{INVITE_JOIN_COPY.title(preview.inviterName)}</h1>
+          <p className="field-help">{INVITE_JOIN_COPY.sub(RELATIONS[preview.relation])}</p>
+          {hasSpaces && !blocked && <p className="hint">{INVITE_JOIN_COPY.keep}</p>}
+        </>
+      ) : (
+        <h1 className="form-title">초대 코드로 들어가기</h1>
+      )}
+      {blocked ? (
+        <p className="notice" role="status">
+          {blocked}
+        </p>
+      ) : (
+        <>
 
       <label className="field">
         <span className="field-label">초대 코드 6자리</span>
@@ -67,6 +111,8 @@ export default function JoinScreen({ initialCode = '', onDone, onBack }) {
       <button type="submit" className="btn btn-primary" disabled={!valid || busy}>
         {busy ? '들어가는 중…' : '들어가기'}
       </button>
+        </>
+      )}
     </form>
   )
 }

@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { HEART_COPY } from '../lib/messages'
+import { heartDraftKey } from '../lib/session'
 
-const DRAFT_KEY = 'uri-heart-draft-v1' // 쓰던 글은 기기에 남겨 둔다(상대가 먼저 다음 카드를 열어도 사라지지 않게)
+// 쓰던 글은 기기에 남겨 둔다(상대가 먼저 다음 카드를 열어도 사라지지 않게). 사이마다 따로(heartDraftKey)
 const NOTE_MAX = 200
 
-function readDraft() {
+function readDraft(DRAFT_KEY) {
   try {
     return JSON.parse(localStorage.getItem(DRAFT_KEY)) ?? { open: false, text: '' }
   } catch {
     return { open: false, text: '' }
   }
 }
-function writeDraft(d) {
+function writeDraft(DRAFT_KEY, d) {
   try {
     if (!d.open && !d.text) localStorage.removeItem(DRAFT_KEY)
     else localStorage.setItem(DRAFT_KEY, JSON.stringify(d))
@@ -24,11 +25,11 @@ function writeDraft(d) {
 // - myNote가 있으면: 남긴 글 + [고치기] [지우기] (카드로 열리기 전까지)
 // - 쓰는 중: 글 입력. 쓰던 글은 기기에 저장되어 화면이 다음 카드로 바뀌어도 남는다
 // - 건너뛰기: 이 카드에서는 접어 둔다(작은 글자 버튼으로 다시 열 수 있음)
-export default function HeartNoteBox({ myNote, onSave, onUpdate, onDelete, busy, skipped, onSkip }) {
-  const [draft, setDraftState] = useState(readDraft)
+export default function HeartNoteBox({ spaceId, myNote, onSave, onUpdate, onDelete, busy, skipped, onSkip }) {
+  const [draft, setDraftState] = useState(() => readDraft(heartDraftKey(spaceId)))
   const setDraft = (d) => {
     setDraftState(d)
-    writeDraft(d)
+    writeDraft(heartDraftKey(spaceId), d)
   }
 
   async function submit(e) {

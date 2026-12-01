@@ -48,7 +48,7 @@ function formatRemaining(ms) {
   return h > 0 ? `${h}시간 ${m}분 남았어요` : `${m}분 남았어요`
 }
 
-export default function CardScreen({ token, partnerName }) {
+export default function CardScreen({ token, spaceId, partnerName }) {
   const [view, setView] = useState(null)
   const [viewingId, setViewingId] = useState(null) // null = 지금 카드, 아니면 아직 답할 수 있는 지난 카드
   const [reloadKey, setReloadKey] = useState(0) // '지금 카드'를 다시 불러올 때 올린다
@@ -274,6 +274,7 @@ export default function CardScreen({ token, partnerName }) {
               heartBox={
                 revealed && (
                   <HeartNoteBox
+                    spaceId={spaceId}
                     myNote={view.myNote}
                     onSave={saveNote}
                     onUpdate={updateNote}

@@ -1,5 +1,5 @@
 import ChoiceGroup from './ChoiceGroup'
-import { AccountSection, KeySection, LeaveSection, RejoinSection } from './AccountPanels'
+import { AccountSection, KeySection, LeaveSection, RejoinSection, SelfSection } from './AccountPanels'
 import { CHURCH_CHOICES, FAITH_CHOICES, KIDS_CHOICES, NEXT_COPY, OPTION_COPY, weddingStatus } from '../lib/messages'
 
 // 옵션: 내 계정 / 질문 방향(고르는 즉시 서버에 저장) / 하루 카드 수 / 다시 초대하기 / 열쇠 코드 / 나가기
@@ -17,6 +17,7 @@ export default function OptionsSheet({ me, token, onChange, onMe, onLogin, onLef
           </button>
         </div>
         <AccountSection account={me.account} onLogin={onLogin} />
+        <SelfSection me={me} token={token} onMe={onMe} />
 
         <h3 className="sheet-section">질문 방향</h3>
         <p className="field-help">{OPTION_COPY.changedLater}</p>

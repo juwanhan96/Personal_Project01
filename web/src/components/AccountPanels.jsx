@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { apiFetch } from '../lib/api'
-import { logoutDevice, startLink } from '../lib/account'
-import { clearToken } from '../lib/session'
+import { linkDevice, logoutDevice, startLink } from '../lib/account'
+import { loadMailbox } from '../lib/mailbox'
+import { removeToken } from '../lib/session'
 import { appLink, copyText, groupCode, shareLink } from '../lib/share'
 import { useProviders } from '../lib/useProviders'
-import { ACCOUNT_COPY, ACCOUNT_SECTION, INVITE_COPY, KEY_COPY, LEAVE_COPY, REJOIN_COPY } from '../lib/messages'
+import { ACCOUNT_COPY, ACCOUNT_SECTION, INVITE_COPY, KEY_COPY, LEAVE_COPY, REJOIN_COPY, SELF_COPY, spaceTitle } from '../lib/messages'
+import { RELATIONS } from '../lib/labels'
 import { ProviderButton } from './LoginButtons'
 
 function useFlash() {
@@ -137,9 +139,12 @@ export function KeySection({ token }) {
   )
 }
 
-// 옵션 시트 · 이 기기에서 나가기
-// - 계정 연결한 사람: [로그아웃]
-// - 비회원: [이 기기에서 나가기] → [카카오로 연결하고 나가기](추천) / [그냥 나가기]
+// 옵션 시트 · 나가기 (여러 사이, 16단계: [이 사이에서 나가기]와 [로그아웃](기기 전체)을 나눈다)
+// - 계정 연결한 사람: [이 사이에서 나가기](이 사이 토큰만) / [로그아웃](이 기기의 모든 사이)
+//   로그아웃 전에 계정에 묶이지 않은 사이가 있으면 경고: [계정에 묶고 로그아웃] / [그 사이는 이 기기에 남기고 로그아웃]
+//   묶이지 않은 사이의 토큰은 말없이 지우지 않는다.
+// - 비회원: [이 사이에서 나가기] → [카카오로 연결하고 나가기](추천) / [그냥 나가기]
+// onLeft(info): 기기에서 토큰을 지운 뒤 부른다(남은 사이가 있으면 우편함·그 사이로, 없으면 시작 화면)
 export function LeaveSection({ account, token, onLeft }) {
   const providers = useProviders()
   const [asking, setAsking] = useState(false)
@@ -149,7 +154,7 @@ export function LeaveSection({ account, token, onLeft }) {
   async function leave(info) {
     setBusy(true)
     await logoutDevice(token)
-    clearToken()
+    removeToken(token)
     onLeft(info)
   }
 
@@ -179,10 +184,11 @@ export function LeaveSection({ account, token, onLeft }) {
     return (
       <div className="choices leave">
         <span className="field-label">{LEAVE_COPY.title}</span>
-        <p className="field-help">{LEAVE_COPY.logoutHelp}</p>
-        <button type="button" className="btn btn-small" disabled={busy} onClick={() => leave({ message: LEAVE_COPY.afterLogout })}>
-          {LEAVE_COPY.logout}
+        <p className="field-help">{LEAVE_COPY.leaveLinkedHelp}</p>
+        <button type="button" className="btn btn-small" disabled={busy} onClick={() => leave({ message: LEAVE_COPY.afterLeaveLinked })}>
+          {LEAVE_COPY.leave}
         </button>
+        <LogoutControl token={token} onLeft={onLeft} />
       </div>
     )
   }
@@ -219,5 +225,149 @@ export function LeaveSection({ account, token, onLeft }) {
         </p>
       )}
     </div>
+  )
+}
+
+// 옵션 시트 · 이 사이: 별칭(나만 보는 사이 이름) · 내 닉네임(상대에게 보이는 이름). 사이마다 따로, 서버에 저장
+export function SelfSection({ me, token, onMe }) {
+  const relation = RELATIONS[me.space.relation]
+  const [alias, setAlias] = useState(me.member.alias ?? '')
+  const [nickname, setNickname] = useState(me.member.nickname)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [flash, setFlash] = useFlash()
+  const changed = alias.trim() !== (me.member.alias ?? '') || nickname.trim() !== me.member.nickname
+
+  async function save(e) {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      onMe(await apiFetch('/api/spaces/me', { method: 'PATCH', token, body: { alias, nickname } }))
+      setFlash('saved', true)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="choices self" onSubmit={save}>
+      <span className="field-label">{SELF_COPY.title}</span>
+      <label className="field">
+        <span className="field-label">{SELF_COPY.aliasLabel}</span>
+        <input
+          type="text"
+          value={alias}
+          maxLength={12}
+          placeholder={spaceTitle(null, me.partner?.nickname, relation)}
+          onChange={(e) => setAlias(e.target.value)}
+        />
+        <small className="field-help">{SELF_COPY.aliasHelp}</small>
+      </label>
+      <label className="field">
+        <span className="field-label">{SELF_COPY.nicknameLabel}</span>
+        <input type="text" value={nickname} maxLength={12} onChange={(e) => setNickname(e.target.value)} />
+        <small className="field-help">{SELF_COPY.nicknameHelp}</small>
+      </label>
+      <div className="invite-actions">
+        <button type="submit" className="btn btn-small" disabled={busy || !changed || !nickname.trim()}>
+          {flash === 'saved' ? SELF_COPY.saved : SELF_COPY.save}
+        </button>
+      </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  )
+}
+
+// [로그아웃](이 기기의 모든 사이). 계정에 묶이지 않은 사이가 있으면 먼저 경고한다:
+// [계정에 묶고 로그아웃] / [그 사이는 이 기기에 남기고 로그아웃]. 묶이지 않은 사이의 토큰은 말없이 지우지 않는다.
+// token: 계정에 묶인 사이의 토큰(다른 사이를 묶을 때 씀). 옵션의 나가기 칸과 우편함의 계정 창이 함께 쓴다.
+export function LogoutControl({ token, onLeft }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [unlinked, setUnlinked] = useState(null) // 로그아웃 경고: 계정에 묶이지 않은 사이들
+
+  // 계정에 묶인 사이만 이 기기에서 로그아웃한다
+  async function logoutLinked(list, extra) {
+    const linked = list.filter((x) => x.linked)
+    for (const x of linked) {
+      await logoutDevice(x.token)
+      removeToken(x.token)
+    }
+    const kept = list.length - linked.length
+    onLeft({ message: [LEAVE_COPY.afterLogout, kept ? LEAVE_COPY.keptUnlinked(kept) : null, extra].filter(Boolean).join(' ') })
+  }
+
+  async function startLogout() {
+    setBusy(true)
+    setError(null)
+    try {
+      const list = await loadMailbox()
+      const rest = list.filter((x) => !x.linked)
+      if (rest.length === 0) return await logoutLinked(list)
+      setUnlinked(rest)
+      setBusy(false)
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
+
+  async function linkAndLogout() {
+    setBusy(true)
+    try {
+      await linkDevice(token, unlinked.map((x) => x.token))
+      await logoutLinked(await loadMailbox()) // 묶지 못한 사이(상대와 같은 계정·5개 초과)는 남는다
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
+
+  async function keepAndLogout() {
+    setBusy(true)
+    try {
+      await logoutLinked(await loadMailbox())
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <p className="field-help">{LEAVE_COPY.logoutHelp}</p>
+      {!unlinked ? (
+        <button type="button" className="btn btn-small" disabled={busy} onClick={startLogout}>
+          {LEAVE_COPY.logout}
+        </button>
+      ) : (
+        <div className="leave-ask">
+          <p className="leave-warn">{LEAVE_COPY.unlinkedWarn(unlinked.length)}</p>
+          <div className="stack">
+            <button type="button" className="btn btn-small btn-primary" disabled={busy} onClick={linkAndLogout}>
+              {LEAVE_COPY.linkAndLogout}
+            </button>
+            <button type="button" className="btn btn-small" disabled={busy} onClick={keepAndLogout}>
+              {LEAVE_COPY.keepAndLogout}
+            </button>
+            <button type="button" className="btn btn-small" disabled={busy} onClick={() => setUnlinked(null)}>
+              {LEAVE_COPY.cancel}
+            </button>
+          </div>
+        </div>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
   )
 }

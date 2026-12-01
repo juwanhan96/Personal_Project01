@@ -5,8 +5,9 @@ import { blockedUntil, recordFail } from '../lib/limit.js'
 import { accountView } from './account.js'
 import { getNow } from '../lib/time.js'
 import { startPausedCards, withDailyLimit } from '../lib/cards.js'
-import { START_LEVEL, dayKey, nextReset } from '../lib/schedule.js'
+import { START_LEVEL, dayKey, dayStart, nextReset } from '../lib/schedule.js'
 import { storyCount } from '../lib/records.js'
+import { LIMIT_MESSAGE, SPACE_LIMIT, canLink, deviceUsage, membersForTokens, readTokens } from '../lib/device.js'
 
 const RELATIONS = ['couple', 'married', 'parent_child']
 const FAITH = ['both', 'one_side', 'none']
@@ -111,6 +112,19 @@ export async function joinSpace(c, { inviteCode, nickname }) {
   return { token, member: { id: member.id, nickname }, space: spaceView(space, member.id) }
 }
 
+// 여러 사이: 이 기기(가 보낸 토큰들)와 로그인한 계정의 사이를 센다. extraIds는 이번에 더해질 사람
+async function deviceCheck(c, raw, extraIds = []) {
+  const members = await membersForTokens(c.env.DB, readTokens(raw))
+  return { members, ...(await deviceUsage(c.env.DB, members, extraIds)) }
+}
+
+// 기기가 로그인한 계정이 있으면 새로 만든·들어간 사이도 그 계정에 묶는다(상대가 같은 계정이면 묶지 않음)
+async function autoLink(db, memberId, spaceId, userId) {
+  if (!userId) return
+  if ((await canLink(db, { id: memberId, space_id: spaceId, user_id: null }, userId)) !== 'ok') return
+  await db.prepare('UPDATE members SET user_id = ? WHERE id = ? AND user_id IS NULL').bind(userId, memberId).run()
+}
+
 spaces.post('/', async (c) => {
   const body = await readJson(c)
   const nickname = cleanNickname(body.nickname)
@@ -120,7 +134,11 @@ spaces.post('/', async (c) => {
   if (body.relation === 'parent_child' && body.options?.adultChild !== true) {
     return fail(c, 400, 'ADULT_CHILD_REQUIRED', '자녀가 만 19세 이상인지 확인해 주세요.')
   }
-  return c.json(await createSpace(c, { nickname, relation: body.relation, options: body.options }), 201)
+  const device = await deviceCheck(c, body.deviceTokens)
+  if (device.count + 1 > SPACE_LIMIT) return fail(c, 409, 'SPACE_LIMIT', LIMIT_MESSAGE)
+  const result = await createSpace(c, { nickname, relation: body.relation, options: body.options })
+  await autoLink(c.env.DB, result.member.id, result.space.id, device.userId)
+  return c.json(result, 201)
 })
 
 spaces.post('/join', async (c) => {
@@ -129,10 +147,79 @@ spaces.post('/join', async (c) => {
   const inviteCode = typeof body.inviteCode === 'string' ? body.inviteCode.trim().toUpperCase() : ''
   if (!nickname) return fail(c, 400, 'INVALID_NICKNAME', '닉네임을 적어 주세요.')
   if (!/^[A-Z0-9]{6}$/.test(inviteCode)) return fail(c, 400, 'INVALID_INVITE', '초대 코드는 6자리예요.')
+  const device = await deviceCheck(c, body.deviceTokens)
+  const target = await c.env.DB.prepare('SELECT id FROM spaces WHERE invite_code = ?').bind(inviteCode).first()
+  // 이 기기가 이미 그 사이의 한 자리를 쓰고 있으면 상대 자리로 또 들어가지 않는다
+  if (target && device.members.some((m) => m?.space_id === target.id)) {
+    return fail(c, 409, 'ALREADY_IN_SPACE', '이 기기에서 이미 함께하고 있는 사이예요. 상대의 기기에서 초대 코드를 넣어 주세요.')
+  }
+  if (device.count + 1 > SPACE_LIMIT) return fail(c, 409, 'SPACE_LIMIT', LIMIT_MESSAGE)
   const result = await joinSpace(c, { inviteCode, nickname })
   if (result.error) return fail(c, ...result.error)
+  await autoLink(c.env.DB, result.member.id, result.space.id, device.userId)
   return c.json(result, 201)
 })
+
+// 우편함: 이 기기가 가진 토큰들의 사이 목록. 토큰마다 따로 확인하고, 기기 주인에게만 돌려준다.
+// 상태에는 답 내용을 넣지 않는다.
+// 내 차례: new_card 새 카드(아직 둘 다 안 답함) / partner_answered 상대가 먼저 답함 / answers_ready 둘 다 답해 열어볼 수 있음
+// 상대 차례: waiting_answer 나는 답했고 상대를 기다림 / waiting_partner 상대가 들어오기 전
+// 그 밖: can_open 다음 카드를 열 수 있음 / quiet 오늘 카드를 다 씀(내일 새벽 4시)
+spaces.post('/list', async (c) => {
+  const db = c.env.DB
+  const now = getNow(c)
+  const body = await readJson(c)
+  const members = await membersForTokens(db, readTokens(body.tokens))
+  const items = await Promise.all(members.map(async (m, i) => (m ? { i, ...(await mailboxItem(db, m, now)) } : { i, gone: true })))
+  return c.json({ items })
+})
+
+async function mailboxItem(db, member, now) {
+  const [space, partner, latest, activity, today] = await Promise.all([
+    db.prepare('SELECT id, relation, created_at, daily_limit, daily_limit_next, daily_limit_next_from FROM spaces WHERE id = ?').bind(member.space_id).first(),
+    db.prepare('SELECT nickname FROM members WHERE space_id = ? AND id <> ?').bind(member.space_id, member.id).first(),
+    db
+      .prepare(
+        `SELECT c.closes_at, c.both_answered_at,
+                (SELECT 1 FROM answers a WHERE a.card_id = c.id AND a.member_id = ?) AS mine,
+                (SELECT opened_at FROM answers a WHERE a.card_id = c.id AND a.member_id = ?) AS opened,
+                (SELECT 1 FROM answers a WHERE a.card_id = c.id AND a.member_id <> ?) AS theirs
+         FROM cards c WHERE c.space_id = ? AND c.arrived_at <= ? AND c.is_bonus = 0
+         ORDER BY c.arrived_at DESC LIMIT 1`,
+      )
+      .bind(member.id, member.id, member.id, member.space_id, now)
+      .first(),
+    db
+      .prepare(
+        `SELECT MAX(t) AS at FROM (
+           SELECT MAX(arrived_at) AS t FROM cards WHERE space_id = ? AND arrived_at <= ?
+           UNION ALL SELECT MAX(a.submitted_at) FROM answers a JOIN cards c ON c.id = a.card_id WHERE c.space_id = ? AND a.submitted_at <= ?
+           UNION ALL SELECT MAX(joined_at) FROM members WHERE space_id = ?)`,
+      )
+      .bind(member.space_id, now, member.space_id, now, member.space_id)
+      .first(),
+    db.prepare('SELECT COUNT(*) AS n FROM cards WHERE space_id = ? AND arrived_at >= ? AND arrived_at <= ?').bind(member.space_id, dayStart(now), now).first(),
+  ])
+  let status = 'quiet'
+  if (!partner) status = 'waiting_partner'
+  else if (latest?.both_answered_at && !latest.opened) status = 'answers_ready'
+  else if (latest && !latest.both_answered_at && now < latest.closes_at) {
+    // 내가 아직 안 답함: 상대가 먼저 답했으면 '답장 도착', 아니면 '새 카드'
+    status = latest.mine ? 'waiting_answer' : latest.theirs ? 'partner_answered' : 'new_card'
+  } else if (today.n === 0) status = 'new_card' // 새 날의 첫 카드가 열기를 기다림(첫 카드는 들어가면 도착)
+  else if (today.n < withDailyLimit(space, now).daily_limit) status = 'can_open' // 오늘 카드가 더 남음
+  return {
+    spaceId: space.id,
+    relation: space.relation,
+    myNickname: member.nickname,
+    alias: member.alias ?? null, // 내가 붙인 별칭(기기 주인에게만)
+    partnerName: partner?.nickname ?? null,
+    status,
+    hasNews: ['new_card', 'partner_answered', 'answers_ready'].includes(status), // 내 차례
+    lastActivityAt: Math.max(activity?.at ?? 0, space.created_at),
+    linked: Boolean(member.user_id), // 이 사이의 내 자리가 계정에 묶였는지(기기 주인에게만)
+  }
+}
 
 async function meView(c, member) {
   const db = c.env.DB
@@ -157,7 +244,8 @@ async function meView(c, member) {
     : null
   const space = withDailyLimit(rawSpace, now)
   return {
-    member: { id: member.id, nickname: member.nickname },
+    // alias: 내가 이 사이에 붙인 별칭(나에게만). 상대의 별칭은 절대 보내지 않는다
+    member: { id: member.id, nickname: member.nickname, alias: member.alias ?? null },
     partner: partner ? { nickname: partner.nickname } : null,
     space: spaceView(space, member.id),
     storyCount: await storyCount(db, member.space_id), // 우리가 나눈 이야기 N개
@@ -173,6 +261,59 @@ async function meView(c, member) {
 }
 
 spaces.get('/me', requireMember, async (c) => c.json(await meView(c, c.get('member'))))
+
+// 이 사이에서의 나: 별칭(나만 보는 사이 이름) · 닉네임(상대에게 보이는 이름)
+// - alias: 12자까지, 빈 값이면 지움(기본 "상대 닉네임 · 관계"). 상대에게 알리지 않는다.
+// - nickname: 1~12자. 바꾸면 상대에게 알림(상대 화면에도 다음 확인 때 반영)
+spaces.patch('/me', requireMember, async (c) => {
+  const db = c.env.DB
+  const member = c.get('member')
+  const now = getNow(c)
+  const body = await readJson(c)
+  const statements = []
+  if ('alias' in body) {
+    if (body.alias !== null && typeof body.alias !== 'string') return fail(c, 400, 'INVALID_ALIAS', '별칭을 다시 적어 주세요.')
+    const alias = (body.alias ?? '').trim()
+    if (alias.length > NICKNAME_MAX) return fail(c, 400, 'INVALID_ALIAS', `별칭은 ${NICKNAME_MAX}자까지예요.`)
+    statements.push(db.prepare('UPDATE members SET alias = ? WHERE id = ?').bind(alias || null, member.id))
+    member.alias = alias || null
+  }
+  if ('nickname' in body) {
+    const nickname = cleanNickname(body.nickname)
+    if (!nickname) return fail(c, 400, 'INVALID_NICKNAME', '닉네임을 적어 주세요.')
+    if (nickname !== member.nickname) {
+      statements.push(
+        db.prepare('UPDATE members SET nickname = ? WHERE id = ?').bind(nickname, member.id),
+        eventStatement(db, member.space_id, member.id, 'nickname_changed', { from: member.nickname, to: nickname }, now),
+      )
+      member.nickname = nickname
+    }
+  }
+  if (statements.length > 0) await db.batch(statements)
+  return c.json(await meView(c, member))
+})
+
+// 초대 링크 미리보기: "○○님의 초대예요. 새 사이로 들어갈까요?"
+// 초대 코드를 가진 사람에게 만든 사람의 닉네임과 관계만 보여 준다(공간 id는 보내지 않는다).
+// 이 기기가 이미 그 사이에 있으면 held(기기 토큰 목록의 순번)로 알려 그 사이로 보낸다.
+spaces.post('/invite-preview', async (c) => {
+  const db = c.env.DB
+  const body = await readJson(c)
+  const inviteCode = typeof body.inviteCode === 'string' ? body.inviteCode.trim().toUpperCase() : ''
+  if (!/^[A-Z0-9]{6}$/.test(inviteCode)) return fail(c, 400, 'INVALID_INVITE', '초대 코드는 6자리예요.')
+  const space = await db.prepare('SELECT id, relation FROM spaces WHERE invite_code = ?').bind(inviteCode).first()
+  if (!space) return fail(c, 404, 'INVITE_NOT_FOUND', '초대 코드를 다시 확인해 주세요.')
+  const device = await deviceCheck(c, body.deviceTokens)
+  const held = device.members.findIndex((m) => m?.space_id === space.id)
+  const { results } = await db.prepare('SELECT nickname FROM members WHERE space_id = ? ORDER BY joined_at').bind(space.id).all()
+  return c.json({
+    inviterName: results[0]?.nickname ?? null,
+    relation: space.relation,
+    held: held >= 0 ? held : null,
+    full: held < 0 && results.length >= 2,
+    limitReached: held < 0 && device.count + 1 > SPACE_LIMIT,
+  })
+})
 
 // ───────────── 쓰던 공간으로 돌아가기 ─────────────
 
@@ -229,12 +370,12 @@ spaces.post('/return', async (c) => {
     const min = Math.max(1, Math.ceil((until - now) / 60000))
     return fail(c, 429, 'TOO_MANY_TRIES', `잘못된 코드를 여러 번 넣었어요. ${min}분 뒤에 다시 시도해 주세요.`)
   }
-  const { code: raw } = await readJson(c)
+  const body = await readJson(c)
+  const raw = body.code
   const code = typeof raw === 'string' ? raw.toUpperCase().replace(/[^A-Z0-9]/g, '') : ''
   let target = null
   if (code.length === REJOIN_LEN) {
-    // 지우면서 확인해 동시에 두 번 써도 한 번만 통과한다
-    const row = await db.prepare('DELETE FROM rejoin_codes WHERE code = ? AND expires_at > ? RETURNING member_id').bind(code, now).first()
+    const row = await db.prepare('SELECT member_id FROM rejoin_codes WHERE code = ? AND expires_at > ?').bind(code, now).first()
     if (row) target = { id: row.member_id, kind: 'rejoin' }
   } else if (code.length === KEY_LEN) {
     const row = await db.prepare('SELECT id FROM members WHERE key_code = ?').bind(code).first()
@@ -246,6 +387,14 @@ spaces.post('/return', async (c) => {
       return fail(c, 400, 'FIRST_INVITE_CODE', "처음 초대 코드로는 돌아갈 수 없어요. 상대에게 '다시 초대하기'를 부탁해 주세요.")
     }
     return fail(c, 404, 'CODE_NOT_FOUND', '코드를 다시 확인해 주세요. 다시 초대 코드는 한 번만 쓸 수 있어요.')
+  }
+  // 여러 사이: 돌아갈 사이까지 더해 5개를 넘으면 막는다(코드는 쓰지 않은 채로 둔다)
+  const device = await deviceCheck(c, body.deviceTokens, [target.id])
+  if (device.count > SPACE_LIMIT) return fail(c, 409, 'SPACE_LIMIT', LIMIT_MESSAGE)
+  if (target.kind === 'rejoin') {
+    // 지우면서 확인해 동시에 두 번 써도 한 번만 통과한다
+    const used = await db.prepare('DELETE FROM rejoin_codes WHERE code = ? AND expires_at > ? RETURNING member_id').bind(code, now).first()
+    if (!used) return fail(c, 404, 'CODE_NOT_FOUND', '코드를 다시 확인해 주세요. 다시 초대 코드는 한 번만 쓸 수 있어요.')
   }
 
   const token = newToken()

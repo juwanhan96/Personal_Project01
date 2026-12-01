@@ -608,31 +608,31 @@
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
-.space-names {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* 사이 안 머리글: [‹ 우편함] · 사이 이름(별칭 또는 "상대 · 관계") · 알림·기록·옵션 (16단계) */
+.mailbox-back {
+  position: relative;
+  flex: none;
+  padding-left: 0;
+  color: var(--ink);
+}
+.news-dot {
+  position: absolute;
+  top: 6px;
+  right: -6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.space-title {
+  flex: 1;
   min-width: 0;
   margin: 0;
+  text-align: center;
   font-weight: 700;
-}
-.space-names > span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.space-heart {
-  flex: none;
-  color: var(--accent);
-  font-size: 0.9em;
-}
-.space-partner.is-empty {
-  color: #c4b5a5;
-  font-weight: 600;
-}
-.space-relation {
-  margin-left: 4px;
-  flex: none;
 }
 
 /* ---------- 알림 ---------- */
@@ -1295,12 +1295,6 @@
   border-radius: 999px;
   cursor: pointer;
 }
-/* 좁은 휴대폰: [로그인]이 들어갈 자리를 위해 관계 표시는 숨겨 닉네임 자리를 넓힌다 */
-@media (max-width: 380px) {
-  .space-relation {
-    display: none;
-  }
-}
 .login-nudge {
   display: flex;
   flex-direction: column;
@@ -1465,6 +1459,7 @@
   }
   /* 기록처럼 목록이 이어지는 화면은 위에서부터 */
   .screen:has(.records) > .screen-body,
+  .screen-mailbox > .screen-body,
   .screen-form > .screen-body {
     margin-block: 0 auto;
   }
@@ -1474,4 +1469,110 @@
     zoom: 1.2; /* 440px 기준 화면을 540px 폭에 맞춰 비례 확대 */
     padding: 0 16px;
   }
+}
+
+/* 우편함(여러 사이, 16단계): 기존 선택지 모양을 그대로 쓰고 간격만 둔다 */
+.mailbox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* 우편함 박스: 상태에 따라 테두리·배경만 다르게(글자는 흐리게 하지 않는다, opacity 금지) */
+.mailbox-row {
+  display: flex;
+  align-items: stretch;
+  border: 2px solid #e4dccd;
+  border-radius: 16px;
+  background: var(--bg);
+}
+.mailbox-row.is-mine {
+  border-color: var(--accent);
+  background: #fff6f3;
+}
+/* 다음 카드를 열 수 있음: 내 차례와 회색 사이의 중간 단계. 테두리가 1px 얇아진 만큼 안쪽 여백으로 크기를 맞춘다 */
+.mailbox-row.is-next {
+  border-width: 1px;
+  border-color: var(--accent);
+  padding: 1px;
+}
+.mailbox-row.is-invite {
+  border-style: dashed;
+}
+.mailbox-open {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 4px 14px 16px;
+  border: 0;
+  border-radius: 14px 0 0 14px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mailbox-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.mailbox-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: #b4483f;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.mailbox-meta {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+/* 연필: 누르는 영역 48px. 박스 열기 버튼과 따로 */
+.mailbox-pencil {
+  flex: none;
+  width: 48px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 0 14px 14px 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.mailbox-pencil:hover {
+  color: var(--ink);
+}
+.mailbox-edit {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.mailbox-edit input {
+  flex: 1 1 140px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  font: inherit;
+  color: var(--ink);
+}
+.mailbox-edit input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.mailbox-edit .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+.mailbox-logo {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
 }

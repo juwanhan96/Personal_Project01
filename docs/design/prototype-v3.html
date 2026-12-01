@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사이 · 엽서 시안 3차 (참고용, 서비스 코드 아님)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+body{margin:0;background:#EDE7DA}
+.wrap{padding:20px 10px;font-family:Pretendard,sans-serif;color:#2B2521}
+.phone{max-width:340px;margin:0 auto;background:#F5F1E8;border-radius:36px;border:6px solid #FFFDF9;outline:1px solid #E4DCCD;min-height:600px;display:flex;flex-direction:column;overflow:hidden}
+.gm{font-family:Galmuri11,monospace;-webkit-font-smoothing:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 10px;border-bottom:1px solid #E4DCCD}
+.body{flex:1;padding:22px 20px;display:flex;flex-direction:column}
+.pcard{background:#FFFDF9;box-shadow:0 -2px 0 0 #2B2521,0 2px 0 0 #2B2521,-2px 0 0 0 #2B2521,2px 0 0 0 #2B2521,0 6px 0 0 #E4DCCD;padding:22px 18px;position:relative}
+.pbtn{width:100%;height:50px;border:0;background:#A94A37;color:#fff;font:600 16px Pretendard,sans-serif;cursor:pointer;box-shadow:0 -2px 0 0 #8A3B2B,0 2px 0 0 #8A3B2B,-2px 0 0 0 #8A3B2B,2px 0 0 0 #8A3B2B,0 5px 0 0 #8A3B2B}
+.pbtn:active{transform:translateY(3px);box-shadow:0 -2px 0 0 #8A3B2B,0 2px 0 0 #8A3B2B,-2px 0 0 0 #8A3B2B,2px 0 0 0 #8A3B2B}
+.opt{display:block;width:100%;text-align:left;min-height:48px;padding:12px 14px;margin:0 0 8px;border:1px solid #E4DCCD;border-radius:10px;background:#FFFDF9;color:#2B2521;font:400 16px Pretendard,sans-serif;cursor:pointer}
+.opt.on{border:2px solid #A94A37;background:#F6DDD4;padding:11px 13px}
+.row{display:flex;gap:8px;align-items:flex-end;margin-bottom:14px}
+.row.me{flex-direction:row-reverse}
+.bub{max-width:76%;background:#FFFDF9;border:1px solid #E4DCCD;border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:16px;line-height:1.55;position:relative}
+.me .bub{background:#F6DDD4;border-color:#F6DDD4;border-radius:16px 16px 4px 16px}
+.lockd{filter:blur(4px);user-select:none}
+.ghost{background:none;border:0;color:#5E5650;font:400 13px Pretendard,sans-serif;text-decoration:underline;cursor:pointer;padding:8px}
+.fade{animation:fade .5s ease-out}@keyframes fade{from{opacity:0;transform:translateY(12px)}}
+.pop{animation:pop .3s steps(3)}@keyframes pop{from{transform:scale(1.7);opacity:0}}
+.crL{animation:crL .6s steps(5) forwards}.crR{animation:crR .6s steps(5) forwards}
+@keyframes crL{to{transform:translate(-10px,16px) rotate(-30deg);opacity:0}}@keyframes crR{to{transform:translate(10px,16px) rotate(30deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fade,.pop,.crL,.crR{animation:none}.crL,.crR{opacity:0}}
+svg.p{display:block;image-rendering:pixelated}
+</style></head><body>
+<div class="wrap"><div class="phone"><div class="top"><span class="gm" style="font-size:24px">사이</span><span id="prog"></span></div><div class="body" id="app"></div></div>
+<div style="max-width:340px;margin:12px auto 0;display:flex;justify-content:space-between;align-items:center"><span id="stepTxt" class="gm" style="font-size:12px;color:#5E5650"></span><button class="ghost" onclick="go(0)">처음부터</button></div></div>
+<script>
+const C={k:'#2B2521',g:'#5E5650',r:'#A94A37',b:'#8A3B2B',t:'#D96B52',s:'#6B8E78',d:'#3F5E4B',a:'#E2A83B',p:'#FFFDF9',q:'#F6DDD4',e:'#DCE6DD',y:'#F5F1E8',o:'#F0B48A',m:'#7A4A3A'};
+const G=(w,h,f)=>Array.from({length:h},()=>Array(w).fill(f));
+function S(g,u){const h=g.length,W=g[0].length;let o='';g.forEach((r,y)=>{let x=0;while(x<W){const c=r[x];let n=1;while(x+n<W&&r[x+n]===c)n++;if(C[c])o+=`<rect x="${x}" y="${y}" width="${n}" height="1.03" fill="${C[c]}"/>`;x+=n}});return `<svg class="p" viewBox="0 0 ${W} ${h}" ${u?`width="${W*u}" height="${h*u}"`:`width="100%"`} shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`}
+function put(g,pat,ox,oy,col){pat.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.'&&g[oy+y]&&g[oy+y][ox+x]!==undefined)g[oy+y][ox+x]=col||c}))}
+const H5=['.x.x.','xxxxx','xxxxx','.xxx.','..x..'];
+const H7=['.xx.xx.','xxxxxxx','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...'];
+function avatar(col,dark){const g=G(11,11,'.');put(g,H7,2,2,col);g[3][3]='p';g[3][4]='p';return `<div style="width:36px;height:36px;border-radius:50%;background:#FFFDF9;border:2px solid ${C[dark]};display:flex;align-items:center;justify-content:center;flex:none">${S(g,3)}</div>`}
+function seal(m,ed){const n=15,g=G(n,n,'.');for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=x-7,dy=y-7,th=Math.atan2(dy,dx),R=5.3+0.7*Math.sin(6*th),d=Math.hypot(dx,dy);if(d<R)g[y][x]=m;else if(d<R+1)g[y][x]=ed}put(g,H5,5,5,ed);g[4][4]='p';g[4][5]='p';return g}
+const MY=seal('t','r'),PT=seal('s','d');
+const half=(g,L)=>g.map(r=>r.map((c,i)=>(L?i<=7:i>7)?c:'.'));
+function sunset(){const W=72,H=30,g=G(W,H,'q');for(let y=0;y<H;y++)for(let x=0;x<W;x++)g[y][x]=y<5?'o':y<10?'q':y<14?'o':'t';
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(Math.hypot(x-36,y-17)<8&&y<19)g[y][x]=Math.hypot(x-36,y-17)<6?'a':'o'}
+for(let x=0;x<W;x++){const h=17+Math.round(1.5*Math.sin(x/5));for(let y=h;y<21;y++)g[y][x]='d'}
+for(let y=21;y<H;y++)for(let x=0;x<W;x++)g[y][x]=(y===21)?'m':((x+y*3)%8===0?'g':'y');
+[8,63].forEach(x=>{for(let y=8;y<22;y++)g[y][x]='k';g[7][x-1]='k';g[7][x+1]='k';g[6][x-1]='k';g[6][x]='a';g[6][x+1]='k';g[5][x]='k'});
+for(let x=24;x<=48;x++){g[16][x]='m';g[19][x]='m';g[17][x]='b'}[25,47].forEach(x=>{for(let y=19;y<22;y++)g[y][x]='k'});
+put(g,H7,28,11,'t');put(g,H7,37,11,'s');g[12][29]='p';g[12][38]='p';return g}
+function prog(n){return `<span style="display:flex;align-items:center;gap:6px"><span class="gm" style="font-size:12px;color:#5E5650">엽서</span><span style="display:flex;gap:2px">${Array.from({length:10},(_,i)=>`<i style="width:7px;height:10px;display:block;background:${i<n?'#A94A37':'#E4DCCD'}"></i>`).join('')}</span><span class="gm" style="font-size:12px;color:#5E5650">${n}/10</span></span>`}
+const Q='오늘 하루 중 나에게 가장 고마웠던 순간은 언제였어?';
+const OPTS=['출근길에 연락해 줬을 때','밥 챙겨 줬을 때','내 얘기를 들어 줬을 때','직접 쓸게요'];
+const labels=['1/5 엽서 도착','2/5 질문 읽고 답하기','3/5 내 답장 봉인','4/5 상대도 답장','5/5 서로의 답장 열기'];
+let st=0,pick=null;
+function chat(open){const mine=OPTS[pick]||OPTS[2];
+const myRow=`<div class="row me fade">${avatar('t','r')}<div class="bub">${mine}${!open?`<div style="font-size:13px;color:#8A3B2B;margin-top:4px">지금은 나만 볼 수 있어요</div>`:''}</div></div>`;
+let ptRow;
+if(st===2)ptRow=`<div class="row">${avatar('s','d')}<div class="bub" style="color:#5E5650;font-size:14px">도윤님이 답장을 쓰는 중이에요</div></div>`;
+else if(st===3)ptRow=`<div class="row fade">${avatar('s','d')}<div class="bub"><span class="lockd">퇴근길에 네가 보낸 사진 보고 웃었어</span><div class="pop" style="position:absolute;right:-12px;top:-14px">${S(PT,3)}</div></div></div>`;
+else ptRow=`<div class="row">${avatar('s','d')}<div class="bub fade">내 얘기를 들어 줬을 때<div style="font-size:15px;color:#5E5650;margin-top:2px">어제 늦게까지 통화해 줘서 고마웠어.</div><div style="position:absolute;right:-12px;top:-14px;display:flex"><div class="crL">${S(half(PT,1),3)}</div><div class="crR" style="margin-left:-45px">${S(half(PT,0),3)}</div></div></div></div>`;
+return `<div style="text-align:center;margin-bottom:16px"><span class="gm" style="font-size:12px;background:#F6DDD4;color:#8A3B2B;padding:4px 10px;border-radius:999px">일상 · 오늘의 엽서</span></div><div style="font-size:15px;color:#5E5650;text-align:center;line-height:1.5;margin-bottom:20px">${Q}</div>${myRow}${ptRow}`}
+function render(){const a=document.getElementById('app');document.getElementById('stepTxt').textContent=labels[st];document.getElementById('prog').innerHTML=prog(st===4?4:3);
+if(st===0){a.innerHTML=`<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center" class="fade"><div style="position:relative;width:240px"><svg viewBox="0 0 240 160" width="240" height="160" aria-hidden="true"><rect x="1" y="1" width="238" height="158" rx="10" fill="#F6DDD4" stroke="#E8C3B5"/><path d="M2 150 L104 82 M238 150 L136 82" stroke="#E8C3B5" stroke-width="1.5" fill="none"/><path d="M2 8 Q2 2 10 2 H230 Q238 2 238 8 L130 92 Q120 100 110 92 Z" fill="#F9E6DE" stroke="#E8C3B5"/></svg><div style="position:absolute;left:50%;top:62px;transform:translateX(-50%)">${S(MY,4)}</div></div><div style="font-size:20px;font-weight:600;margin-top:28px">오늘의 엽서가 도착했어요</div><div style="font-size:15px;color:#5E5650;margin-top:6px">도윤님과 함께 열어 보는 엽서예요</div></div><button class="pbtn" onclick="go(1)">▶ 엽서 열기</button>`}
+else if(st===1){a.innerHTML=`<div class="pcard fade" style="margin-bottom:24px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><span class="gm" style="font-size:12px;color:#5E5650">TO. 도윤 · 하린</span>${S(H5.map(r=>[...r].map(c=>c==='x'?'t':'.')),3)}</div><div style="font-size:22px;font-weight:600;line-height:1.5;text-align:center;padding:8px 0 6px">${Q}</div></div>${OPTS.map((o,i)=>`<button class="opt ${pick===i?'on':''}" onclick="pk(${i})">${o}</button>`).join('')}<div id="err" style="font-size:13px;color:#A94A37;min-height:20px;margin:2px 0 6px"></div><div style="flex:1"></div><button class="pbtn" onclick="send()">▶ 답장 보내기</button>`}
+else{const open=st===4;a.innerHTML=`<div>${chat(open)}</div><div style="flex:1"></div>`+(st===2?`<div style="text-align:center;font-size:14px;color:#5E5650;margin-bottom:4px">두 사람의 답이 모이면 함께 열 수 있어요</div><div style="text-align:center"><button class="ghost" onclick="go(3)">시연용: 도윤도 답장 보내기</button></div>`:st===3?`<div style="text-align:center;font-size:14px;color:#5E5650;margin-bottom:12px">도윤님의 답장이 도착했어요</div><button class="pbtn" onclick="go(4)">▶ 서로의 답장 열기</button>`:`<div class="fade" style="margin:4px -20px -22px"><div style="position:relative">${S(sunset(),0)}<div style="position:absolute;left:12px;top:10px;background:#FFFDF9;padding:6px 10px;box-shadow:0 -2px 0 0 #2B2521,0 2px 0 0 #2B2521,-2px 0 0 0 #2B2521,2px 0 0 0 #2B2521"><span class="gm" style="font-size:12px">우리의 책 1장 · 6장 남았어요</span></div></div></div>`)}}
+function go(n){st=n;if(n===0)pick=null;render()}
+function pk(i){pick=i;render()}
+function send(){if(pick===null){document.getElementById('err').textContent='답을 하나 골라 주세요';return}go(2)}
+render();
+</script></body></html>
