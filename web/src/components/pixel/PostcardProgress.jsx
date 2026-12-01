@@ -12,7 +12,8 @@ export default function PostcardProgress({ storyCount = 0, small = false }) {
           <i key={i} className={i < p.filled ? 'on' : ''} />
         ))}
       </span>
-      <span className="gm gm-12 progress-num" aria-hidden>
+      {/* 숫자는 Pretendard 고정폭 숫자(tabular-nums) + 고정 폭 칸: 1/10 ↔ 10/10이 바뀌어도 막대가 흔들리지 않는다 */}
+      <span className="progress-num" aria-hidden>
         {p.filled}/10
       </span>
       {p.complete && !small && <span className="gm gm-12 progress-done">{chapterName(p.chapter)} 완성!</span>}

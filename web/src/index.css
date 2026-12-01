@@ -37,7 +37,7 @@
   --rel-parent_child: var(--sage);
 
   /* 픽셀 계단 테두리(2px 네 방향 + 아래로 띄운 연한 그림자, 흐림 없음) */
-  --pixel-border: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink), 0 6px 0 0 var(--line);
+  --pixel-border: 0 0 0 2px var(--ink), 0 4px 0 2px var(--line); /* 아래 그림자도 테두리 폭만큼 넓게 */
 
   --font-body: 'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --font-pixel: 'Galmuri11', 'Pretendard Variable', monospace;
