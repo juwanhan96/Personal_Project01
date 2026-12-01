@@ -1,26 +1,67 @@
+/* 색: '오후의 우체국' (docs/design/design-direction.md 6절). 밝은 색은 그림·배경에만, 글씨는 항상 진한 색. */
 :root {
-  --bg: #f7f0e5;
-  --paper: #fffdf8;
-  --ink: #3b2f27;
-  --muted: #8a7b6e;
-  --line: #eadfcf;
-  --accent: #e0766a;
+  /* 바탕과 글자 */
+  --bg: #f5f1e8; /* 양피지 */
+  --paper: #fffdf9; /* 엽서 종이 */
+  --ink: #2b2521; /* 본문 글자(고동) 13.41 */
+  --muted: #5e5650; /* 보조 글자 6.37 */
+  --line: #e4dccd; /* 구분선·테두리(장식 전용) */
+  --paper-2: #efe9dd; /* 연한 면(칩·비활성) */
+
+  /* 포인트 */
+  --seal: #a94a37; /* 주요 버튼(봉랍 레드), 흰 글씨 5.55 */
+  --seal-press: #8a3b2b; /* 누름 · 진한 강조 글씨 */
+  --terracotta: #d96b52; /* 인장·우표 그림(글씨로 쓰지 않음) */
+  --terracotta-soft: #f6ddd4; /* 연한 칩·내 말풍선(고동 글씨) */
+  --sage: #6b8e78; /* 신앙·미래 그림 */
+  --sage-ink: #3f5e4b; /* 세이지 계열 글씨 6.39 */
+  --sage-soft: #dce6dd;
+  --amber: #e2a83b; /* 보너스·소인 그림 */
+  --amber-ink: #8a6416;
+
+  /* 예전 이름(컴포넌트 CSS가 쓰는 변수)은 새 색으로 잇는다 */
+  --accent: var(--seal);
   --accent-ink: #ffffff;
-  --accent-soft: #fde6e1;
-  --done: #5c9a7f;
+  --accent-soft: var(--terracotta-soft);
+  --done: var(--sage-ink);
 
-  /* 카테고리 색 (앞면 띠) */
-  --cat-daily: #f2b27a;
-  --cat-faith: #8fbf9f;
-  --cat-future: #7f8fc6;
-  --cat-heart: #e79aa8;
+  /* 카테고리(우표·띠 그림) */
+  --cat-daily: var(--amber);
+  --cat-faith: var(--sage);
+  --cat-future: var(--sage-ink);
+  --cat-heart: var(--terracotta);
 
-  font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  /* 관계 강조(하트 프로필 테두리·우표만): 커플 테라코타, 부부 봉랍 레드, 부모와 자녀 세이지 */
+  --rel-couple: var(--terracotta);
+  --rel-married: var(--seal);
+  --rel-parent_child: var(--sage);
+
+  /* 픽셀 계단 테두리(2px 네 방향 + 아래로 띄운 연한 그림자, 흐림 없음) */
+  --pixel-border: 0 -2px 0 0 var(--ink), 0 2px 0 0 var(--ink), -2px 0 0 0 var(--ink), 2px 0 0 0 var(--ink), 0 6px 0 0 var(--line);
+
+  --font-body: 'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-pixel: 'Galmuri11', 'Pretendard Variable', monospace;
+
+  font-family: var(--font-body);
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   word-break: keep-all;
   line-height: 1.5;
+}
+
+/* Galmuri11: 짧은 제목·라벨·숫자에만, 12의 배수 크기만(12/24/36px) */
+.gm {
+  font-family: var(--font-pixel);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  letter-spacing: 0;
+}
+.gm-12 {
+  font-size: 12px;
+}
+.gm-24 {
+  font-size: 24px;
 }
 
 * {
@@ -30,10 +71,7 @@
 body {
   margin: 0;
   /* 아주 옅은 종이 결 */
-  background:
-    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.6), transparent 40%),
-    repeating-linear-gradient(0deg, rgba(120, 90, 60, 0.018) 0 2px, transparent 2px 4px),
-    var(--bg);
+  background: var(--bg);
   min-height: 100dvh;
 }
 

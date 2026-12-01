@@ -84,7 +84,7 @@ export default function AnswerForm({ question, draft, onChange, onSubmit, submit
       )}
 
       <button type="submit" className="btn btn-primary" disabled={!valid || submitting}>
-        {submitting ? '보내는 중…' : '답 제출하기'}
+        {submitting ? '보내는 중…' : '▶ 답장 보내기'}
       </button>
       {!valid && <p className="hint">{hint}</p>}
     </form>

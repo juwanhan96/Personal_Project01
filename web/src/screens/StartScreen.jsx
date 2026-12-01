@@ -17,7 +17,7 @@ export default function StartScreen({ onCreate, onJoin, onReturn, message, keyCo
         <h1 className="start-title">사이</h1>
         <p className="start-en">Sai</p>
         <p className="start-sub">
-          질문 카드 한 장으로
+          질문 엽서 한 장으로
           <br />
           평소 꺼내기 어려운 이야기를 나눠요
         </p>

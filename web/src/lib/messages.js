@@ -7,7 +7,7 @@ import { OTHER } from './answer.js'
 export const REVEAL_HINTS = {
   sameChoice: '둘 다 같은 걸 골랐네요. 고른 이유도 같은지 이야기해 볼까요?',
   differentChoice: '서로 다른 걸 골랐네요. 각자 고른 이유를 들어 볼까요?',
-  openEnded: '서로의 답에서 더 궁금한 점을 하나 물어봐 주세요.',
+  openEnded: '서로의 답장에서 더 궁금한 점을 하나 물어봐 주세요.',
 }
 
 // 답 공개 화면 아래 문구.
@@ -52,7 +52,7 @@ export const OPTION_COPY = {
   adultHelp: '부모와 자녀 질문은 성인 자녀를 기준으로 쓰여 있어요.',
   weddingLabel: '결혼을 준비하고 있어요',
   weddingHelp: '상대도 함께 켜야 결혼 이야기가 섞여 나와요. 상대에게는 “함께 켤까요?”로 물어봐요.',
-  changedLater: '바꾼 옵션은 다음 카드부터 적용되고, 상대에게도 알려 드려요.',
+  changedLater: '바꾼 옵션은 다음 엽서부터 적용되고, 상대에게도 알려 드려요.',
 }
 
 // 결혼 준비 중 옵션의 상태별 안내 (옵션 화면)
@@ -69,7 +69,7 @@ const OPTION_NAMES = {
   faith: ['신앙 질문', (v) => FAITH_CHOICES.find((c) => c.value === v)?.label],
   diffChurch: ['교회', (v) => CHURCH_CHOICES.find((c) => c.value === Boolean(v))?.label],
   kids: ['자녀', (v) => KIDS_CHOICES.find((c) => c.value === Boolean(v))?.label],
-  dailyLimit: ['하루 카드 수', (v) => `${v}장`],
+  dailyLimit: ['하루 엽서 수', (v) => `${v}장`],
 }
 // 옵션마다 언제부터 적용되는지
 const OPTION_FROM = { dailyLimit: '내일부터 적용돼요.' }
@@ -79,17 +79,17 @@ export function noticeText(notice, partnerName) {
   const p = `${partnerName}님`
   switch (notice.type) {
     case 'partner_joined':
-      return `${p}이 들어왔어요. 이제 함께 카드를 열 수 있어요.`
+      return `${p}이 들어왔어요. 이제 함께 엽서를 열 수 있어요.`
     case 'option_changed': {
       const [name, label] = OPTION_NAMES[notice.payload?.option] ?? []
       if (!name) return null
-      const from = OPTION_FROM[notice.payload.option] ?? '다음 카드부터 적용돼요.'
+      const from = OPTION_FROM[notice.payload.option] ?? '다음 엽서부터 적용돼요.'
       return `${p}이 옵션을 바꿨어요 · ${name}: ${label(notice.payload.value)}. ${from}`
     }
     case 'wedding_on':
-      return '결혼 이야기가 함께 켜졌어요. 다음 카드부터 섞여 나와요.'
+      return '결혼 이야기가 함께 켜졌어요. 다음 엽서부터 섞여 나와요.'
     case 'wedding_off':
-      return `${p}이 결혼 이야기를 껐어요. 다음 카드부터 나오지 않아요.`
+      return `${p}이 결혼 이야기를 껐어요. 다음 엽서부터 나오지 않아요.`
     case 'partner_rejoined':
       return `${p}이 다시 초대 코드로 다시 들어왔어요.`
     case 'nickname_changed':
@@ -103,7 +103,7 @@ export const INVITE_COPY = {
   title: '공간이 만들어졌어요',
   help: '상대에게 초대 코드를 알려 주세요. 코드를 입력하면 같은 공간에 들어와요.',
   waiting: '상대를 기다리고 있어요',
-  shareText: (code) => `'사이'에서 질문 카드로 이야기 나눠요. 초대 코드: ${code}`,
+  shareText: (code) => `'사이'에서 질문 엽서로 이야기 나눠요. 초대 코드: ${code}`,
   copied: '복사했어요',
 }
 
@@ -120,28 +120,28 @@ export const DEPTH_COPY = {
 }
 
 export const NEXT_COPY = {
-  open: '다음 카드 열기',
+  open: '▶ 다음 엽서 열기',
   todayCount: (count, limit) => `오늘 ${count}/${limit}장`,
-  doneForToday: '오늘 카드는 여기까지예요. 내일 새벽 4시에 새 카드가 와요.',
+  doneForToday: '오늘 엽서는 여기까지예요. 내일 새벽 4시에 새 엽서가 와요.',
   // 보너스 카드(카드 규칙 11): 답하지 않아도 불이익 없음, 하루 2장까지
   bonus: '조금 더 이야기 나눠 볼까요?',
-  bonusHelp: '보너스 카드는 답하지 않아도 돼요. 내일 새벽 4시에 조용히 사라져요.',
-  bonusChip: '보너스',
-  afterClosed: '다음 카드는 조금 가벼운 이야기로 준비할게요.',
+  bonusHelp: '한 장 더는 답하지 않아도 돼요. 내일 새벽 4시에 조용히 사라져요.',
+  bonusChip: '한 장 더',
+  afterClosed: '다음 엽서는 조금 가벼운 이야기로 준비할게요.',
   // 이 카드 뒤에 새 카드가 열렸을 때 (누가 열었는지에 따라)
   opened: (f) =>
     f.openedBy === 'partner'
-      ? `${f.partnerName ?? '상대'}님이 다음 카드를 열었어요`
+      ? `${f.partnerName ?? '상대'}님이 다음 엽서를 열었어요`
       : f.openedBy === 'auto'
-        ? '새 카드가 도착했어요'
-        : '다음 카드가 열려 있어요',
+        ? '새 엽서가 도착했어요'
+        : '다음 엽서가 열려 있어요',
   goNew: '보러 가기',
-  pendingTitle: '아직 답할 수 있는 카드가 있어요',
-  backToToday: '← 오늘의 카드로',
+  pendingTitle: '아직 답장할 수 있는 엽서가 있어요',
+  backToToday: '← 오늘의 엽서로',
   // 상대가 들어오기 전(카드 규칙 9): 24시간과 하루 초기화가 멈춰 있다
   pausedTimer: '상대가 들어오면 24시간이 시작돼요',
   pausedHint: '상대가 들어오면 24시간이 시작돼요. 먼저 답해 둘 수 있어요.',
-  dailyLimitLabel: '하루에 받을 카드',
+  dailyLimitLabel: '하루에 받을 엽서',
   dailyLimitHelp: '바꾸면 내일(새벽 4시)부터 적용돼요.',
   dailyLimitPending: (n) => `내일부터 ${n}장으로 바뀌어요.`,
 }
@@ -169,8 +169,8 @@ export const HEART_COPY = {
   remove: '지우기',
   removeConfirm: '남긴 이야기를 지울까요?',
   pendingTitle: '다음 대화에 남긴 이야기',
-  pendingHelp: '다음 카드로 두 사람에게 열려요. 열리기 전까지 고치거나 지울 수 있어요.',
-  backTitle: '속마음 카드',
+  pendingHelp: '다음 엽서로 두 사람에게 열려요. 열리기 전까지 고치거나 지울 수 있어요.',
+  backTitle: '내가 쓴 엽서',
   backSub: (q) => (q.author === 'me' ? '내가 남긴 이야기가 도착했어요' : `${q.authorName ?? '상대'}님이 남긴 이야기가 도착했어요`),
   author: (q) => (q.author === 'me' ? '내가 남긴 이야기' : q.author === 'partner' ? `${q.authorName ?? '상대'}님이 남긴 이야기` : null),
 }
@@ -178,19 +178,19 @@ export const HEART_COPY = {
 // ───────────── 답변 기록 (10단계) ─────────────
 // 안내 문구는 CLAUDE.md '답변 기록'의 문장을 그대로 쓴다(바꾸지 말 것)
 export const RECORD_COPY = {
-  title: '우리의 기록',
-  back: '← 오늘의 카드로',
-  notice: '로그인해서 저장하지 않은 기록은 카드가 도착한 날부터 30일 뒤 자동으로 영구 삭제돼요. 삭제된 기록은 되돌릴 수 없어요.',
-  notice2: '답변은 30일 뒤 삭제되지만, 함께 나눈 질문과 날짜, 그리고 파노라마에 담긴 내용은 남아요.',
-  storyCount: (n) => `우리가 나눈 이야기 ${n}개`,
-  homeLink: (n) => `우리가 나눈 이야기 ${n}개 · 기록 보기`,
+  title: '엽서함',
+  back: '← 오늘의 엽서로',
+  notice: '로그인해서 저장하지 않은 기록은 엽서가 도착한 날부터 30일 뒤 자동으로 영구 삭제돼요. 삭제된 기록은 되돌릴 수 없어요.',
+  notice2: '답변은 30일 뒤 삭제되지만, 함께 나눈 질문과 날짜, 그리고 우리의 책에 담긴 내용은 남아요.',
+  storyCount: (n) => `함께 나눈 엽서 ${n}장`,
+  homeLink: (n) => `함께 나눈 엽서 ${n}장 · 엽서함 보기`,
   dMinus1: '내일 사라져요 · 남기려면 저장하세요',
   purged: '답변은 30일이 지나 지워졌어요',
-  partnerMissing: (name) => `${name ?? '상대'}님이 답하지 않은 카드예요 · 내 답만 보여요`,
-  meMissing: '내가 답하지 않은 카드예요',
+  partnerMissing: (name) => `${name ?? '상대'}님이 답장하지 않은 엽서예요 · 내 답장만 보여요`,
+  meMissing: '내가 답장하지 않은 엽서예요',
   inProgress: '아직 두 사람이 다 답하지 않았어요',
-  open: '서로의 답 열어보기',
-  empty: '아직 함께 나눈 카드가 없어요.',
+  open: '▶ 서로의 답장 열기',
+  empty: '아직 함께 나눈 엽서가 없어요.',
   mine: '내 답',
   theirs: (name) => `${name ?? '상대'}님의 답`,
 }
@@ -309,16 +309,16 @@ export const MAILBOX_COPY = {
   me: (name) => `내 이름: ${name}`,
   // 내 차례(진한 테두리 + 연한 분홍 배경): 글자 뱃지
   badge: {
-    new_card: '새 카드가 왔어요',
-    partner_answered: '답장이 도착했어요',
-    answers_ready: '답장이 도착했어요',
+    new_card: '새 엽서',
+    partner_answered: '답장 도착',
+    answers_ready: '답장 도착',
   },
   // 그 밖(회색 테두리): 상태 문구
   status: {
     waiting_answer: (partner) => `${partner}님의 답을 기다리는 중`,
     waiting_partner: () => '초대를 기다리는 중',
-    can_open: () => '다음 카드를 열 수 있어요',
-    quiet: () => '내일 새벽 4시에 새 카드가 와요',
+    can_open: () => '다음 엽서를 열 수 있어요',
+    quiet: () => '내일 새벽 4시에 새 엽서가 와요',
   },
   editAlias: '별칭 바꾸기',
   aliasSave: '저장',
