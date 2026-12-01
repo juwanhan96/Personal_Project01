@@ -435,3 +435,54 @@
     animation: none;
   }
 }
+
+/* ---------- 넓은 화면 (PC) ----------
+   모바일 규칙은 그대로 두고, 1024px 이상에서만
+   - 기둥 폭 540px
+   - 본문 전체를 1.2배로 키움(글자·카드·여백이 같은 비율로 커지도록 zoom 사용)
+   - 카드를 세로 가운데쯤에
+   - 양옆에 종이 결 + 작은 하트 무늬 */
+@media (min-width: 1024px) {
+  body {
+    background:
+      radial-gradient(circle at 50% 40%, rgba(255, 253, 248, 0.9), transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M18 24c-2-3-7-2-7 2 0 4 7 8 7 8s7-4 7-8c0-4-5-5-7-2z' fill='%23e0766a' fill-opacity='0.09'/%3E%3Cpath d='M54 60c-1.5-2.2-5-1.5-5 1.5 0 3 5 6 5 6s5-3 5-6c0-3-3.5-3.7-5-1.5z' fill='%23c9a27e' fill-opacity='0.12'/%3E%3C/svg%3E"),
+      repeating-linear-gradient(0deg, rgba(120, 90, 60, 0.022) 0 2px, transparent 2px 4px),
+      repeating-linear-gradient(90deg, rgba(120, 90, 60, 0.012) 0 3px, transparent 3px 7px),
+      #f3eadc;
+  }
+
+  .app {
+    max-width: 540px;
+    min-height: 100dvh;
+    padding: 0 0 40px;
+    display: flex;
+    flex-direction: column;
+    /* 가운데 기둥은 무늬 없이 밝은 종이로 */
+    background: var(--bg);
+    box-shadow:
+      0 0 0 1px rgba(120, 84, 50, 0.06),
+      0 0 60px rgba(120, 84, 50, 0.1);
+  }
+
+  .devbar {
+    margin: 0;
+    padding: 8px 20px;
+  }
+
+  /* 카드 중심이 화면 세로 가운데쯤 오도록 위쪽 여백을 준다.
+     내용 전체를 가운데 정렬하면 카드를 뒤집어 입력칸이 생길 때 카드가 위로 튀므로,
+     카드 위치를 기준으로 여백을 고정하고 내용은 아래로만 늘어나게 한다.
+     --above-card: 기둥 맨 위에서 카드 중심까지(임시 막대 73px + 머리글 + 카드 절반).
+     7단계에서 임시 막대를 지우면 이 값도 줄인다. */
+  .screen {
+    --above-card: 325px;
+    padding-top: max(0px, calc(50dvh - var(--above-card)));
+  }
+
+  /* 확대는 안쪽 상자에만 건다(바깥 여백까지 1.2배가 되지 않게) */
+  .screen-body {
+    zoom: 1.2; /* 440px 기준 화면을 540px 폭에 맞춰 비례 확대 */
+    padding: 0 16px;
+  }
+}

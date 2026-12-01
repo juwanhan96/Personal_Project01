@@ -115,65 +115,67 @@ export default function App() {
       <DevBar state={state} dispatch={dispatch} health={health} />
 
       <main className="screen">
-        <header className="screen-head">
-          <p className="screen-title">오늘의 카드</p>
-          <p className="timer">⏳ {formatRemaining(state.arrivedAt + ANSWER_WINDOW_MS - now)}</p>
-        </header>
+        <div className="screen-body">
+          <header className="screen-head">
+            <p className="screen-title">오늘의 카드</p>
+            <p className="timer">⏳ {formatRemaining(state.arrivedAt + ANSWER_WINDOW_MS - now)}</p>
+          </header>
 
-        {!question ? (
-          <p className="empty">조건에 맞는 질문이 없어요. 테스트 설정을 바꿔 주세요.</p>
-        ) : (
-          <>
-            <QuestionCard question={question} flipped={me.flipped} />
+          {!question ? (
+            <p className="empty">조건에 맞는 질문이 없어요. 테스트 설정을 바꿔 주세요.</p>
+          ) : (
+            <>
+              <QuestionCard question={question} flipped={me.flipped} />
 
-            {!me.flipped && (
-              <div className="stack">
-                <button type="button" className="btn btn-primary" onClick={() => dispatch({ type: 'flip' })}>
-                  카드 뒤집기
-                </button>
-                <p className="hint">카드가 도착한 때부터 24시간 동안 답할 수 있어요.</p>
-              </div>
-            )}
+              {!me.flipped && (
+                <div className="stack">
+                  <button type="button" className="btn btn-primary" onClick={() => dispatch({ type: 'flip' })}>
+                    카드 뒤집기
+                  </button>
+                  <p className="hint">카드가 도착한 때부터 24시간 동안 답할 수 있어요.</p>
+                </div>
+              )}
 
-            {me.flipped && !me.submitted && (
-              <AnswerForm
-                question={question}
-                draft={me.draft}
-                onChange={(draft) => dispatch({ type: 'draft', draft })}
-                onSubmit={() => dispatch({ type: 'submit', answer: toAnswer(question, me.draft) })}
-              />
-            )}
+              {me.flipped && !me.submitted && (
+                <AnswerForm
+                  question={question}
+                  draft={me.draft}
+                  onChange={(draft) => dispatch({ type: 'draft', draft })}
+                  onSubmit={() => dispatch({ type: 'submit', answer: toAnswer(question, me.draft) })}
+                />
+              )}
 
-            {me.submitted && !me.revealed && (
-              <div className="stack">
-                <AnswerView question={question} answer={me.submitted} title="내 답 · 지금은 나만 볼 수 있어요" />
-                <StatusBoard mine={Boolean(me.submitted)} theirs={Boolean(them.submitted)} />
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={!bothSubmitted}
-                  onClick={() => dispatch({ type: 'reveal' })}
-                >
-                  서로의 답 열어보기
-                </button>
-                <p className="hint">
-                  {bothSubmitted
-                    ? '두 사람 모두 답했어요. 서로의 답을 열어 볼까요?'
-                    : '상대도 답을 제출하면 함께 열어볼 수 있어요.'}
-                </p>
-              </div>
-            )}
+              {me.submitted && !me.revealed && (
+                <div className="stack">
+                  <AnswerView question={question} answer={me.submitted} title="내 답 · 지금은 나만 볼 수 있어요" />
+                  <StatusBoard mine={Boolean(me.submitted)} theirs={Boolean(them.submitted)} />
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={!bothSubmitted}
+                    onClick={() => dispatch({ type: 'reveal' })}
+                  >
+                    서로의 답 열어보기
+                  </button>
+                  <p className="hint">
+                    {bothSubmitted
+                      ? '두 사람 모두 답했어요. 서로의 답을 열어 볼까요?'
+                      : '상대도 답을 제출하면 함께 열어볼 수 있어요.'}
+                  </p>
+                </div>
+              )}
 
-            {me.revealed && (
-              <div className="stack reveal">
-                <p className="reveal-title">서로의 답이 열렸어요</p>
-                <AnswerView question={question} answer={me.submitted} title="내 답" />
-                <AnswerView question={question} answer={them.submitted} title="상대의 답" tone="them" />
-                <p className="hint">답이 달라도 괜찮아요. 서로의 이야기를 조금 더 나눠 보세요.</p>
-              </div>
-            )}
-          </>
-        )}
+              {me.revealed && (
+                <div className="stack reveal">
+                  <p className="reveal-title">서로의 답이 열렸어요</p>
+                  <AnswerView question={question} answer={me.submitted} title="내 답" />
+                  <AnswerView question={question} answer={them.submitted} title="상대의 답" tone="them" />
+                  <p className="hint">답이 달라도 괜찮아요. 서로의 이야기를 조금 더 나눠 보세요.</p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </main>
     </div>
   )
