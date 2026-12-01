@@ -239,3 +239,29 @@ test('하위 단계 섞기: 3단계에서 1·2단계가 섞이지만 연속 두 
   )
   console.log(`  단계 순서: ${levels.join(',')}`)
 })
+
+test('버그 4/3장: 시각 이동으로 앞날 카드를 받은 뒤 되돌아와도 오늘 장수·지금 카드·하루 수가 어긋나지 않는다', async () => {
+  const t = await space()
+  // 오늘 3장을 모두 나눈다
+  let { data } = await current(t.me, T0)
+  for (let i = 1; i <= 3; i++) {
+    await answerBoth(t, data.card, T0 + i * 60_000)
+    if (i < 3) data = (await next(t.me, T0 + i * 60_000 + 1)).data
+  }
+  const lastToday = data.card.id
+  // 하루 카드 수를 내일부터 5장으로
+  await call('PATCH', '/api/spaces/options', { token: t.me, body: { dailyLimit: 5 }, now: T0 + H })
+  // +1일로 이동해 내일 카드를 받는다 (앞날에 카드가 생긴다)
+  const tomorrow = (await current(t.me, T0 + DAY)).data
+  assert.notEqual(tomorrow.card.id, lastToday)
+  assert.deepEqual([tomorrow.day.count, tomorrow.day.limit], [1, 5])
+  await answerBoth(t, tomorrow.card, T0 + DAY)
+  // 되돌아오면: 오늘 3/3장, 지금 카드는 오늘의 마지막 카드, 하루 수는 아직 3장(내일부터 5장)
+  const back = (await current(t.me, T0 + 2 * H)).data
+  assert.deepEqual([back.day.count, back.day.limit, back.day.limitNext], [3, 3, 5], JSON.stringify(back.day))
+  assert.equal(back.card.id, lastToday)
+  assert.equal(back.day.canOpenNext, false)
+  assert.equal((await next(t.me, T0 + 2 * H)).data.error, 'DAILY_LIMIT')
+  const me = (await call('GET', '/api/spaces/me', { token: t.me, now: T0 + 2 * H })).data.space
+  assert.deepEqual([me.dailyLimit, me.dailyLimitNext], [3, 5])
+})

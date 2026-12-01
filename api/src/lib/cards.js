@@ -1,6 +1,6 @@
 import { ANSWER_WINDOW } from './time.js'
 import { getQuestion, pickQuestion, publicQuestion } from './questions.js'
-import { dayKey, dayStart, nextReset, planLevel } from './schedule.js'
+import { DAY, dayKey, dayStart, nextReset, planLevel } from './schedule.js'
 
 export function cardStatus(card, now) {
   if (card.both_answered_at) return 'answered' // 두 사람 모두 답함 → 열어볼 수 있음
@@ -16,8 +16,13 @@ export function cardQuestion(card) {
   return getQuestion(card.question_id)
 }
 
-export async function getLatestCard(db, spaceId) {
-  return db.prepare('SELECT * FROM cards WHERE space_id = ? ORDER BY arrived_at DESC LIMIT 1').bind(spaceId).first()
+// 지금 카드 = 지금 시각까지 도착한 카드 중 가장 최근 것.
+// (개발용 시각 이동으로 앞날에 만든 카드가 있어도 '지금' 이후 카드는 보지 않는다)
+export async function getLatestCard(db, spaceId, now) {
+  return db
+    .prepare('SELECT * FROM cards WHERE space_id = ? AND arrived_at <= ? ORDER BY arrived_at DESC LIMIT 1')
+    .bind(spaceId, now)
+    .first()
 }
 
 export async function getCardInSpace(db, cardId, spaceId) {
@@ -32,22 +37,22 @@ async function usedQuestionIds(db, spaceId) {
   return results.map((r) => r.question_id)
 }
 
-// 하루 카드 수 변경은 다음 날부터: 적용할 날이 되었으면 바꿔 둔다
-export async function syncDailyLimit(db, space, now) {
-  if (space.daily_limit_next && space.daily_limit_next_from && space.daily_limit_next_from <= dayKey(now)) {
-    await db
-      .prepare('UPDATE spaces SET daily_limit = ?, daily_limit_next = NULL, daily_limit_next_from = NULL WHERE id = ?')
-      .bind(space.daily_limit_next, space.id)
-      .run()
-    return { ...space, daily_limit: space.daily_limit_next, daily_limit_next: null, daily_limit_next_from: null }
-  }
-  return space
+// 하루 카드 수 변경은 다음 날부터. DB 값을 그 자리에서 바꾸지 않고 '그 시각'에 맞는 값을 계산한다.
+// (시각 이동으로 앞날에 갔다가 되돌아와도 옛 값이 그대로 보이도록)
+export function withDailyLimit(space, now) {
+  const nextOn = space.daily_limit_next && space.daily_limit_next_from && space.daily_limit_next_from <= dayKey(now)
+  return nextOn
+    ? { ...space, daily_limit: space.daily_limit_next, daily_limit_next: null, daily_limit_next_from: null }
+    : space
 }
 
+// 오늘 도착한 카드 수: 오늘 새벽 4시 ~ 내일 새벽 4시 전.
+// 끝을 막지 않으면 시각 이동으로 앞날에 생긴 카드까지 '오늘'로 세어 4/3 같은 숫자가 나온다.
 export async function countToday(db, spaceId, now) {
+  const start = dayStart(now)
   const row = await db
-    .prepare('SELECT COUNT(*) AS n FROM cards WHERE space_id = ? AND arrived_at >= ?')
-    .bind(spaceId, dayStart(now))
+    .prepare('SELECT COUNT(*) AS n FROM cards WHERE space_id = ? AND arrived_at >= ? AND arrived_at < ?')
+    .bind(spaceId, start, start + DAY)
     .first()
   return row.n
 }
@@ -59,8 +64,8 @@ export async function countToday(db, spaceId, now) {
 export async function arriveServiceCard(db, space, now, { mode, afterArrivedAt = 0 }) {
   const start = dayStart(now)
   const prev = await db
-    .prepare("SELECT * FROM cards WHERE space_id = ? AND kind = 'service' ORDER BY arrived_at DESC LIMIT 1")
-    .bind(space.id)
+    .prepare("SELECT * FROM cards WHERE space_id = ? AND kind = 'service' AND arrived_at <= ? ORDER BY arrived_at DESC LIMIT 1")
+    .bind(space.id, now)
     .first()
   const votes = prev
     ? (await db.prepare('SELECT choice FROM depth_votes WHERE card_id = ?').bind(prev.id).all()).results
@@ -91,11 +96,14 @@ export async function arriveServiceCard(db, space, now, { mode, afterArrivedAt =
   }
   const [where, params] =
     mode === 'daily'
-      ? ['NOT EXISTS (SELECT 1 FROM cards WHERE space_id = ? AND arrived_at >= ?)', [space.id, start]]
+      ? [
+          'NOT EXISTS (SELECT 1 FROM cards WHERE space_id = ? AND arrived_at >= ? AND arrived_at < ?)',
+          [space.id, start, start + DAY],
+        ]
       : [
-          `NOT EXISTS (SELECT 1 FROM cards WHERE space_id = ? AND arrived_at > ?)
-           AND (SELECT COUNT(*) FROM cards WHERE space_id = ? AND arrived_at >= ?) < ?`,
-          [space.id, afterArrivedAt, space.id, start, space.daily_limit],
+          `NOT EXISTS (SELECT 1 FROM cards WHERE space_id = ? AND arrived_at > ? AND arrived_at <= ?)
+           AND (SELECT COUNT(*) FROM cards WHERE space_id = ? AND arrived_at >= ? AND arrived_at < ?) < ?`,
+          [space.id, afterArrivedAt, now, space.id, start, start + DAY, space.daily_limit],
         ]
   const [inserted] = await db.batch([
     db
@@ -139,10 +147,10 @@ export async function pendingCards(db, spaceId, exceptId, memberId, now) {
     .prepare(
       `SELECT c.*, a.id AS my_answer FROM cards c
        LEFT JOIN answers a ON a.card_id = c.id AND a.member_id = ?
-       WHERE c.space_id = ? AND c.id <> ? AND c.both_answered_at IS NULL AND c.closes_at > ?
+       WHERE c.space_id = ? AND c.id <> ? AND c.both_answered_at IS NULL AND c.closes_at > ? AND c.arrived_at <= ?
        ORDER BY c.arrived_at DESC`,
     )
-    .bind(memberId, spaceId, exceptId ?? '', now)
+    .bind(memberId, spaceId, exceptId ?? '', now, now)
     .all()
   return results.map((c) => ({
     id: c.id,

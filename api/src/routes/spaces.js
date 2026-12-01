@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { fail, readJson } from '../lib/http.js'
 import { hashToken, newInviteCode, newToken, requireMember } from '../lib/auth.js'
 import { getNow } from '../lib/time.js'
-import { syncDailyLimit } from '../lib/cards.js'
+import { withDailyLimit } from '../lib/cards.js'
 import { dayKey, nextReset } from '../lib/schedule.js'
 
 const RELATIONS = ['couple', 'married', 'parent_child']
@@ -143,7 +143,7 @@ async function meView(c, member) {
       .bind(member.space_id, member.id, now - NOTICE_WINDOW)
       .all(),
   ])
-  const space = await syncDailyLimit(db, rawSpace, now)
+  const space = withDailyLimit(rawSpace, now)
   return {
     member: { id: member.id, nickname: member.nickname },
     partner: partner ? { nickname: partner.nickname } : null,
@@ -189,15 +189,18 @@ spaces.patch('/options', requireMember, async (c) => {
   if ('dailyLimit' in body) {
     const n = body.dailyLimit
     if (!Number.isInteger(n) || n < 1 || n > 5) return fail(c, 400, 'INVALID_OPTION', '하루 카드는 1~5장 사이로 골라 주세요.')
-    const current = await syncDailyLimit(db, space, now)
+    // 지금 시각에 적용 중인 값(예약이 이미 시작됐으면 그 값)을 확정해 두고 새 예약을 건다
+    const current = withDailyLimit(space, now)
     if (n === current.daily_limit) {
-      if (current.daily_limit_next) {
-        dailyLimitStatement = db.prepare('UPDATE spaces SET daily_limit_next = NULL, daily_limit_next_from = NULL WHERE id = ?').bind(space.id)
+      if (current.daily_limit_next || current.daily_limit !== space.daily_limit) {
+        dailyLimitStatement = db
+          .prepare('UPDATE spaces SET daily_limit = ?, daily_limit_next = NULL, daily_limit_next_from = NULL WHERE id = ?')
+          .bind(current.daily_limit, space.id)
       }
     } else if (n !== current.daily_limit_next) {
       dailyLimitStatement = db
-        .prepare('UPDATE spaces SET daily_limit_next = ?, daily_limit_next_from = ? WHERE id = ?')
-        .bind(n, dayKey(nextReset(now)), space.id)
+        .prepare('UPDATE spaces SET daily_limit = ?, daily_limit_next = ?, daily_limit_next_from = ? WHERE id = ?')
+        .bind(current.daily_limit, n, dayKey(nextReset(now)), space.id)
     }
   }
 

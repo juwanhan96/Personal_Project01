@@ -14,7 +14,7 @@ import {
   getCardInSpace,
   getLatestCard,
   pendingCards,
-  syncDailyLimit,
+  withDailyLimit,
 } from '../lib/cards.js'
 
 const DEPTH_CHOICES = ['lighter', 'same', 'deeper']
@@ -24,7 +24,7 @@ cards.use('*', requireMember)
 
 async function loadSpace(c) {
   const space = await c.env.DB.prepare('SELECT * FROM spaces WHERE id = ?').bind(c.get('member').space_id).first()
-  return syncDailyLimit(c.env.DB, space, getNow(c))
+  return withDailyLimit(space, getNow(c))
 }
 
 // 카드 응답: 카드(공개 조건은 cardViewFor) + 하루 정보 + 아직 답할 수 있는 다른 카드
@@ -33,7 +33,7 @@ async function respond(c, card, status = 200) {
   const member = c.get('member')
   const now = getNow(c)
   const space = await loadSpace(c)
-  const latest = await getLatestCard(db, space.id)
+  const latest = await getLatestCard(db, space.id, now)
   const view = await cardViewFor(db, card, member, now)
   view.card.isLatest = latest?.id === card.id
   view.day = await dayInfo(db, space, latest, now)
@@ -44,9 +44,10 @@ async function respond(c, card, status = 200) {
 // 지금 카드. 오늘 카드가 아직 없으면 그날 첫 카드가 도착한다(새벽 4시 도착으로 기록).
 cards.get('/current', async (c) => {
   const db = c.env.DB
+  const now = getNow(c)
   const space = await loadSpace(c)
-  await ensureTodayCard(db, space, getNow(c))
-  const latest = await getLatestCard(db, space.id)
+  await ensureTodayCard(db, space, now)
+  const latest = await getLatestCard(db, space.id, now)
   if (!latest) return fail(c, 404, 'NO_QUESTION', '지금 조건에 맞는 질문이 없어요.')
   return respond(c, latest)
 })
@@ -61,7 +62,7 @@ cards.post('/next', async (c) => {
   const daily = await ensureTodayCard(db, space, now)
   if (daily) return respond(c, daily, 201)
 
-  const latest = await getLatestCard(db, space.id)
+  const latest = await getLatestCard(db, space.id, now)
   if (cardStatus(latest, now) === 'open') {
     return fail(c, 409, 'CARD_IN_PROGRESS', '지금 카드를 두 사람이 모두 답하면 다음 카드를 열 수 있어요.')
   }
@@ -72,7 +73,7 @@ cards.post('/next', async (c) => {
   if (card) return respond(c, card, 201)
 
   // 그 사이 상대가 먼저 열었으면 그 카드를 돌려준다
-  const newer = await getLatestCard(db, space.id)
+  const newer = await getLatestCard(db, space.id, now)
   if (newer.id !== latest.id) return respond(c, newer)
   return fail(c, 404, 'NO_QUESTION', '지금 조건에 맞는 질문이 없어요.')
 })
