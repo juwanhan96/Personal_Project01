@@ -7,6 +7,7 @@ import AnswerForm from '../components/AnswerForm'
 import AnswerView from '../components/AnswerView'
 import StatusBoard from '../components/StatusBoard'
 import NextCard from '../components/NextCard'
+import HeartNoteBox from '../components/HeartNoteBox'
 
 // 화면은 서버가 준 카드 상태(view)를 그대로 그린다.
 // - 상대 답은 view.partner.answer가 있을 때만 보인다(공개 조건은 서버가 판단)
@@ -116,6 +117,25 @@ export default function CardScreen({ token, partnerName }) {
   const submit = () => act(`/api/cards/${view.card.id}/answers`, toAnswer(view.card.question, cardUi.draft))
   const open = () => act(`/api/cards/${view.card.id}/open`)
   const chooseDepth = (choice) => act(`/api/cards/${view.card.id}/depth`, { choice })
+
+  // 속마음 남기기·고치기·지우기. 성공하면 true(쓰던 글을 비운다). 지금 보고 있는 카드를 다시 받아 myNote를 갱신한다.
+  const noteAction = async (method, url, body) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await apiFetch(url, { method, token, body })
+      setView(await apiFetch(`/api/cards/${view.card.id}`, { token }))
+      return true
+    } catch (e) {
+      setError(e.message)
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+  const saveNote = (text) => noteAction('POST', '/api/heart-notes', { text })
+  const updateNote = (id, text) => noteAction('PATCH', `/api/heart-notes/${id}`, { text })
+  const deleteNote = (id) => noteAction('DELETE', `/api/heart-notes/${id}`)
   // 누구나 누를 수 있다. 내 깊이 선택이 함께 가고, 상대가 먼저 열었으면 서버가 그 카드를 돌려준다.
   const openNext = () =>
     run(async () => {
@@ -234,13 +254,27 @@ export default function CardScreen({ token, partnerName }) {
           {(revealed || closed) && (
             <NextCard
               follow={view.follow}
-              showDepth={revealed && card.kind === 'service'}
+              // 속마음 카드 뒤에도 깊이를 고른다(그 선택은 다음 서비스 질문 카드에 적용)
+              showDepth={revealed}
               depth={view.me.depth ?? 'same'}
               onDepth={chooseDepth}
               onOpen={openNext}
               onGo={goCurrent}
               busy={busy}
               note={closed ? NEXT_COPY.afterClosed : null}
+              heartBox={
+                revealed && (
+                  <HeartNoteBox
+                    myNote={view.myNote}
+                    onSave={saveNote}
+                    onUpdate={updateNote}
+                    onDelete={deleteNote}
+                    busy={busy}
+                    skipped={Boolean(cardUi.heartSkipped)}
+                    onSkip={() => setCardUi({ heartSkipped: true })}
+                  />
+                )
+              }
             />
           )}
 

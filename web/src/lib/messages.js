@@ -147,3 +147,22 @@ export function timeAgo(then, now) {
   if (h < 24) return `${h}시간 전`
   return `${Math.floor(h / 24)}일 전`
 }
+
+// ───────────── 속마음 카드 (9단계) ─────────────
+export const HEART_COPY = {
+  prompt: '다음 대화에서 나누고 싶은 이야기가 있나요?',
+  leave: '다음 대화에 남기기',
+  skip: '지금은 건너뛰기',
+  placeholder: '궁금한 질문이나 나누고 싶은 주제를 편하게 적어 주세요',
+  save: '남기기',
+  saveEdit: '고치기 완료',
+  cancel: '취소',
+  edit: '고치기',
+  remove: '지우기',
+  removeConfirm: '남긴 이야기를 지울까요?',
+  pendingTitle: '다음 대화에 남긴 이야기',
+  pendingHelp: '다음 카드로 두 사람에게 열려요. 열리기 전까지 고치거나 지울 수 있어요.',
+  backTitle: '속마음 카드',
+  backSub: (q) => (q.author === 'me' ? '내가 남긴 이야기가 도착했어요' : `${q.authorName ?? '상대'}님이 남긴 이야기가 도착했어요`),
+  author: (q) => (q.author === 'me' ? '내가 남긴 이야기' : q.author === 'partner' ? `${q.authorName ?? '상대'}님이 남긴 이야기` : null),
+}

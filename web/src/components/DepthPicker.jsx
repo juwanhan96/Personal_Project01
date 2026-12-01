@@ -1,7 +1,8 @@
 import { DEPTH_COPY } from '../lib/messages'
 
 // "다음엔 어떤 이야기를 나눠볼까요?" 내 선택만 보인다. 고르지 않으면 서버가 '지금 정도로'로 본다.
-export default function DepthPicker({ value, onChange, disabled }) {
+// children: 같은 영역 아래에 붙는 '다음 대화에 남기기'(속마음)
+export default function DepthPicker({ value, onChange, disabled, children }) {
   return (
     <div className="depth">
       <p className="depth-title">{DEPTH_COPY.title}</p>
@@ -21,6 +22,7 @@ export default function DepthPicker({ value, onChange, disabled }) {
         ))}
       </div>
       <p className="hint">{DEPTH_COPY.help}</p>
+      {children}
     </div>
   )
 }

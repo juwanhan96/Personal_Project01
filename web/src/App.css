@@ -758,6 +758,7 @@
   margin-top: 0;
 }
 .next-opened {
+  display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -963,6 +964,65 @@
   min-height: 32px;
   padding: 0 10px;
   font-size: 13px;
+}
+
+/* ---------- 속마음 카드 (9단계) ---------- */
+/* 뒷면: 서비스 카드(산호색 줄무늬)와 구분되는 분홍 점무늬 */
+.face-back.is-heart {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.28), transparent 45%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.16) 2px, transparent 2.5px) 0 0 / 18px 18px,
+    var(--cat-heart);
+}
+.chip-author {
+  background: #fbe9ee;
+  color: #b05a6c;
+}
+/* 다음 대화에 남기기 */
+.heart-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.next-slot > .heart-box {
+  margin-top: 0;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+}
+.heart-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+}
+.heart-pending .heart-title {
+  color: #b05a6c;
+}
+.heart-text {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fbf1f3;
+  font-weight: 700;
+  white-space: pre-wrap;
+}
+.heart-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.heart-actions .btn-small {
+  white-space: nowrap;
+  padding: 0 14px;
+}
+.heart-reopen {
+  align-self: center;
+  color: #b05a6c;
 }
 
 /* ---------- 넓은 화면 (PC) ----------

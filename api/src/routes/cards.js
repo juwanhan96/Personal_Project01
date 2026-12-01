@@ -4,7 +4,7 @@ import { requireMember } from '../lib/auth.js'
 import { getNow } from '../lib/time.js'
 import { validateAnswer } from '../lib/answer.js'
 import {
-  arriveServiceCard,
+  arriveCard,
   cardQuestion,
   cardStatus,
   cardViewFor,
@@ -14,6 +14,7 @@ import {
   followFor,
   getCardInSpace,
   getLatestCard,
+  myPendingNote,
   pendingCards,
   withDailyLimit,
 } from '../lib/cards.js'
@@ -46,6 +47,8 @@ async function respond(c, card, status = 200) {
     )?.nickname
   }
   view.pending = await pendingCards(db, space.id, latest?.id, member.id, now)
+  // 내가 남긴, 아직 열리지 않은 속마음(쓴 사람에게만). 상대가 남긴 글은 카드가 열리기 전까지 보내지 않는다
+  view.myNote = await myPendingNote(db, member)
   return c.json(view, status)
 }
 
@@ -88,7 +91,7 @@ cards.post('/next', async (c) => {
   if (!from) return fail(c, 404, 'CARD_NOT_FOUND', '카드를 찾을 수 없어요.')
   if (body.depth !== undefined) {
     if (!DEPTH_CHOICES.includes(body.depth)) return fail(c, 400, 'INVALID_DEPTH', '가볍게 / 지금 정도로 / 조금 더 깊게 중에 골라 주세요.')
-    if (from.kind === 'service' && from.both_answered_at) await saveDepth(db, from, member, body.depth, now)
+    if (from.both_answered_at) await saveDepth(db, from, member, body.depth, now)
   }
 
   // 날이 바뀌었으면 오늘 첫 카드가 곧 다음 카드다
@@ -105,7 +108,7 @@ cards.post('/next', async (c) => {
   if ((await countToday(db, space.id, now)) >= space.daily_limit) {
     return fail(c, 409, 'DAILY_LIMIT', '오늘 카드는 여기까지예요. 내일 새벽 4시에 새 카드가 와요.')
   }
-  const card = await arriveServiceCard(db, space, now, {
+  const card = await arriveCard(db, space, now, {
     mode: 'next',
     afterArrivedAt: latest.arrived_at,
     openedBy: member.id,
@@ -186,7 +189,6 @@ cards.post('/:id/depth', async (c) => {
   const member = c.get('member')
   const card = await getCardInSpace(db, c.req.param('id'), member.space_id)
   if (!card) return fail(c, 404, 'CARD_NOT_FOUND', '카드를 찾을 수 없어요.')
-  if (card.kind !== 'service') return fail(c, 400, 'NOT_SERVICE_CARD', '속마음 카드는 깊이를 고르지 않아요.')
   if (!card.both_answered_at) return fail(c, 403, 'NOT_BOTH_ANSWERED', '두 사람 모두 답한 뒤에 고를 수 있어요.')
   const { choice } = await readJson(c)
   if (!DEPTH_CHOICES.includes(choice)) return fail(c, 400, 'INVALID_DEPTH', '가볍게 / 지금 정도로 / 조금 더 깊게 중에 골라 주세요.')

@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import spaces from './routes/spaces.js'
 import cards from './routes/cards.js'
+import hearts from './routes/hearts.js'
 import dev from './routes/dev.js'
 
 const app = new Hono()
@@ -23,6 +24,7 @@ app.get('/api/health', async (c) => {
 
 app.route('/api/spaces', spaces)
 app.route('/api/cards', cards)
+app.route('/api/heart-notes', hearts)
 app.route('/api/dev', dev)
 
 app.notFound((c) => c.json({ error: 'NOT_FOUND', message: '없는 주소예요.' }, 404))

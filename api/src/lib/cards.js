@@ -77,45 +77,17 @@ export async function countToday(db, spaceId, now) {
   return row.n
 }
 
-// 서비스 카드 도착 (카드 규칙 1·4·5)
+// 다음 카드 도착 (카드 규칙 1·4·5·6)
 // mode 'daily': 그날 첫 카드. 초기화 시각(새벽 4시)에 도착한 것으로 기록한다. 오늘 카드가 하나도 없을 때만.
 // mode 'next' : [다음 카드 열기]. afterArrivedAt 뒤로 새 카드가 없고, 오늘 카드 수가 하루 N장보다 적을 때만.
 // 두 사람이 동시에 눌러도 한 장만 생기도록 조건을 INSERT 문 안에서 검사한다. 이미 생겼으면 null.
-export async function arriveServiceCard(db, space, now, { mode, afterArrivedAt = 0, openedBy = null }) {
+// 아직 열리지 않은 속마음(heart_notes)이 있으면 먼저 남긴 것부터 속마음 카드로, 없으면 서비스 질문 카드로.
+export async function arriveCard(db, space, now, { mode, afterArrivedAt = 0, openedBy = null }) {
   const start = dayStart(now)
-  const prev = await db
-    .prepare("SELECT * FROM cards WHERE space_id = ? AND kind = 'service' AND arrived_at <= ? ORDER BY arrived_at DESC LIMIT 1")
-    .bind(space.id, now)
-    .first()
-  const votes = prev
-    ? (await db.prepare('SELECT choice FROM depth_votes WHERE card_id = ?').bind(prev.id).all()).results
-    : []
-  const plan = planLevel({ space, prev, prevStatus: prev ? cardStatus(prev, now) : null, votes, now })
-
-  const usedIds = await usedQuestionIds(db, space.id)
-  let q = pickQuestion(space, { level: plan.cardLevel, usedIds })
-  let mixed = plan.mixed
-  if (!q && plan.cardLevel !== plan.level) {
-    q = pickQuestion(space, { level: plan.level, usedIds })
-    mixed = false
-  }
-  if (!q) return null
-
   const arrivedAt = mode === 'daily' ? Math.max(start, space.created_at) : now
   // 상대가 아직 없으면 24시간을 멈춰 둔다(만든 사람은 미리 답할 수 있음)
   const alone = (await memberCount(db, space.id)) < 2
-  const card = {
-    id: crypto.randomUUID(),
-    space_id: space.id,
-    kind: 'service',
-    question_id: q.id,
-    level: q.level,
-    category: q.category,
-    is_mixed: mixed ? 1 : 0,
-    arrived_at: arrivedAt,
-    closes_at: alone ? PAUSED_UNTIL : arrivedAt + ANSWER_WINDOW,
-    both_answered_at: null,
-  }
+  const closesAt = alone ? PAUSED_UNTIL : arrivedAt + ANSWER_WINDOW
   const [where, params] =
     mode === 'daily'
       ? [
@@ -127,6 +99,80 @@ export async function arriveServiceCard(db, space, now, { mode, afterArrivedAt =
            AND (SELECT COUNT(*) FROM cards WHERE space_id = ? AND arrived_at >= ? AND arrived_at < ?) < ?`,
           [space.id, afterArrivedAt, now, space.id, start, start + DAY, space.daily_limit],
         ]
+
+  const note = await db
+    .prepare('SELECT * FROM heart_notes WHERE space_id = ? AND used_card_id IS NULL ORDER BY created_at ASC, rowid ASC LIMIT 1')
+    .bind(space.id)
+    .first()
+  if (note) return arriveHeartCard(db, space, note, { arrivedAt, closesAt, openedBy, where, params })
+  return arriveServiceCard(db, space, now, { arrivedAt, closesAt, openedBy, where, params })
+}
+
+// 속마음 카드: 단계로 보지 않는다(level NULL, 공간의 현재 단계도 바꾸지 않음). 하루 N장에는 포함.
+// 남긴 글은 카드가 열리는 순간의 문구로 고정하고(heart_text), 그 뒤로는 고치거나 지울 수 없다(used_card_id).
+async function arriveHeartCard(db, space, note, { arrivedAt, closesAt, openedBy, where, params }) {
+  const id = crypto.randomUUID()
+  const [inserted] = await db.batch([
+    db
+      .prepare(
+        `INSERT INTO cards (id, space_id, kind, heart_note_id, heart_text, level, category, is_mixed, arrived_at, closes_at, opened_by)
+         SELECT ?, ?, 'heart', ?, (SELECT text FROM heart_notes WHERE id = ?), NULL, 'heart', 0, ?, ?, ?
+         WHERE ${where} AND EXISTS (SELECT 1 FROM heart_notes WHERE id = ? AND used_card_id IS NULL)`,
+      )
+      .bind(id, space.id, note.id, note.id, arrivedAt, closesAt, openedBy, ...params, note.id),
+    db
+      .prepare('UPDATE heart_notes SET used_card_id = ? WHERE id = ? AND used_card_id IS NULL AND EXISTS (SELECT 1 FROM cards WHERE id = ?)')
+      .bind(id, note.id, id),
+  ])
+  return inserted.meta.changes > 0 ? db.prepare('SELECT * FROM cards WHERE id = ?').bind(id).first() : null
+}
+
+// 직전 서비스 카드 이후, 사람마다 가장 마지막에 고른 깊이(속마음 카드에서 고른 것도 포함).
+// 속마음 카드는 단계로 세지 않지만, 그 뒤에 고른 깊이는 다음 서비스 카드에 적용한다.
+async function latestDepthVotes(db, spaceId, sinceArrivedAt, now) {
+  const { results } = await db
+    .prepare(
+      `SELECT dv.member_id, dv.choice FROM depth_votes dv JOIN cards c ON c.id = dv.card_id
+       WHERE c.space_id = ? AND c.arrived_at >= ? AND c.arrived_at <= ?
+       ORDER BY c.arrived_at DESC, dv.created_at DESC`,
+    )
+    .bind(spaceId, sinceArrivedAt, now)
+    .all()
+  const seen = new Map()
+  for (const r of results) if (!seen.has(r.member_id)) seen.set(r.member_id, r)
+  return [...seen.values()]
+}
+
+async function arriveServiceCard(db, space, now, { arrivedAt, closesAt, openedBy, where, params }) {
+  const prev = await db
+    .prepare("SELECT * FROM cards WHERE space_id = ? AND kind = 'service' AND arrived_at <= ? ORDER BY arrived_at DESC LIMIT 1")
+    .bind(space.id, now)
+    .first()
+  const votes = prev ? await latestDepthVotes(db, space.id, prev.arrived_at, now) : []
+  const plan = planLevel({ space, prev, prevStatus: prev ? cardStatus(prev, now) : null, votes, now })
+
+  const usedIds = await usedQuestionIds(db, space.id)
+  let q = pickQuestion(space, { level: plan.cardLevel, usedIds })
+  let mixed = plan.mixed
+  if (!q && plan.cardLevel !== plan.level) {
+    q = pickQuestion(space, { level: plan.level, usedIds })
+    mixed = false
+  }
+  if (!q) return null
+
+  const card = {
+    id: crypto.randomUUID(),
+    space_id: space.id,
+    kind: 'service',
+    question_id: q.id,
+    level: q.level,
+    category: q.category,
+    is_mixed: mixed ? 1 : 0,
+    arrived_at: arrivedAt,
+    closes_at: closesAt,
+    both_answered_at: null,
+    opened_by: openedBy,
+  }
   const [inserted] = await db.batch([
     db
       .prepare(
@@ -152,7 +198,7 @@ export async function ensureTodayCard(db, space, now) {
     const any = await db.prepare('SELECT 1 FROM cards WHERE space_id = ? LIMIT 1').bind(space.id).first()
     if (any) return null
   }
-  return arriveServiceCard(db, space, now, { mode: 'daily' })
+  return arriveCard(db, space, now, { mode: 'daily' })
 }
 
 // 하루 정보: 오늘 몇 장째인지, 다음 카드를 열 수 있는지
@@ -237,6 +283,14 @@ export async function cardViewFor(db, card, member, now) {
   const theirs = answers.find((a) => a.member_id !== member.id) ?? null
   const canSeeTheirs = Boolean(card.both_answered_at && mine?.opened_at)
   const q = cardQuestion(card)
+  if (card.kind === 'heart') {
+    // 속마음 카드: 누가 남긴 이야기인지 (카드가 열린 뒤에는 두 사람 모두에게 보인다)
+    const note = card.heart_note_id
+      ? await db.prepare('SELECT author_id FROM heart_notes WHERE id = ?').bind(card.heart_note_id).first()
+      : null
+    q.author = !note ? null : note.author_id === member.id ? 'me' : 'partner'
+    q.authorName = q.author === 'partner' ? partner?.nickname ?? null : q.author === 'me' ? member.nickname : null
+  }
 
   return {
     card: {
@@ -285,4 +339,13 @@ export async function followFor(db, space, card, member, now) {
   const count = await countToday(db, space.id, now)
   // 날이 바뀌어 오늘 카드가 아직 없으면 열 수 있다(누르면 오늘 첫 카드가 온다)
   return { state: count >= space.daily_limit ? 'done_today' : 'can_open' }
+}
+
+// 내가 남긴, 아직 카드로 열리지 않은 속마음 (한 사람당 하나)
+export async function myPendingNote(db, member) {
+  const n = await db
+    .prepare('SELECT id, text, created_at, updated_at FROM heart_notes WHERE space_id = ? AND author_id = ? AND used_card_id IS NULL')
+    .bind(member.space_id, member.id)
+    .first()
+  return n ? { id: n.id, text: n.text, createdAt: n.created_at, updatedAt: n.updated_at } : null
 }
