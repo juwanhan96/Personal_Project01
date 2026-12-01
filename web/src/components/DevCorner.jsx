@@ -5,6 +5,35 @@ import './DevCorner.css'
 
 const HOUR = 60 * 60 * 1000
 
+// 우편함 상태 4가지를 한 번에 만든다(내 차례 · 상대 차례 · 오늘은 여기까지 · 초대 기다림).
+// 상대 쪽 토큰은 이 함수 안에서만 쓰고 기기에 저장하지 않는다. 이 브라우저의 사이 목록은 이 넷으로 바꾼다.
+async function makeMailboxDemo() {
+  const post = (path, body, token) => apiFetch(path, { method: 'POST', body, token })
+  const answerBody = (q, text) => (q.type === 'choice' ? { choiceId: q.choices[0].id } : { text })
+  async function pair(nickname, relation, partnerName) {
+    const me = await post('/api/spaces', { nickname, relation, options: relation === 'parent_child' ? { adultChild: true } : {} })
+    const partner = await post('/api/spaces/join', { inviteCode: me.space.inviteCode, nickname: partnerName })
+    const { card } = await apiFetch('/api/cards/current', { token: me.token })
+    return { me, partner, card }
+  }
+  // 1) 내 차례: 상대가 먼저 답함(답장 도착)
+  const mine = await pair('하린', 'couple', '민준')
+  await post(`/api/cards/${mine.card.id}/answers`, answerBody(mine.card.question, '민준의 답'), mine.partner.token)
+  // 2) 상대 차례: 내가 답하고 기다림
+  const theirs = await pair('막내', 'parent_child', '엄마')
+  await post(`/api/cards/${theirs.card.id}/answers`, answerBody(theirs.card.question, '내 답'), theirs.me.token)
+  // 3) 오늘은 여기까지: 하루 1장, 둘 다 답하고 열어봄
+  const done = await pair('여보', 'married', '자기')
+  await post('/api/dev/daily-limit', { limit: 1 }, done.me.token)
+  await post(`/api/cards/${done.card.id}/answers`, answerBody(done.card.question, '내 답'), done.me.token)
+  await post(`/api/cards/${done.card.id}/answers`, answerBody(done.card.question, '자기의 답'), done.partner.token)
+  await post(`/api/cards/${done.card.id}/open`, {}, done.me.token)
+  // 4) 초대 기다림: 상대가 아직 안 들어옴
+  const invite = await post('/api/spaces', { nickname: '딸', relation: 'parent_child', options: { adultChild: true } })
+  const items = [mine.me, theirs.me, done.me, invite].map((x) => ({ token: x.token, spaceId: x.space.id }))
+  localStorage.setItem('uri-spaces-v1', JSON.stringify({ items, current: null }))
+}
+
 function formatOffset(ms) {
   if (!ms) return '지금'
   const h = Math.round(ms / HOUR)
@@ -38,6 +67,16 @@ export default function DevCorner() {
     window.location.assign(window.location.pathname)
   }
 
+  async function mailboxDemo() {
+    if (!window.confirm('이 브라우저의 사이 목록을 우편함 상태 4가지(내 차례·상대 차례·오늘은 여기까지·초대 기다림)로 바꿀까요?')) return
+    try {
+      await makeMailboxDemo()
+      window.location.assign(window.location.pathname)
+    } catch (e) {
+      window.alert(e.message)
+    }
+  }
+
   return (
     <div className="dev-corner">
       {open && (
@@ -45,6 +84,9 @@ export default function DevCorner() {
           <p className="dev-title">개발 모드</p>
           <button type="button" onClick={reset}>
             이 브라우저 초기화
+          </button>
+          <button type="button" onClick={mailboxDemo}>
+            우편함 상태 4가지 만들기
           </button>
           <p className="dev-title">시각 이동 · {formatOffset(offset)}</p>
           <div className="dev-row">

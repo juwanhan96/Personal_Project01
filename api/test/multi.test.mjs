@@ -211,7 +211,8 @@ test('우편함 목록: 상태·최근 활동, 답 내용은 넣지 않음, 없�
   const secret = `SEC-${uid()}`
   await answer(a.token, card.id, card.question, `${secret}-a`)
   assert.equal((await list([a.token])).data.items[0].status, 'waiting_answer')
-  assert.equal((await list([b.token])).data.items[0].status, 'new_card')
+  assert.equal((await list([b.token])).data.items[0].status, 'partner_answered', '상대가 먼저 답함 → 답장 도착')
+  assert.equal((await list([b.token])).data.items[0].hasNews, true)
   await answer(b.token, card.id, card.question, `${secret}-b`)
   const ready = (await list([a.token, b.token])).data
   assert.deepEqual(ready.items.map((x) => x.status), ['answers_ready', 'answers_ready'])
@@ -219,8 +220,20 @@ test('우편함 목록: 상태·최근 활동, 답 내용은 넣지 않음, 없�
   assert.ok(!JSON.stringify(ready).includes(card.question.text), '목록에 질문도 넣지 않음')
   await call('POST', `/api/cards/${card.id}/open`, { token: a.token })
   ;[item] = (await list([a.token])).data.items
-  assert.equal(item.status, 'quiet')
+  assert.equal(item.status, 'can_open', '하루 3장 중 1장 → 다음 카드를 열 수 있음')
   assert.equal(item.hasNews, false)
+  // 하루 1장으로 바꾼 공간이면 '오늘은 여기까지'(바꾼 값은 다음 날부터라 새로 만든 공간으로 확인)
+  const q = (await create('하루', 'couple')).data
+  const qb = (await join('한장', q.space.inviteCode)).data
+  await call('PATCH', '/api/spaces/options', { token: q.token, body: { dailyLimit: 1 } })
+  const qn = Date.now() + 2 * 24 * 60 * 60 * 1000 // 다음 날 이후: 하루 1장 적용
+  const at = (method, path, token, body) =>
+    fetch(BASE + path, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'X-Debug-Now': String(qn) }, body: body && JSON.stringify(body) }).then((r) => r.json())
+  const qc = (await at('GET', '/api/cards/current', q.token)).card
+  for (const t of [q.token, qb.token]) await at('POST', `/api/cards/${qc.id}/answers`, t, qc.question.type === 'choice' ? { choiceId: qc.question.choices[0].id } : { text: '답' })
+  await at('POST', `/api/cards/${qc.id}/open`, q.token)
+  const ql = await fetch(BASE + '/api/spaces/list', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Debug-Now': String(qn) }, body: JSON.stringify({ tokens: [q.token] }) }).then((r) => r.json())
+  assert.equal(ql.items[0].status, 'quiet', '오늘 카드를 다 씀')
   assert.ok(item.lastActivityAt > 0)
 
   const mixed = (await list(['없는-토큰', a.token])).data.items

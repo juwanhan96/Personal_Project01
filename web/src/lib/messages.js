@@ -305,15 +305,25 @@ export const MAILBOX_COPY = {
   full: '사이는 한 사람당 5개까지예요. 쓰지 않는 사이에서 나가면 새로 만들거나 들어갈 수 있어요.',
   account: '계정',
   login: '로그인',
-  waitingName: '기다리는 중',
-  me: (name) => `나: ${name}`,
-  status: {
+  waitingName: '새 사이', // 상대가 아직 안 들어온 사이의 기본 제목("새 사이 · 관계")
+  me: (name) => `내 이름: ${name}`,
+  // 내 차례(진한 테두리 + 연한 분홍 배경): 글자 뱃지
+  badge: {
     new_card: '새 카드가 왔어요',
+    partner_answered: '답장이 도착했어요',
     answers_ready: '답장이 도착했어요',
-    waiting_answer: '상대의 답을 기다리는 중',
-    waiting_partner: '상대가 들어오기를 기다리는 중',
-    quiet: '오늘 이야기는 여기까지',
   },
+  // 그 밖(회색 테두리): 상태 문구
+  status: {
+    waiting_answer: (partner) => `${partner}님의 답을 기다리는 중`,
+    waiting_partner: () => '초대를 기다리는 중',
+    can_open: () => '다음 카드를 열 수 있어요',
+    quiet: () => '내일 새벽 4시에 새 카드가 와요',
+  },
+  editAlias: '별칭 바꾸기',
+  aliasSave: '저장',
+  aliasCancel: '취소',
+  aliasPlaceholder: (title) => `${title} (12자까지)`,
   loading: '사이를 불러오는 중이에요…',
   // 비회원이 두 번째 사이를 만들었을 때 한 번
   nudge: '사이가 늘었어요. 계정에 묶어 두면 잃어버리지 않아요.',

@@ -32,6 +32,16 @@ dev.post('/level', requireMember, async (c) => {
   return c.json({ ok: true, level })
 })
 
+// 하루 카드 수를 지금 바로 바꾼다(실제 옵션은 다음 날부터). 우편함 '오늘은 여기까지' 상태 확인용
+dev.post('/daily-limit', requireMember, async (c) => {
+  const { limit } = await readJson(c)
+  if (!Number.isInteger(limit) || limit < 1 || limit > 5) return fail(c, 400, 'INVALID_LIMIT', '1~5장이에요.')
+  await c.env.DB.prepare('UPDATE spaces SET daily_limit = ?, daily_limit_next = NULL, daily_limit_next_from = NULL WHERE id = ?')
+    .bind(limit, c.get('member').space_id)
+    .run()
+  return c.json({ ok: true, limit })
+})
+
 // 새 카드를 바로 도착시킨다(형식 지정 가능: all / text / choice)
 dev.post('/next-card', requireMember, async (c) => {
   const db = c.env.DB

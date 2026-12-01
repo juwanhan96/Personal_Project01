@@ -162,8 +162,9 @@ spaces.post('/join', async (c) => {
 
 // 우편함: 이 기기가 가진 토큰들의 사이 목록. 토큰마다 따로 확인하고, 기기 주인에게만 돌려준다.
 // 상태에는 답 내용을 넣지 않는다.
-// new_card 새 카드(아직 내가 안 답함) / answers_ready 둘 다 답해 열어볼 수 있음 / waiting_answer 상대 답 기다림
-// waiting_partner 상대가 들어오기 전 / quiet 지금은 할 일 없음
+// 내 차례: new_card 새 카드(아직 둘 다 안 답함) / partner_answered 상대가 먼저 답함 / answers_ready 둘 다 답해 열어볼 수 있음
+// 상대 차례: waiting_answer 나는 답했고 상대를 기다림 / waiting_partner 상대가 들어오기 전
+// 그 밖: can_open 다음 카드를 열 수 있음 / quiet 오늘 카드를 다 씀(내일 새벽 4시)
 spaces.post('/list', async (c) => {
   const db = c.env.DB
   const now = getNow(c)
@@ -175,17 +176,18 @@ spaces.post('/list', async (c) => {
 
 async function mailboxItem(db, member, now) {
   const [space, partner, latest, activity, today] = await Promise.all([
-    db.prepare('SELECT id, relation, created_at FROM spaces WHERE id = ?').bind(member.space_id).first(),
+    db.prepare('SELECT id, relation, created_at, daily_limit, daily_limit_next, daily_limit_next_from FROM spaces WHERE id = ?').bind(member.space_id).first(),
     db.prepare('SELECT nickname FROM members WHERE space_id = ? AND id <> ?').bind(member.space_id, member.id).first(),
     db
       .prepare(
         `SELECT c.closes_at, c.both_answered_at,
                 (SELECT 1 FROM answers a WHERE a.card_id = c.id AND a.member_id = ?) AS mine,
-                (SELECT opened_at FROM answers a WHERE a.card_id = c.id AND a.member_id = ?) AS opened
+                (SELECT opened_at FROM answers a WHERE a.card_id = c.id AND a.member_id = ?) AS opened,
+                (SELECT 1 FROM answers a WHERE a.card_id = c.id AND a.member_id <> ?) AS theirs
          FROM cards c WHERE c.space_id = ? AND c.arrived_at <= ? AND c.is_bonus = 0
          ORDER BY c.arrived_at DESC LIMIT 1`,
       )
-      .bind(member.id, member.id, member.space_id, now)
+      .bind(member.id, member.id, member.id, member.space_id, now)
       .first(),
     db
       .prepare(
@@ -201,8 +203,11 @@ async function mailboxItem(db, member, now) {
   let status = 'quiet'
   if (!partner) status = 'waiting_partner'
   else if (latest?.both_answered_at && !latest.opened) status = 'answers_ready'
-  else if (latest && !latest.both_answered_at && now < latest.closes_at) status = latest.mine ? 'waiting_answer' : 'new_card'
-  else if (today.n === 0) status = 'new_card' // 새 날의 첫 카드가 열기를 기다림(첫 카드는 들어가면 도착)
+  else if (latest && !latest.both_answered_at && now < latest.closes_at) {
+    // 내가 아직 안 답함: 상대가 먼저 답했으면 '답장 도착', 아니면 '새 카드'
+    status = latest.mine ? 'waiting_answer' : latest.theirs ? 'partner_answered' : 'new_card'
+  } else if (today.n === 0) status = 'new_card' // 새 날의 첫 카드가 열기를 기다림(첫 카드는 들어가면 도착)
+  else if (today.n < withDailyLimit(space, now).daily_limit) status = 'can_open' // 오늘 카드가 더 남음
   return {
     spaceId: space.id,
     relation: space.relation,
@@ -210,7 +215,7 @@ async function mailboxItem(db, member, now) {
     alias: member.alias ?? null, // 내가 붙인 별칭(기기 주인에게만)
     partnerName: partner?.nickname ?? null,
     status,
-    hasNews: status === 'new_card' || status === 'answers_ready',
+    hasNews: ['new_card', 'partner_answered', 'answers_ready'].includes(status), // 내 차례
     lastActivityAt: Math.max(activity?.at ?? 0, space.created_at),
     linked: Boolean(member.user_id), // 이 사이의 내 자리가 계정에 묶였는지(기기 주인에게만)
   }
