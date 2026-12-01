@@ -1,4 +1,10 @@
-# 이 파일을 .dev.vars로 복사해서 실제 값을 넣는다. .dev.vars는 커밋하지 않는다.
+# 이 파일을 .dev.vars로 복사해서 쓴다. .dev.vars는 커밋하지 않는다.
+#   Copy-Item api\.dev.vars.example api\.dev.vars
+
+# 로컬 개발 도구 켜기: /api/dev/* 경로, X-Debug-Now 헤더로 현재 시각 바꾸기
+DEV_TOOLS=1
+
+# 12단계 소셜 로그인 때 채운다
 # BETTER_AUTH_SECRET=
 # KAKAO_CLIENT_ID=
 # KAKAO_CLIENT_SECRET=

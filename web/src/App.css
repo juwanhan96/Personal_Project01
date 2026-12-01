@@ -97,6 +97,23 @@
   color: var(--muted);
   padding: 40px 0;
 }
+.error {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: #b4483f;
+  font-size: 14px;
+}
+.notice {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f3ebdf;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
 .stack {
   display: flex;
   flex-direction: column;

@@ -70,7 +70,7 @@
 
 ## 질문 데이터
 
-- 원본은 `data/questions.json`이다. 프론트엔드 프로젝트를 만든 뒤 적절한 위치(예: `src/data/` 또는 D1 시드)로 옮겨 쓴다. 검토용 표는 `docs/questions.md`.
+- 원본은 `data/questions.json` 하나다(사본을 만들지 않는다). Worker(`api/src/lib/questions.js`)가 빌드 때 함께 묶어 쓰고, DB에는 `question_id`만 저장한다. 화면은 질문 파일을 들고 있지 않고 서버가 보낸 질문을 그린다. 질문을 고치면 API를 다시 배포해야 반영된다. 검토용 표는 `docs/questions.md`.
 - 선택형은 모든 질문에 **`직접 쓸게요` 항목**이 있다(`allowOther: true`). 원하는 보기가 없을 때 고르고, 고르면 글 입력이 필수다. 파노라마에서는 말풍선 소품(`speech`)으로 나온다.
 - 보기를 고른 뒤에도 의견을 덧붙일 수 있다(`allowNote: true`, 선택 사항).
 - 필드: `id`, `relations`(couple/married/parent_child), `level`(1~3), `category`(daily/faith/future, 속마음은 heart), `tags`, `type`(text/choice), `text`, `choices[{id,label,prop}]`, `allowNote`.
@@ -137,8 +137,8 @@
 2. 프로젝트 초기화 (Vite React, Git, GitHub 연결) (완료) — npm workspaces 모노레포: `web/`(React 19 + Vite 8, JS), `api/`(Workers + Hono + D1, `wrangler.jsonc`, 바인딩 `DB`, `GET /api/health`). 루트에서 `npm run dev:web` / `npm run dev:api`. D1 `database_id`는 6단계에서 실제 값으로 교체
 3. 질문 데이터 작성 (관계 유형별·단계별, 태그 포함, 카테고리·선택형 보기를 파노라마 장면에 쓸 수 있게 정리) — 초안 완료: `data/questions.json`(179개), 검토용 `docs/questions.md`, 작성 지침 `docs/question-style-guide.md`
 4. 카드 화면 (뒤집기, 답 입력, 제출 상태) (완료) — `web/src/App.jsx`(useReducer, localStorage 저장), `components/`(QuestionCard·AnswerForm·AnswerView·StatusBoard·DevBar). 질문은 `data/questions.json` 원본을 직접 import(사본 없음). 화면 위 임시 '나 / 상대' 전환 막대(DevBar)로 5단계 공개 흐름까지 미리 확인. 공개 검사는 지금 reducer에 있고 6단계에서 서버로 옮긴다. DevBar는 7단계에서 제거
-5. 두 사람의 답 처리 (둘 다 제출해야 공개)
-6. 서버와 DB 연결 (Workers + D1, 질문 기록·파노라마 테이블 자리 포함)
+5. 두 사람의 답 처리 (둘 다 제출해야 공개) (완료, 6단계와 함께) — 4단계 화면에서 흐름을 먼저 확인하고, 실제 검사는 6단계에서 서버로 옮김
+6. 서버와 DB 연결 (Workers + D1, 질문 기록·파노라마 테이블 자리 포함) (완료) — 스키마 `api/migrations/0001_init.sql`. `cards` 한 줄이 곧 질문 기록이고, `answers`는 30일 뒤 `text·other_text·note`만 지우고 `choice_id`는 남긴다. 공개 조건은 `api/src/lib/cards.js`의 `cardViewFor` 한 곳에서만 판단: 상대 답은 `cards.both_answered_at`(둘 다 제출) + 내 `answers.opened_at`(열어보기 누름)일 때만 응답에 들어가고, `POST /api/cards/:id/open`은 둘 다 제출 전이면 403. 토큰은 SHA-256만 저장. 개발 도구(`/api/dev/*`, `X-Debug-Now` 시각 주입)는 `DEV_TOOLS=1`(로컬 `api/.dev.vars`)일 때만 열리고 배포 기본값은 꺼짐. API 테스트: `npm run test -w api`(로컬 API 서버가 켜져 있어야 함). 원격 D1은 배포(11단계) 때 만든다
 7. 상대 연결 (비회원: 초대 코드 + 닉네임, 관계 유형·옵션 선택)
 8. 마감과 다음 카드 (24시간, 단계 조절)
 9. 다음 이야기 남기기 (속마음 카드)

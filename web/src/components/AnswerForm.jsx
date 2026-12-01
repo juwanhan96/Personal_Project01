@@ -1,12 +1,12 @@
 import { OTHER, TEXT_MAX, NOTE_MAX, isAnswerValid } from '../lib/answer'
 
-export default function AnswerForm({ question, draft, onChange, onSubmit }) {
+export default function AnswerForm({ question, draft, onChange, onSubmit, submitting = false }) {
   const valid = isAnswerValid(question, draft)
   const set = (patch) => onChange({ ...draft, ...patch })
 
   function handleSubmit(e) {
     e.preventDefault()
-    if (valid) onSubmit()
+    if (valid && !submitting) onSubmit()
   }
 
   let hint = '보기를 하나 고르면 제출할 수 있어요.'
@@ -83,8 +83,8 @@ export default function AnswerForm({ question, draft, onChange, onSubmit }) {
         </>
       )}
 
-      <button type="submit" className="btn btn-primary" disabled={!valid}>
-        답 제출하기
+      <button type="submit" className="btn btn-primary" disabled={!valid || submitting}>
+        {submitting ? '보내는 중…' : '답 제출하기'}
       </button>
       {!valid && <p className="hint">{hint}</p>}
     </form>
