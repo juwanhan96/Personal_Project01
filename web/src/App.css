@@ -1426,10 +1426,13 @@
       #f3eadc;
   }
 
+  /* 기둥은 화면 높이를 정확히 채운다(box-sizing: border-box라 안쪽 여백이 높이에 더해지지 않음).
+     100dvh를 못 쓰는 브라우저는 100vh로. */
   .app {
     max-width: 540px;
+    min-height: 100vh;
     min-height: 100dvh;
-    padding: 0 0 40px;
+    padding: 0;
     display: flex;
     flex-direction: column;
     /* 가운데 기둥은 무늬 없이 밝은 종이로 */
@@ -1441,31 +1444,29 @@
 
   /* 공간 머리글은 확대 상자 밖에 있으므로 글자를 직접 키운다 */
   .space-header {
+    flex: none;
     padding: 14px 20px;
     font-size: 18px;
   }
 
-  /* 카드 중심이 화면 세로 가운데쯤 오도록 위쪽 여백을 준다.
-     내용 전체를 가운데 정렬하면 카드를 뒤집어 입력칸이 생길 때 카드가 위로 튀므로,
-     카드 위치를 기준으로 여백을 고정하고 내용은 아래로만 늘어나게 한다.
-     --above-card: 기둥 맨 위에서 카드 중심까지(공간 머리글 + 오늘의 카드 제목 + 카드 절반).
-     초대 코드·알림이 카드 위에 있으면 그만큼 카드가 아래로 내려간다. */
+  /* 화면 본문: 머리글을 뺀 남은 높이를 채우고, 내용 묶음(카드·버튼)을 세로 가운데에.
+     예전에는 '카드 위 높이'를 어림한 위쪽 여백(50dvh - N px)을 줬는데, 실제 내용 높이(1.2배 확대)와
+     맞지 않아 위에 큰 빈 공간이 생기고 아래 여백까지 더해져 화면보다 길어졌다(스크롤).
+     이제는 auto 여백으로 가운데에 두므로, 내용이 화면에 들어가면 스크롤이 없고
+     내용이 더 길면 auto 여백이 0이 되어 위에서부터 자연스럽게 스크롤된다. */
   .screen {
-    --above-card: 310px;
-    padding-top: max(0px, calc(50dvh - var(--above-card)));
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0;
   }
-  /* 답이 열려 카드가 접혔거나(내용이 길어짐), 카드 위에 초대 코드·결혼 이야기 묻기가 있으면 가운데로 내리지 않는다
-     (머리말 아래 큰 빈 공간 방지) */
-  .screen:has(.invite, .notice-ask, .mini-card, .records) {
-    padding-top: 16px;
+  .screen > .screen-body {
+    margin-block: auto;
   }
-  /* 시작 화면은 카드 대신 시작 카드 기준 */
-  .screen-start {
-    --above-card: 218px;
-  }
-  /* 입력이 긴 화면은 위에서부터 */
-  .screen-form {
-    padding-top: 24px;
+  /* 기록처럼 목록이 이어지는 화면은 위에서부터 */
+  .screen:has(.records) > .screen-body,
+  .screen-form > .screen-body {
+    margin-block: 0 auto;
   }
 
   /* 확대는 안쪽 상자에만 건다(바깥 여백까지 1.2배가 되지 않게) */
