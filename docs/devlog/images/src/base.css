@@ -1,0 +1,7 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{word-break:keep-all;font-family:"Noto Sans CJK KR","Noto Sans KR",sans-serif;background:#FFF8F0;color:#3B3030;width:1200px;padding:48px 56px}
+h1{font-size:34px;font-weight:700;margin-bottom:6px}
+.sub{font-size:19px;color:#8A7A72;margin-bottom:32px}
+.card{background:#fff;border-radius:22px;box-shadow:0 4px 0 #EADBD0;padding:22px 26px;font-size:21px;line-height:1.5}
+.tag{display:inline-block;font-size:15px;font-weight:700;padding:3px 12px;border-radius:999px;margin-bottom:8px}
+.foot{margin-top:28px;font-size:15px;color:#A89990;text-align:right}

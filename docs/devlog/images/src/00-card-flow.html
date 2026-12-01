@@ -1,0 +1,23 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.row{display:flex;align-items:center;gap:18px}
+.step{flex:1;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.n{width:38px;height:38px;border-radius:50%;background:#E8736C;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:19px}
+.arr{font-size:34px;color:#E8736C}
+.branch{display:flex;gap:28px;margin-top:34px}
+.b{flex:1}
+.b h3{font-size:22px;margin-bottom:10px}
+.small{font-size:18px;color:#6B5D57}
+</style></head><body>
+<h1>카드 한 장이 흘러가는 길</h1><div class="sub">우리 사이에 · 핵심 대화 흐름</div>
+<div class="row">
+ <div class="card step"><div class="n">1</div><b>카드 도착</b><div class="small">하루 최대 3장(설정 가능)<br>도착부터 24시간</div></div><div class="arr">→</div>
+ <div class="card step"><div class="n">2</div><b>각자 답하기</b><div class="small">주관식 또는 선택형<br>+ 직접 쓸게요</div></div><div class="arr">→</div>
+ <div class="card step"><div class="n">3</div><b>둘 다 답하면 공개</b><div class="small">그전엔 내 답만 보여요<br>(서버에서 검사)</div></div><div class="arr">→</div>
+ <div class="card step"><div class="n">4</div><b>다음 이야기 고르기</b><div class="small">가볍게 · 그대로 · 깊게<br>둘 중 낮은 쪽으로</div></div>
+</div>
+<div class="branch">
+ <div class="card b" style="border-left:8px solid #8CC7B5"><span class="tag" style="background:#DFF2EC;color:#3F8A74">둘 다 답했을 때</span><h3>서로의 답을 열어 보고 대화를 이어가요</h3><div class="small">깊이는 하루에 최대 한 단계만 올라가요. 2·3단계에서도 가벼운 질문이 가끔 섞여요.</div></div>
+ <div class="card b" style="border-left:8px solid #B9A6E0"><span class="tag" style="background:#EEE8FA;color:#6A55A3">24시간 안에 못 답했을 때</span><h3>카드가 조용히 닫혀요</h3><div class="small">쓴 답은 작성자만 다시 볼 수 있고, 다음 카드는 한 단계 가벼운 질문으로 와요.</div></div>
+ <div class="card b" style="border-left:8px solid #F2B880"><span class="tag" style="background:#FDEEDC;color:#A9662A">직접 남기고 싶을 때</span><h3>속마음 카드</h3><div class="small">묻고 싶은 질문이나 주제를 남기면 다음 카드로 와요. 단계로 세지 않아요.</div></div>
+</div>
+<div class="foot">개인프로젝트01 · 우리 사이에</div></body></html>

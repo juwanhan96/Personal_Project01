@@ -1,0 +1,24 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.grid{display:grid;grid-template-columns:1fr 70px 1fr;align-items:stretch;gap:0}
+.arr{font-size:34px;color:#E8736C;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.arr small{font-size:14px;color:#8A7A72;margin-top:6px;text-align:center}
+.card b{font-size:24px}
+ul{list-style:none;margin-top:10px;font-size:17px;color:#6B5D57;line-height:1.7}
+code{font-family:Consolas,monospace;font-size:16px;background:#FFF3E6;padding:1px 6px;border-radius:6px;color:#3B3030}
+.root{margin-bottom:24px;font-size:18px}
+.side{display:flex;gap:24px;margin-top:24px}.side .card{flex:1;font-size:17px}
+</style></head><body>
+<h1>폴더 하나에 화면과 서버를 함께</h1><div class="sub">npm workspaces로 web(화면)과 api(서버)를 한 저장소에서 관리</div>
+<div class="card root"><b style="font-size:20px">PersonalProject_01/</b> &nbsp; <code>package.json</code>(workspaces) · <code>.gitignore</code> · <code>CLAUDE.md</code> · <code>data/questions.json</code> · <code>docs/</code></div>
+<div class="grid">
+ <div class="card"><span class="tag" style="background:#FDE4E1;color:#B4483F">web/</span><br><b>React + Vite</b>
+  <ul><li><code>src/App.jsx</code> 연결 확인 화면</li><li><code>src/lib/api.js</code> API 호출 · 토큰 헤더</li><li><code>.env.local</code> <code>VITE_API_BASE_URL</code></li><li>localhost:5173</li></ul></div>
+ <div class="arr">⇄<small>fetch<br>+ CORS</small></div>
+ <div class="card"><span class="tag" style="background:#FDEEDC;color:#A9662A">api/</span><br><b>Workers + Hono + D1</b>
+  <ul><li><code>src/index.js</code> <code>GET /api/health</code></li><li><code>wrangler.jsonc</code> D1 바인딩 <code>DB</code></li><li><code>migrations/</code> 테이블 설계 자리</li><li>localhost:8787</li></ul></div>
+</div>
+<div class="side">
+ <div class="card"><b>커밋하지 않는 것</b><br><code>.env*</code> · <code>.dev.vars</code> · <code>node_modules</code> · <code>.wrangler</code>(로컬 DB)</div>
+ <div class="card"><b>앱으로 감쌀 준비</b><br>API 주소는 환경 변수, 로그인은 쿠키 대신 Authorization 헤더</div>
+</div>
+<div class="foot">개인프로젝트01 · 우리 사이에</div></body></html>

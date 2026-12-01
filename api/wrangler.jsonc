@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "uri-sai-e-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    // 쉼표로 여러 개. 배포 주소가 정해지면 추가한다.
+    "CORS_ORIGINS": "http://localhost:5173"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "uri-sai-e-db",
+      // 6단계에서 `npx wrangler d1 create uri-sai-e-db`로 만든 뒤 실제 ID로 바꾼다.
+      // 로컬 개발(--local)은 이 값이 없어도 동작한다.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // 예약 작업(30일 삭제, 파노라마 자동 생성)은 8·10·14단계에서 추가:
+  // "triggers": { "crons": ["0 19 * * *"] }
+}

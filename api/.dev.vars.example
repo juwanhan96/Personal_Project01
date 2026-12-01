@@ -1,0 +1,4 @@
+# 이 파일을 .dev.vars로 복사해서 실제 값을 넣는다. .dev.vars는 커밋하지 않는다.
+# BETTER_AUTH_SECRET=
+# KAKAO_CLIENT_ID=
+# KAKAO_CLIENT_SECRET=

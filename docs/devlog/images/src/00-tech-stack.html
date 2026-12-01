@@ -1,0 +1,19 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.grid{display:grid;grid-template-columns:1fr 70px 1fr 70px 1fr;align-items:center}
+.box{text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center}
+.box b{font-size:25px}.box .small{font-size:17px;color:#6B5D57;margin-top:8px}
+.arr{font-size:34px;color:#E8736C;text-align:center}
+.side{display:flex;gap:24px;margin-top:30px}.side .card{flex:1;font-size:18px}
+</style></head><body>
+<h1>무엇으로 만드나요</h1><div class="sub">마감 안에 배포까지 가기 위한 기술 조합 (잠정)</div>
+<div class="grid">
+ <div class="card box"><span class="tag" style="background:#FDE4E1;color:#B4483F">화면</span><b>React + Vite</b><div class="small">반응형 웹 · SPA<br>나중엔 Capacitor로 앱</div></div><div class="arr">⇄</div>
+ <div class="card box"><span class="tag" style="background:#FDEEDC;color:#A9662A">서버</span><b>Cloudflare Workers</b><div class="small">Hono · 공개 조건 검사<br>Better Auth 로그인</div></div><div class="arr">⇄</div>
+ <div class="card box"><span class="tag" style="background:#DFF2EC;color:#3F8A74">저장</span><b>Cloudflare D1</b><div class="small">공간 · 카드 · 답변<br>질문 기록 · 파노라마</div></div>
+</div>
+<div class="side">
+ <div class="card"><b>배포</b><br>GitHub에 올리면 Cloudflare가 자동으로 배포</div>
+ <div class="card"><b>예약 작업</b><br>Cron Trigger · 30일 지난 기록 삭제, 파노라마 자동 생성</div>
+ <div class="card"><b>참여 방식</b><br>기본은 닉네임만으로 비회원 참여 · 카카오·구글·네이버 로그인은 선택</div>
+</div>
+<div class="foot">개인프로젝트01 · 우리 사이에</div></body></html>

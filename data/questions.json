@@ -1,0 +1,3752 @@
+{
+  "meta": {
+    "version": "0.5-draft",
+    "updated": "2026-12-01",
+    "styleGuide": "docs/question-style-guide.md",
+    "categories": {
+      "daily": {
+        "label": "일상·취향",
+        "scene": "cafe"
+      },
+      "faith": {
+        "label": "신앙·교회생활",
+        "scene": "church"
+      },
+      "future": {
+        "label": "관계·감정·미래",
+        "scene": "night_sky"
+      },
+      "heart": {
+        "label": "속마음",
+        "scene": "heart_garden",
+        "note": "사용자가 직접 남긴 카드 전용. 이 파일에는 없음"
+      }
+    },
+    "levels": {
+      "1": "가벼운 일상",
+      "2": "서로를 알아가는",
+      "3": "깊은 이야기"
+    },
+    "tagRules": {
+      "(태그 없음)": "공간 옵션과 관계없이 항상 후보",
+      "faith": "신앙 옵션이 '함께 신앙이 있어요'일 때만",
+      "faith_one_side": "신앙 옵션이 '한 사람만 있어요'일 때만",
+      "wedding": "커플의 '결혼 준비 중' 옵션이 켜져 있을 때만",
+      "kids": "부부의 '자녀 있어요'일 때만",
+      "diff_church": "'같은 교회' 옵션이 '달라요'일 때만",
+      "여러 태그": "붙은 태그 조건을 모두 만족해야 후보"
+    },
+    "choiceProp": "선택형 보기의 prop은 파노라마 장면에 등장할 소품 키",
+    "choiceOther": "선택형은 모두 allowOther=true. 보기 맨 끝에 '직접 쓸게요' 항목을 붙이고, 고르면 글 입력이 필수가 된다. 원하는 보기가 없을 때 쓴다. 파노라마 소품은 말풍선(prop: speech)",
+    "choiceNote": "선택형은 모두 allowNote=true. 보기를 고른 뒤 의견을 자유롭게 덧붙일 수 있다(선택 사항)",
+    "levelMix": {
+      "1": {
+        "1": 1.0
+      },
+      "2": {
+        "2": 0.7,
+        "1": 0.3
+      },
+      "3": {
+        "3": 0.6,
+        "2": 0.25,
+        "1": 0.15
+      },
+      "note": "현재 단계별로 다음 카드를 뽑을 단계의 비율(잠정). 섞여 나온 하위 단계 카드는 현재 단계를 바꾸지 않는다"
+    }
+  },
+  "questions": [
+    {
+      "id": "s-01",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 하루 중 가장 기다려지는 시간은?"
+    },
+    {
+      "id": "s-02",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "주말 아침, 더 끌리는 쪽은?",
+      "choices": [
+        {
+          "id": "s-02-1",
+          "label": "느긋하게 늦잠",
+          "prop": "bed"
+        },
+        {
+          "id": "s-02-2",
+          "label": "일찍 일어나 산책",
+          "prop": "walk"
+        },
+        {
+          "id": "s-02-3",
+          "label": "브런치 먹으러 외출",
+          "prop": "brunch"
+        },
+        {
+          "id": "s-02-4",
+          "label": "집에서 뒹굴뒹굴",
+          "prop": "sofa"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "s-03",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "최근에 혼자 피식 웃었던 순간은?"
+    },
+    {
+      "id": "s-04",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "지금 바로 떠날 수 있다면, 가고 싶은 곳은?",
+      "choices": [
+        {
+          "id": "s-04-1",
+          "label": "탁 트인 바다",
+          "prop": "sea"
+        },
+        {
+          "id": "s-04-2",
+          "label": "초록 가득한 산",
+          "prop": "mountain"
+        },
+        {
+          "id": "s-04-3",
+          "label": "북적북적한 도시",
+          "prop": "city"
+        },
+        {
+          "id": "s-04-4",
+          "label": "조용한 시골 마을",
+          "prop": "village"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "s-05",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 자꾸 생각나는 음식 하나는?"
+    },
+    {
+      "id": "s-06",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "비 오는 날 가장 하고 싶은 건?",
+      "choices": [
+        {
+          "id": "s-06-1",
+          "label": "창가에서 음악 듣기",
+          "prop": "music"
+        },
+        {
+          "id": "s-06-2",
+          "label": "따끈한 국물 요리",
+          "prop": "soup"
+        },
+        {
+          "id": "s-06-3",
+          "label": "이불 속에서 영화 한 편",
+          "prop": "movie"
+        },
+        {
+          "id": "s-06-4",
+          "label": "우산 쓰고 빗속 산책",
+          "prop": "umbrella"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "s-07",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "어릴 때 가장 좋아했던 간식은?"
+    },
+    {
+      "id": "s-08",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 푹 빠져 있는 것 하나는?"
+    },
+    {
+      "id": "s-09",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "선물로 받으면 가장 기분 좋은 건?",
+      "choices": [
+        {
+          "id": "s-09-1",
+          "label": "마음 담긴 손편지",
+          "prop": "letter"
+        },
+        {
+          "id": "s-09-2",
+          "label": "맛있는 음식",
+          "prop": "cake"
+        },
+        {
+          "id": "s-09-3",
+          "label": "마침 필요했던 물건",
+          "prop": "giftbox"
+        },
+        {
+          "id": "s-09-4",
+          "label": "함께 보내는 시간",
+          "prop": "clock"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "s-10",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 스스로에게 '잘했어'라고 말해 주고 싶은 일은?"
+    },
+    {
+      "id": "s-11",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "하루를 마무리할 때 꼭 하는 것은?",
+      "choices": [
+        {
+          "id": "s-11-1",
+          "label": "따뜻한 샤워",
+          "prop": "bath"
+        },
+        {
+          "id": "s-11-2",
+          "label": "좋아하는 음악 듣기",
+          "prop": "music"
+        },
+        {
+          "id": "s-11-3",
+          "label": "짧은 산책",
+          "prop": "walk"
+        },
+        {
+          "id": "s-11-4",
+          "label": "누워서 휴대폰 보기",
+          "prop": "phone"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "s-12",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "오늘 누군가에게 듣고 싶은 따뜻한 한마디는?"
+    },
+    {
+      "id": "s-13",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "사계절 중 가장 좋아하는 계절은?",
+      "choices": [
+        {
+          "id": "s-13-1",
+          "label": "꽃 피는 봄",
+          "prop": "blossom"
+        },
+        {
+          "id": "s-13-2",
+          "label": "햇살 가득 여름",
+          "prop": "sun"
+        },
+        {
+          "id": "s-13-3",
+          "label": "선선한 가을",
+          "prop": "leaf"
+        },
+        {
+          "id": "s-13-4",
+          "label": "포근한 겨울",
+          "prop": "snow"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "s-14",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 소소하게 기분이 좋아지는 순간은?"
+    },
+    {
+      "id": "s-15",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "함께 해 보면 즐거울 것 같은 가벼운 활동은?",
+      "choices": [
+        {
+          "id": "s-15-1",
+          "label": "동네 산책",
+          "prop": "walk"
+        },
+        {
+          "id": "s-15-2",
+          "label": "같이 요리하기",
+          "prop": "pan"
+        },
+        {
+          "id": "s-15-3",
+          "label": "보드게임",
+          "prop": "dice"
+        },
+        {
+          "id": "s-15-4",
+          "label": "드라이브",
+          "prop": "car"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "s-16",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 가장 자주 듣는 노래나 가수는?"
+    },
+    {
+      "id": "s-17",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "요즘 가장 자주 마시는 음료는?",
+      "choices": [
+        {
+          "id": "s-17-1",
+          "label": "커피",
+          "prop": "coffee"
+        },
+        {
+          "id": "s-17-2",
+          "label": "따뜻한 차",
+          "prop": "tea"
+        },
+        {
+          "id": "s-17-3",
+          "label": "탄산·주스",
+          "prop": "soda"
+        },
+        {
+          "id": "s-17-4",
+          "label": "시원한 물",
+          "prop": "water"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "s-18",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "휴대폰 사진첩에서 최근에 가장 마음에 든 사진은?"
+    },
+    {
+      "id": "s-19",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "아무것도 안 해도 되는 하루가 생긴다면?",
+      "choices": [
+        {
+          "id": "s-19-1",
+          "label": "실컷 늦잠",
+          "prop": "bed"
+        },
+        {
+          "id": "s-19-2",
+          "label": "밀린 드라마 몰아보기",
+          "prop": "tv"
+        },
+        {
+          "id": "s-19-3",
+          "label": "동네 한 바퀴 산책",
+          "prop": "walk"
+        },
+        {
+          "id": "s-19-4",
+          "label": "맛집 찾아가기",
+          "prop": "bowl"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "s-20",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "어릴 때 꿈꿨던 직업 하나는?"
+    },
+    {
+      "id": "s-21",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 가장 맛있게 먹은 한 끼는?"
+    },
+    {
+      "id": "s-22",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "맡으면 기분이 좋아지는 냄새나 향기는?"
+    },
+    {
+      "id": "s-23",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 날씨에 가장 잘 어울리는 음식은?"
+    },
+    {
+      "id": "s-24",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "나만 아는 소소한 행복 습관이 있다면?"
+    },
+    {
+      "id": "s-25",
+      "relations": [
+        "couple",
+        "married",
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "하루 동안 동물이 될 수 있다면?",
+      "choices": [
+        {
+          "id": "s-25-1",
+          "label": "느긋한 고양이",
+          "prop": "cat"
+        },
+        {
+          "id": "s-25-2",
+          "label": "신나는 강아지",
+          "prop": "dog"
+        },
+        {
+          "id": "s-25-3",
+          "label": "자유로운 새",
+          "prop": "bird"
+        },
+        {
+          "id": "s-25-4",
+          "label": "헤엄치는 돌고래",
+          "prop": "dolphin"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "c-01",
+      "relations": [
+        "couple"
+      ],
+      "level": 1,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "처음 만났을 때, 서로에게 받은 첫인상은 어땠어?"
+    },
+    {
+      "id": "c-02",
+      "relations": [
+        "couple"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "다음 데이트로 더 끌리는 건?",
+      "choices": [
+        {
+          "id": "c-02-1",
+          "label": "맛집 탐방",
+          "prop": "bowl"
+        },
+        {
+          "id": "c-02-2",
+          "label": "전시·공연 보기",
+          "prop": "ticket"
+        },
+        {
+          "id": "c-02-3",
+          "label": "카페에서 수다",
+          "prop": "coffee"
+        },
+        {
+          "id": "c-02-4",
+          "label": "가까운 곳 나들이",
+          "prop": "bus"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "c-03",
+      "relations": [
+        "couple"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "우리 둘이 요즘 가장 자주 하는 이야기는 뭐야?"
+    },
+    {
+      "id": "c-04",
+      "relations": [
+        "couple"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "같이 먹었던 음식 중에 또 먹으러 가고 싶은 건?"
+    },
+    {
+      "id": "c-05",
+      "relations": [
+        "couple"
+      ],
+      "level": 1,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "같이 찍은 사진 중에 가장 좋아하는 한 장은?"
+    },
+    {
+      "id": "c-06",
+      "relations": [
+        "couple"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "데이트할 때 가장 편한 차림은?",
+      "choices": [
+        {
+          "id": "c-06-1",
+          "label": "편한 운동복",
+          "prop": "hoodie"
+        },
+        {
+          "id": "c-06-2",
+          "label": "깔끔한 꾸안꾸",
+          "prop": "shirt"
+        },
+        {
+          "id": "c-06-3",
+          "label": "한껏 꾸미기",
+          "prop": "dress"
+        },
+        {
+          "id": "c-06-4",
+          "label": "그날 기분 따라",
+          "prop": "dice"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "c-07",
+      "relations": [
+        "couple"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "둘이 함께 해 보고 싶은 작은 도전 하나는?"
+    },
+    {
+      "id": "c-08",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 함께 지내면서 고마웠던 순간이 있다면?"
+    },
+    {
+      "id": "c-09",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "서로 나눈 말 중에, 들었을 때 힘이 났던 한마디나 표현은?"
+    },
+    {
+      "id": "c-10",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "너는 어떤 연락을 주고받을 때 마음이 편해?",
+      "choices": [
+        {
+          "id": "c-10-1",
+          "label": "짧아도 자주 주고받기",
+          "prop": "chat"
+        },
+        {
+          "id": "c-10-2",
+          "label": "하루 한 번 길게 통화",
+          "prop": "phone"
+        },
+        {
+          "id": "c-10-3",
+          "label": "생각날 때 편하게",
+          "prop": "heart"
+        },
+        {
+          "id": "c-10-4",
+          "label": "그날그날 상황에 맞게",
+          "prop": "cloud"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "c-11",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "서운한 마음이 들 때, 너는 어떻게 하면 마음이 풀리는 편이야?",
+      "choices": [
+        {
+          "id": "c-11-1",
+          "label": "바로 이야기 나누기",
+          "prop": "chat"
+        },
+        {
+          "id": "c-11-2",
+          "label": "조금 혼자 있다가 이야기하기",
+          "prop": "moon"
+        },
+        {
+          "id": "c-11-3",
+          "label": "따뜻한 말 한마디 듣기",
+          "prop": "heart"
+        },
+        {
+          "id": "c-11-4",
+          "label": "맛있는 거 같이 먹기",
+          "prop": "bowl"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "c-12",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "기념일은 어떻게 보내면 좋을까?",
+      "choices": [
+        {
+          "id": "c-12-1",
+          "label": "특별한 이벤트",
+          "prop": "balloon"
+        },
+        {
+          "id": "c-12-2",
+          "label": "소소하게 둘이서",
+          "prop": "candle"
+        },
+        {
+          "id": "c-12-3",
+          "label": "짧은 여행",
+          "prop": "suitcase"
+        },
+        {
+          "id": "c-12-4",
+          "label": "평소처럼 편하게",
+          "prop": "sofa"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "c-13",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "서로의 친구들과는 어느 정도 가까워지면 좋을까?",
+      "choices": [
+        {
+          "id": "c-13-1",
+          "label": "자주 같이 만나기",
+          "prop": "people"
+        },
+        {
+          "id": "c-13-2",
+          "label": "가끔 인사하는 정도",
+          "prop": "wave"
+        },
+        {
+          "id": "c-13-3",
+          "label": "각자 친구는 각자",
+          "prop": "door"
+        },
+        {
+          "id": "c-13-4",
+          "label": "아직 잘 모르겠어",
+          "prop": "question"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "c-14",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "다투고 난 뒤, 먼저 다가가기 쉬워지는 방법이 있다면?"
+    },
+    {
+      "id": "c-15",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "함께 있을 때 가장 편하게 '나다움'이 나오는 순간은?"
+    },
+    {
+      "id": "c-16",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 연애하면서 가장 즐거운 부분은?"
+    },
+    {
+      "id": "c-17",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "서로 닮아 간다고 느끼는 점이 있다면?"
+    },
+    {
+      "id": "c-18",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "바쁜 주에도 꼭 지키고 싶은 우리만의 시간은?",
+      "choices": [
+        {
+          "id": "c-18-1",
+          "label": "자기 전 짧은 통화",
+          "prop": "phone"
+        },
+        {
+          "id": "c-18-2",
+          "label": "주말 반나절 데이트",
+          "prop": "calendar"
+        },
+        {
+          "id": "c-18-3",
+          "label": "점심시간 메시지",
+          "prop": "chat"
+        },
+        {
+          "id": "c-18-4",
+          "label": "퇴근길 잠깐 산책",
+          "prop": "walk"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "c-19",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "상대가 지쳐 보일 때, 너는 보통 어떻게 해 주고 싶어?"
+    },
+    {
+      "id": "c-20",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "'이 사람이다' 싶었던 순간이 있었다면 언제야?"
+    },
+    {
+      "id": "c-21",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "우리 관계에서 조금 더 바라는 점이 있다면, 부담 없이 하나만 말해 줄래?"
+    },
+    {
+      "id": "c-22",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "연애하면서 마음이 불안해질 때가 있다면, 그때 어떤 말을 들으면 안심이 돼?"
+    },
+    {
+      "id": "c-23",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "5년 뒤 우리 모습을 떠올리면 어떤 장면이 그려져?"
+    },
+    {
+      "id": "c-24",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "서로를 위해 조금씩 바꿔 보고 싶은 내 습관 하나는?"
+    },
+    {
+      "id": "c-25",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "지금까지의 경험에서 배운 것 중, 우리 관계에서 꼭 지키고 싶은 한 가지는?"
+    },
+    {
+      "id": "c-26",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "힘든 일이 생겼을 때, 너는 어떤 방식으로 기대고 싶어?",
+      "choices": [
+        {
+          "id": "c-26-1",
+          "label": "바로 털어놓기",
+          "prop": "chat"
+        },
+        {
+          "id": "c-26-2",
+          "label": "말없이 곁에 있어 주기",
+          "prop": "bench"
+        },
+        {
+          "id": "c-26-3",
+          "label": "혼자 정리할 시간 갖기",
+          "prop": "moon"
+        },
+        {
+          "id": "c-26-4",
+          "label": "같이 기분 전환하기",
+          "prop": "balloon"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "c-27",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "우리 둘이 함께 지키고 싶은 약속을 하나 정한다면?"
+    },
+    {
+      "id": "c-28",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "서로의 가족 이야기, 어디까지 나누는 게 편해?",
+      "choices": [
+        {
+          "id": "c-28-1",
+          "label": "편하게 다 나눠도 좋아",
+          "prop": "house"
+        },
+        {
+          "id": "c-28-2",
+          "label": "조금씩 천천히",
+          "prop": "stairs"
+        },
+        {
+          "id": "c-28-3",
+          "label": "필요할 때만",
+          "prop": "door"
+        },
+        {
+          "id": "c-28-4",
+          "label": "아직은 조심스러워",
+          "prop": "cloud"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "c-29",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "결혼에 대해, 지금 너의 마음은 어느 쪽에 가까워?",
+      "choices": [
+        {
+          "id": "c-29-1",
+          "label": "언젠가 하고 싶어",
+          "prop": "ring"
+        },
+        {
+          "id": "c-29-2",
+          "label": "아직 생각해 본 적 없어",
+          "prop": "cloud"
+        },
+        {
+          "id": "c-29-3",
+          "label": "지금은 연애에 집중하고 싶어",
+          "prop": "heart"
+        },
+        {
+          "id": "c-29-4",
+          "label": "잘 모르겠어",
+          "prop": "question"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "c-30",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "'함께한다'는 건 너에게 어떤 모습이야?"
+    },
+    {
+      "id": "c-31",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "우리 관계의 앞날에 대해 이야기할 때, 어떤 방식이 편해?",
+      "choices": [
+        {
+          "id": "c-31-1",
+          "label": "가볍게 자주",
+          "prop": "chat"
+        },
+        {
+          "id": "c-31-2",
+          "label": "날 잡아서 차분히",
+          "prop": "calendar"
+        },
+        {
+          "id": "c-31-3",
+          "label": "자연스럽게 나올 때",
+          "prop": "leaf"
+        },
+        {
+          "id": "c-31-4",
+          "label": "아직은 천천히",
+          "prop": "clock"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "cw-01",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [
+        "wedding"
+      ],
+      "type": "choice",
+      "text": "결혼식을 떠올릴 때 가장 중요한 한 가지는?",
+      "choices": [
+        {
+          "id": "cw-01-1",
+          "label": "소중한 사람들과 함께",
+          "prop": "people"
+        },
+        {
+          "id": "cw-01-2",
+          "label": "우리다운 분위기",
+          "prop": "heart"
+        },
+        {
+          "id": "cw-01-3",
+          "label": "부담 없는 비용",
+          "prop": "coin"
+        },
+        {
+          "id": "cw-01-4",
+          "label": "둘 다 편안한 하루",
+          "prop": "sun"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "cw-02",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [
+        "wedding"
+      ],
+      "type": "choice",
+      "text": "결혼 후 살 동네를 고른다면, 1순위 조건은?",
+      "choices": [
+        {
+          "id": "cw-02-1",
+          "label": "출퇴근 거리",
+          "prop": "bus"
+        },
+        {
+          "id": "cw-02-2",
+          "label": "양가와의 거리",
+          "prop": "house"
+        },
+        {
+          "id": "cw-02-3",
+          "label": "조용하고 안전한 환경",
+          "prop": "tree"
+        },
+        {
+          "id": "cw-02-4",
+          "label": "가까운 편의시설",
+          "prop": "store"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "cw-03",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [
+        "wedding"
+      ],
+      "type": "choice",
+      "text": "명절은 어떻게 보내면 좋을까?",
+      "choices": [
+        {
+          "id": "cw-03-1",
+          "label": "양가를 번갈아",
+          "prop": "house"
+        },
+        {
+          "id": "cw-03-2",
+          "label": "양가 모두 짧게",
+          "prop": "clock"
+        },
+        {
+          "id": "cw-03-3",
+          "label": "둘만의 시간도 꼭",
+          "prop": "candle"
+        },
+        {
+          "id": "cw-03-4",
+          "label": "아직 잘 모르겠어",
+          "prop": "question"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "cw-04",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [
+        "wedding"
+      ],
+      "type": "text",
+      "text": "신혼집에 꼭 있었으면 하는 물건이나 공간 하나는?"
+    },
+    {
+      "id": "cw-05",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [
+        "wedding"
+      ],
+      "type": "text",
+      "text": "결혼 준비를 하면서 가장 기대되는 것과 살짝 걱정되는 것, 하나씩 말해 줄래?"
+    },
+    {
+      "id": "cw-06",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [
+        "wedding"
+      ],
+      "type": "choice",
+      "text": "집안일을 나눈다면, 네가 자신 있는 일은?",
+      "choices": [
+        {
+          "id": "cw-06-1",
+          "label": "요리",
+          "prop": "pan"
+        },
+        {
+          "id": "cw-06-2",
+          "label": "청소",
+          "prop": "broom"
+        },
+        {
+          "id": "cw-06-3",
+          "label": "빨래",
+          "prop": "shirt"
+        },
+        {
+          "id": "cw-06-4",
+          "label": "정리정돈",
+          "prop": "box"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "cw-07",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [
+        "wedding"
+      ],
+      "type": "choice",
+      "text": "결혼 후 돈 관리는 어떤 방식이 편할 것 같아?",
+      "choices": [
+        {
+          "id": "cw-07-1",
+          "label": "함께 모아서 관리",
+          "prop": "piggy"
+        },
+        {
+          "id": "cw-07-2",
+          "label": "각자 관리 + 공동 생활비",
+          "prop": "coin"
+        },
+        {
+          "id": "cw-07-3",
+          "label": "한 사람이 맡아서 정리",
+          "prop": "notebook"
+        },
+        {
+          "id": "cw-07-4",
+          "label": "같이 차근차근 정해 보고 싶어",
+          "prop": "question"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "cw-08",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [
+        "wedding"
+      ],
+      "type": "choice",
+      "text": "양가 가족과는 어느 정도 거리감이 편할 것 같아?",
+      "choices": [
+        {
+          "id": "cw-08-1",
+          "label": "자주 오가며 가깝게",
+          "prop": "house"
+        },
+        {
+          "id": "cw-08-2",
+          "label": "한 달에 한두 번",
+          "prop": "calendar"
+        },
+        {
+          "id": "cw-08-3",
+          "label": "명절·행사 위주로",
+          "prop": "gift"
+        },
+        {
+          "id": "cw-08-4",
+          "label": "상황에 맞게 그때그때",
+          "prop": "cloud"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "cw-09",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [
+        "wedding"
+      ],
+      "type": "text",
+      "text": "결혼 후에도 각자의 시간은 어떻게 지키면 좋을까?"
+    },
+    {
+      "id": "cw-10",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [
+        "wedding"
+      ],
+      "type": "choice",
+      "text": "아이에 대한 생각, 지금은 어느 쪽에 더 가까워?",
+      "choices": [
+        {
+          "id": "cw-10-1",
+          "label": "꼭 함께 키우고 싶어",
+          "prop": "baby"
+        },
+        {
+          "id": "cw-10-2",
+          "label": "천천히 생각해 보고 싶어",
+          "prop": "clock"
+        },
+        {
+          "id": "cw-10-3",
+          "label": "아직 잘 모르겠어",
+          "prop": "question"
+        },
+        {
+          "id": "cw-10-4",
+          "label": "둘이서도 충분해",
+          "prop": "heart"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "cf-01",
+      "relations": [
+        "couple"
+      ],
+      "level": 1,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "함께 해 보고 싶은 신앙 활동이 있다면?"
+    },
+    {
+      "id": "cf-02",
+      "relations": [
+        "couple"
+      ],
+      "level": 1,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "choice",
+      "text": "주일 예배 후에 가장 하고 싶은 건?",
+      "choices": [
+        {
+          "id": "cf-02-1",
+          "label": "같이 점심 먹기",
+          "prop": "bowl"
+        },
+        {
+          "id": "cf-02-2",
+          "label": "카페 가기",
+          "prop": "coffee"
+        },
+        {
+          "id": "cf-02-3",
+          "label": "집에서 쉬기",
+          "prop": "sofa"
+        },
+        {
+          "id": "cf-02-4",
+          "label": "교회 모임",
+          "prop": "church"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "cf-03",
+      "relations": [
+        "couple"
+      ],
+      "level": 1,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "같이 들으면 좋을 찬양 한 곡을 추천한다면?"
+    },
+    {
+      "id": "cf-04",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "주일 예배와 개인 일정이 겹칠 때, 어떤 배려를 받으면 고마울 것 같아?"
+    },
+    {
+      "id": "cf-05",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "요즘 마음에 품고 기도하는 제목 하나는?"
+    },
+    {
+      "id": "cf-06",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "choice",
+      "text": "교회 봉사와 둘만의 시간, 어떻게 나누면 좋을까?",
+      "choices": [
+        {
+          "id": "cf-06-1",
+          "label": "봉사를 먼저",
+          "prop": "church"
+        },
+        {
+          "id": "cf-06-2",
+          "label": "둘만의 시간을 먼저",
+          "prop": "heart"
+        },
+        {
+          "id": "cf-06-3",
+          "label": "반반 균형 있게",
+          "prop": "scale"
+        },
+        {
+          "id": "cf-06-4",
+          "label": "그때그때 같이 상의",
+          "prop": "chat"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "cf-07",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "서로를 위해 기도해 주고 싶은 것 하나는?"
+    },
+    {
+      "id": "cf-08",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith",
+        "diff_church"
+      ],
+      "type": "text",
+      "text": "서로의 교회에 대해 궁금했던 점이 있다면?"
+    },
+    {
+      "id": "cf-09",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "신앙이 흔들렸던 때가 있었다면, 그때 무엇이 힘이 됐어?"
+    },
+    {
+      "id": "cf-10",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "faith",
+      "tags": [
+        "faith",
+        "wedding"
+      ],
+      "type": "text",
+      "text": "결혼 후 주일은 어떻게 보내고 싶어?"
+    },
+    {
+      "id": "cf-11",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "faith",
+      "tags": [
+        "faith",
+        "wedding",
+        "diff_church"
+      ],
+      "type": "choice",
+      "text": "결혼 후 다닐 교회를 정할 때, 가장 중요한 기준은?",
+      "choices": [
+        {
+          "id": "cf-11-1",
+          "label": "집과의 거리",
+          "prop": "house"
+        },
+        {
+          "id": "cf-11-2",
+          "label": "익숙한 공동체",
+          "prop": "people"
+        },
+        {
+          "id": "cf-11-3",
+          "label": "예배 분위기",
+          "prop": "church"
+        },
+        {
+          "id": "cf-11-4",
+          "label": "둘이 새로 찾아보기",
+          "prop": "map"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "co-01",
+      "relations": [
+        "couple"
+      ],
+      "level": 1,
+      "category": "faith",
+      "tags": [
+        "faith_one_side"
+      ],
+      "type": "text",
+      "text": "상대의 신앙(또는 신앙이 없는 것)에 대해 궁금했던 점이 있다면?"
+    },
+    {
+      "id": "co-02",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith_one_side"
+      ],
+      "type": "choice",
+      "text": "교회 행사나 모임에 함께 가는 것, 어느 정도가 편해?",
+      "choices": [
+        {
+          "id": "co-02-1",
+          "label": "기꺼이 함께 가도 좋아",
+          "prop": "church"
+        },
+        {
+          "id": "co-02-2",
+          "label": "가끔은 괜찮아",
+          "prop": "calendar"
+        },
+        {
+          "id": "co-02-3",
+          "label": "특별한 날만",
+          "prop": "gift"
+        },
+        {
+          "id": "co-02-4",
+          "label": "아직은 조금 부담돼",
+          "prop": "cloud"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "co-03",
+      "relations": [
+        "couple"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith_one_side"
+      ],
+      "type": "text",
+      "text": "신앙에 대한 생각이 다를 때, 서로 지켜 줬으면 하는 한 가지는?"
+    },
+    {
+      "id": "co-04",
+      "relations": [
+        "couple"
+      ],
+      "level": 3,
+      "category": "faith",
+      "tags": [
+        "faith_one_side"
+      ],
+      "type": "text",
+      "text": "신앙과 관련해서 서로에게 고마웠던 순간이 있다면?"
+    },
+    {
+      "id": "m-01",
+      "relations": [
+        "married"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "둘이 집에서 보내는 저녁, 더 좋은 건?",
+      "choices": [
+        {
+          "id": "m-01-1",
+          "label": "같이 요리하기",
+          "prop": "pan"
+        },
+        {
+          "id": "m-01-2",
+          "label": "영화 한 편",
+          "prop": "movie"
+        },
+        {
+          "id": "m-01-3",
+          "label": "각자 편하게 쉬기",
+          "prop": "book"
+        },
+        {
+          "id": "m-01-4",
+          "label": "동네 산책",
+          "prop": "walk"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "m-02",
+      "relations": [
+        "married"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 집에서 가장 좋아하는 자리는?"
+    },
+    {
+      "id": "m-03",
+      "relations": [
+        "married"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 둘이 같이 즐겨 보는 프로그램이나 영상은?"
+    },
+    {
+      "id": "m-04",
+      "relations": [
+        "married"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "주말 아침 메뉴로 가장 반가운 건?",
+      "choices": [
+        {
+          "id": "m-04-1",
+          "label": "바삭한 토스트",
+          "prop": "toast"
+        },
+        {
+          "id": "m-04-2",
+          "label": "든든한 집밥",
+          "prop": "rice"
+        },
+        {
+          "id": "m-04-3",
+          "label": "배달 브런치",
+          "prop": "brunch"
+        },
+        {
+          "id": "m-04-4",
+          "label": "커피 한 잔이면 충분",
+          "prop": "coffee"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "m-05",
+      "relations": [
+        "married"
+      ],
+      "level": 1,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "결혼하고 생긴 우리만의 소소한 습관은?"
+    },
+    {
+      "id": "m-06",
+      "relations": [
+        "married"
+      ],
+      "level": 1,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "처음 같이 살던 때, 기억에 남는 장면 하나는?"
+    },
+    {
+      "id": "m-07",
+      "relations": [
+        "married"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 둘이 같이 크게 웃었던 일은?"
+    },
+    {
+      "id": "m-08",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "결혼 전과 비교해서 스스로 가장 달라졌다고 느끼는 점은?"
+    },
+    {
+      "id": "m-09",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "집안일 중에 은근히 좋아하는 것 하나와, 조금 버거운 것 하나는?"
+    },
+    {
+      "id": "m-10",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 함께 살면서 고마웠던 일이 있다면?"
+    },
+    {
+      "id": "m-11",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "다투고 나서 화해할 때, 너에게 가장 도움이 되는 건?",
+      "choices": [
+        {
+          "id": "m-11-1",
+          "label": "먼저 건네는 말 한마디",
+          "prop": "chat"
+        },
+        {
+          "id": "m-11-2",
+          "label": "잠깐 혼자 정리할 시간",
+          "prop": "moon"
+        },
+        {
+          "id": "m-11-3",
+          "label": "말없이 안아 주기",
+          "prop": "heart"
+        },
+        {
+          "id": "m-11-4",
+          "label": "맛있는 거 같이 먹기",
+          "prop": "bowl"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "m-12",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "다음 휴가로 더 끌리는 건?",
+      "choices": [
+        {
+          "id": "m-12-1",
+          "label": "국내 여행",
+          "prop": "bus"
+        },
+        {
+          "id": "m-12-2",
+          "label": "해외 여행",
+          "prop": "plane"
+        },
+        {
+          "id": "m-12-3",
+          "label": "집에서 푹 쉬기",
+          "prop": "sofa"
+        },
+        {
+          "id": "m-12-4",
+          "label": "가족 만나러 가기",
+          "prop": "house"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "m-13",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "양가 가족 일로 요즘 마음 쓰이는 게 있다면, 편하게 이야기해 줄래?"
+    },
+    {
+      "id": "m-14",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "하루 중 둘이 이야기 나누기 가장 편한 때는?",
+      "choices": [
+        {
+          "id": "m-14-1",
+          "label": "아침 먹으면서",
+          "prop": "sun"
+        },
+        {
+          "id": "m-14-2",
+          "label": "퇴근하고 나서",
+          "prop": "house"
+        },
+        {
+          "id": "m-14-3",
+          "label": "자기 전에",
+          "prop": "moon"
+        },
+        {
+          "id": "m-14-4",
+          "label": "주말에 여유 있게",
+          "prop": "calendar"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "m-15",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 서로 칭찬해 주고 싶은 모습 하나는?"
+    },
+    {
+      "id": "m-16",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "생활비나 지출 이야기를 나눌 때, 어떤 방식이 편해?",
+      "choices": [
+        {
+          "id": "m-16-1",
+          "label": "정해진 날 같이 점검",
+          "prop": "calendar"
+        },
+        {
+          "id": "m-16-2",
+          "label": "필요할 때마다 그때그때",
+          "prop": "chat"
+        },
+        {
+          "id": "m-16-3",
+          "label": "한 사람이 정리해서 공유",
+          "prop": "notebook"
+        },
+        {
+          "id": "m-16-4",
+          "label": "아직 잘 모르겠어",
+          "prop": "question"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "m-17",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "각자의 취미 시간, 일주일에 어느 정도면 좋을까?",
+      "choices": [
+        {
+          "id": "m-17-1",
+          "label": "하루 정도 통째로",
+          "prop": "calendar"
+        },
+        {
+          "id": "m-17-2",
+          "label": "반나절씩 두 번",
+          "prop": "clock"
+        },
+        {
+          "id": "m-17-3",
+          "label": "짧게 자주",
+          "prop": "timer"
+        },
+        {
+          "id": "m-17-4",
+          "label": "그때그때 상의해서",
+          "prop": "chat"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "m-18",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "지쳤을 때 곁에서 해 주면 가장 힘이 되는 건?"
+    },
+    {
+      "id": "m-19",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "서로 다른 점 중에, 오히려 좋다고 느끼는 건?"
+    },
+    {
+      "id": "m-20",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "혼자만의 시간이 필요할 때, 어떻게 알려 주면 좋을까?",
+      "choices": [
+        {
+          "id": "m-20-1",
+          "label": "미리 말로 알려 주기",
+          "prop": "chat"
+        },
+        {
+          "id": "m-20-2",
+          "label": "우리만의 신호 정하기",
+          "prop": "bell"
+        },
+        {
+          "id": "m-20-3",
+          "label": "메시지로 살짝",
+          "prop": "phone"
+        },
+        {
+          "id": "m-20-4",
+          "label": "눈치껏 알아봐 주기",
+          "prop": "eye"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "m-21",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "우리 부부가 앞으로도 꼭 지키고 싶은 것 하나는?"
+    },
+    {
+      "id": "m-22",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 혼자 품고 있는 고민이 있다면, 조금만 나눠 줄래?"
+    },
+    {
+      "id": "m-23",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "10년 뒤 우리의 평범한 하루를 그려 본다면?"
+    },
+    {
+      "id": "m-24",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "결혼 생활에서 조금 더 바라는 게 있다면, 하나만 부드럽게 말해 줄래?"
+    },
+    {
+      "id": "m-25",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "우리가 함께 가장 잘 이겨 냈다고 생각하는 순간은?"
+    },
+    {
+      "id": "m-26",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "나이가 들면 어디서, 어떤 모습으로 함께 살고 싶어?"
+    },
+    {
+      "id": "m-27",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "서로의 부모님께 해 드리고 싶은 일이 있다면?"
+    },
+    {
+      "id": "m-28",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "은퇴하고 나서 함께 해 보고 싶은 일은?",
+      "choices": [
+        {
+          "id": "m-28-1",
+          "label": "여행 다니기",
+          "prop": "plane"
+        },
+        {
+          "id": "m-28-2",
+          "label": "작은 가게나 일",
+          "prop": "store"
+        },
+        {
+          "id": "m-28-3",
+          "label": "텃밭 가꾸며 지내기",
+          "prop": "sprout"
+        },
+        {
+          "id": "m-28-4",
+          "label": "배우고 싶던 것 배우기",
+          "prop": "book"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "mk-01",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [
+        "kids"
+      ],
+      "type": "text",
+      "text": "요즘 아이를 보며 가장 뿌듯했던 순간은?"
+    },
+    {
+      "id": "mk-02",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [
+        "kids"
+      ],
+      "type": "choice",
+      "text": "아이와 함께 보내고 싶은 주말은?",
+      "choices": [
+        {
+          "id": "mk-02-1",
+          "label": "공원 나들이",
+          "prop": "tree"
+        },
+        {
+          "id": "mk-02-2",
+          "label": "집에서 같이 놀기",
+          "prop": "blocks"
+        },
+        {
+          "id": "mk-02-3",
+          "label": "체험 학습",
+          "prop": "ticket"
+        },
+        {
+          "id": "mk-02-4",
+          "label": "가족 여행",
+          "prop": "suitcase"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "mk-03",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [
+        "kids"
+      ],
+      "type": "text",
+      "text": "육아하면서 서로에게 가장 고마웠던 순간은?"
+    },
+    {
+      "id": "mk-04",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [
+        "kids"
+      ],
+      "type": "text",
+      "text": "아이와 꼭 해 보고 싶은 경험 하나는?"
+    },
+    {
+      "id": "mk-05",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [
+        "kids"
+      ],
+      "type": "choice",
+      "text": "육아에서 서로 조금 더 나눠 맡으면 좋을 부분이 있다면?",
+      "choices": [
+        {
+          "id": "mk-05-1",
+          "label": "아침 준비",
+          "prop": "sun"
+        },
+        {
+          "id": "mk-05-2",
+          "label": "재우기",
+          "prop": "moon"
+        },
+        {
+          "id": "mk-05-3",
+          "label": "놀아 주기",
+          "prop": "blocks"
+        },
+        {
+          "id": "mk-05-4",
+          "label": "집안일",
+          "prop": "broom"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "mk-06",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [
+        "kids"
+      ],
+      "type": "text",
+      "text": "아이에게 꼭 물려주고 싶은 가치 하나는?"
+    },
+    {
+      "id": "mk-07",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [
+        "kids"
+      ],
+      "type": "text",
+      "text": "아이를 키우면서 새롭게 발견한 너의 모습이 있다면?"
+    },
+    {
+      "id": "mk-08",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "kids",
+        "faith"
+      ],
+      "type": "choice",
+      "text": "가정 예배를 한다면, 어떤 모습이면 좋을까?",
+      "choices": [
+        {
+          "id": "mk-08-1",
+          "label": "식사 전 짧은 기도",
+          "prop": "rice"
+        },
+        {
+          "id": "mk-08-2",
+          "label": "주말 저녁 가족 예배",
+          "prop": "candle"
+        },
+        {
+          "id": "mk-08-3",
+          "label": "잠들기 전 성경 이야기",
+          "prop": "book"
+        },
+        {
+          "id": "mk-08-4",
+          "label": "찬양 같이 부르기",
+          "prop": "music"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "mk-09",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "faith",
+      "tags": [
+        "kids",
+        "faith"
+      ],
+      "type": "text",
+      "text": "아이와 신앙을 나눌 때, 가장 중요하게 생각하는 건?"
+    },
+    {
+      "id": "mf-01",
+      "relations": [
+        "married"
+      ],
+      "level": 1,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "최근 예배에서 마음에 남은 말씀이나 장면은?"
+    },
+    {
+      "id": "mf-02",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "choice",
+      "text": "우리가 함께 지키고 싶은 신앙 습관은?",
+      "choices": [
+        {
+          "id": "mf-02-1",
+          "label": "함께 기도하기",
+          "prop": "hands"
+        },
+        {
+          "id": "mf-02-2",
+          "label": "주일 예배 같이 가기",
+          "prop": "church"
+        },
+        {
+          "id": "mf-02-3",
+          "label": "말씀 나누기",
+          "prop": "book"
+        },
+        {
+          "id": "mf-02-4",
+          "label": "하루 감사 나누기",
+          "prop": "heart"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "mf-03",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "교회 활동과 가정생활 사이, 서로 바라는 균형이 있다면?"
+    },
+    {
+      "id": "mf-04",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "요즘 서로를 위해 기도하고 싶은 제목은?"
+    },
+    {
+      "id": "mf-05",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith",
+        "diff_church"
+      ],
+      "type": "text",
+      "text": "서로 다른 교회를 다니면서 좋은 점과 아쉬운 점은?"
+    },
+    {
+      "id": "mf-06",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "신앙 안에서 서로에게 가장 큰 힘이 됐던 때는?"
+    },
+    {
+      "id": "mo-01",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith_one_side"
+      ],
+      "type": "text",
+      "text": "신앙에 대한 생각이 다른데도, 서로 잘 배려하고 있다고 느끼는 점은?"
+    },
+    {
+      "id": "mo-02",
+      "relations": [
+        "married"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith_one_side"
+      ],
+      "type": "choice",
+      "text": "교회 행사나 모임, 어느 정도 함께하는 게 편해?",
+      "choices": [
+        {
+          "id": "mo-02-1",
+          "label": "기꺼이 함께",
+          "prop": "church"
+        },
+        {
+          "id": "mo-02-2",
+          "label": "가끔은 괜찮아",
+          "prop": "calendar"
+        },
+        {
+          "id": "mo-02-3",
+          "label": "특별한 날만",
+          "prop": "gift"
+        },
+        {
+          "id": "mo-02-4",
+          "label": "각자 편하게",
+          "prop": "door"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "mo-03",
+      "relations": [
+        "married"
+      ],
+      "level": 3,
+      "category": "faith",
+      "tags": [
+        "faith_one_side"
+      ],
+      "type": "text",
+      "text": "신앙과 관련해서 조금 더 이해받고 싶은 부분이 있다면?"
+    },
+    {
+      "id": "p-01",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "같이 먹으러 가고 싶은 음식은?",
+      "choices": [
+        {
+          "id": "p-01-1",
+          "label": "엄마표·아빠표 집밥",
+          "prop": "rice"
+        },
+        {
+          "id": "p-01-2",
+          "label": "든든한 한식당",
+          "prop": "bowl"
+        },
+        {
+          "id": "p-01-3",
+          "label": "고기 구워 먹기",
+          "prop": "grill"
+        },
+        {
+          "id": "p-01-4",
+          "label": "달달한 디저트",
+          "prop": "cake"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-02",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "연락하기 가장 편한 시간대는?",
+      "choices": [
+        {
+          "id": "p-02-1",
+          "label": "아침",
+          "prop": "sun"
+        },
+        {
+          "id": "p-02-2",
+          "label": "점심시간",
+          "prop": "bowl"
+        },
+        {
+          "id": "p-02-3",
+          "label": "저녁",
+          "prop": "moon"
+        },
+        {
+          "id": "p-02-4",
+          "label": "주말",
+          "prop": "calendar"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-03",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 즐겨 보는 프로그램이나 영상은?"
+    },
+    {
+      "id": "p-04",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "같이 가 보고 싶은 곳은?",
+      "choices": [
+        {
+          "id": "p-04-1",
+          "label": "예전에 살던 동네",
+          "prop": "village"
+        },
+        {
+          "id": "p-04-2",
+          "label": "바다",
+          "prop": "sea"
+        },
+        {
+          "id": "p-04-3",
+          "label": "소문난 맛집",
+          "prop": "bowl"
+        },
+        {
+          "id": "p-04-4",
+          "label": "전시·공연",
+          "prop": "ticket"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-05",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 건강을 위해 챙기고 있는 작은 습관은?"
+    },
+    {
+      "id": "p-06",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "명절 음식 중 가장 좋아하는 건?",
+      "choices": [
+        {
+          "id": "p-06-1",
+          "label": "고소한 전",
+          "prop": "pan"
+        },
+        {
+          "id": "p-06-2",
+          "label": "떡국",
+          "prop": "soup"
+        },
+        {
+          "id": "p-06-3",
+          "label": "잡채",
+          "prop": "bowl"
+        },
+        {
+          "id": "p-06-4",
+          "label": "송편",
+          "prop": "rice"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-07",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "집밥 메뉴 중 가장 그리운(또는 가장 자신 있는) 음식은?"
+    },
+    {
+      "id": "p-08",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "서로 연락할 때 가장 편한 방법은?",
+      "choices": [
+        {
+          "id": "p-08-1",
+          "label": "전화",
+          "prop": "phone"
+        },
+        {
+          "id": "p-08-2",
+          "label": "문자·메시지",
+          "prop": "chat"
+        },
+        {
+          "id": "p-08-3",
+          "label": "영상통화",
+          "prop": "video"
+        },
+        {
+          "id": "p-08-4",
+          "label": "사진이나 이모티콘",
+          "prop": "sticker"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-09",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "가족 메시지로 받으면 가장 반가운 연락은?",
+      "choices": [
+        {
+          "id": "p-09-1",
+          "label": "짧은 안부 인사",
+          "prop": "wave"
+        },
+        {
+          "id": "p-09-2",
+          "label": "일상 사진",
+          "prop": "camera"
+        },
+        {
+          "id": "p-09-3",
+          "label": "맛집이나 소식 공유",
+          "prop": "bowl"
+        },
+        {
+          "id": "p-09-4",
+          "label": "'별일 없어요' 한마디",
+          "prop": "heart"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-10",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 가장 큰 즐거움 하나는?"
+    },
+    {
+      "id": "p-11",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "어릴 적(또는 젊은 시절) 살던 동네에서 기억나는 곳은?"
+    },
+    {
+      "id": "p-12",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "같이 사진을 찍는다면 어디가 좋을까요?",
+      "choices": [
+        {
+          "id": "p-12-1",
+          "label": "집 앞에서 편하게",
+          "prop": "house"
+        },
+        {
+          "id": "p-12-2",
+          "label": "여행지에서",
+          "prop": "suitcase"
+        },
+        {
+          "id": "p-12-3",
+          "label": "사진관에서 제대로",
+          "prop": "camera"
+        },
+        {
+          "id": "p-12-4",
+          "label": "맛집에서 기념으로",
+          "prop": "bowl"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-13",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "생일에 받으면 가장 기쁜 선물은?",
+      "choices": [
+        {
+          "id": "p-13-1",
+          "label": "손편지",
+          "prop": "letter"
+        },
+        {
+          "id": "p-13-2",
+          "label": "함께하는 식사",
+          "prop": "bowl"
+        },
+        {
+          "id": "p-13-3",
+          "label": "필요한 물건",
+          "prop": "giftbox"
+        },
+        {
+          "id": "p-13-4",
+          "label": "전화 한 통",
+          "prop": "phone"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-14",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 새로 배워 보고 싶은 것이 있다면?"
+    },
+    {
+      "id": "p-15",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "통화를 마칠 때, 어떤 말을 들으면 마음이 놓이나요?"
+    },
+    {
+      "id": "p-16",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "가족끼리 연락, 어느 정도일 때 마음이 편한가요?",
+      "choices": [
+        {
+          "id": "p-16-1",
+          "label": "매일 짧게라도",
+          "prop": "chat"
+        },
+        {
+          "id": "p-16-2",
+          "label": "일주일에 한두 번",
+          "prop": "calendar"
+        },
+        {
+          "id": "p-16-3",
+          "label": "일이 있을 때 편하게",
+          "prop": "phone"
+        },
+        {
+          "id": "p-16-4",
+          "label": "정해 둔 요일에 통화",
+          "prop": "bell"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-17",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "잔소리처럼 들렸지만, 지금 생각하면 걱정이었던 말이 있나요?"
+    },
+    {
+      "id": "p-18",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "서로에게 부탁하고 싶은 작은 것 하나가 있다면?"
+    },
+    {
+      "id": "p-19",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "고마웠지만 아직 제대로 말하지 못한 일이 있나요?"
+    },
+    {
+      "id": "p-20",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "서로의 젊은 시절이나 지금의 하루에 대해 가장 궁금한 점은?"
+    },
+    {
+      "id": "p-21",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "명절이나 생일 같은 가족 행사, 어떻게 보내면 서로 편할까요?",
+      "choices": [
+        {
+          "id": "p-21-1",
+          "label": "다 같이 모여 식사",
+          "prop": "bowl"
+        },
+        {
+          "id": "p-21-2",
+          "label": "짧게 얼굴만 보기",
+          "prop": "clock"
+        },
+        {
+          "id": "p-21-3",
+          "label": "여행으로 대신하기",
+          "prop": "suitcase"
+        },
+        {
+          "id": "p-21-4",
+          "label": "그때그때 정하기",
+          "prop": "chat"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-22",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "반찬이나 택배를 주고받을 때 가장 반가운 건?",
+      "choices": [
+        {
+          "id": "p-22-1",
+          "label": "집밥 반찬",
+          "prop": "rice"
+        },
+        {
+          "id": "p-22-2",
+          "label": "제철 과일",
+          "prop": "apple"
+        },
+        {
+          "id": "p-22-3",
+          "label": "필요한 생활용품",
+          "prop": "box"
+        },
+        {
+          "id": "p-22-4",
+          "label": "손편지나 메모",
+          "prop": "letter"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-23",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [],
+      "type": "text",
+      "text": "요즘 일(직장이나 집안일)에서 가장 신경 쓰이는 부분은?"
+    },
+    {
+      "id": "p-24",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "가족과 함께 있을 때 가장 마음이 편해지는 순간은?"
+    },
+    {
+      "id": "p-25",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "daily",
+      "tags": [],
+      "type": "choice",
+      "text": "서로 도와주면 좋을 일이 있다면?",
+      "choices": [
+        {
+          "id": "p-25-1",
+          "label": "휴대폰·앱 사용법",
+          "prop": "phone"
+        },
+        {
+          "id": "p-25-2",
+          "label": "건강·병원 정보",
+          "prop": "pill"
+        },
+        {
+          "id": "p-25-3",
+          "label": "요리·살림 팁",
+          "prop": "pan"
+        },
+        {
+          "id": "p-25-4",
+          "label": "서류·은행 일",
+          "prop": "notebook"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-26",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "함께 살 때(또는 지금 함께 살면서) 가장 좋았던 점은?"
+    },
+    {
+      "id": "p-27",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "서로 닮았다고 느끼는 점이 있나요?"
+    },
+    {
+      "id": "p-28",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "집에 찾아가거나 찾아올 때, 어떻게 하면 서로 편할까요?",
+      "choices": [
+        {
+          "id": "p-28-1",
+          "label": "미리 연락하고 오기",
+          "prop": "phone"
+        },
+        {
+          "id": "p-28-2",
+          "label": "언제든 편하게",
+          "prop": "door"
+        },
+        {
+          "id": "p-28-3",
+          "label": "정해 둔 날에만",
+          "prop": "calendar"
+        },
+        {
+          "id": "p-28-4",
+          "label": "짧게 들렀다 가기",
+          "prop": "clock"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-29",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "섭섭했지만 시간이 지나 이해하게 된 일이 있나요?"
+    },
+    {
+      "id": "p-30",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "결혼이나 연애 이야기, 어디까지 나누는 게 편한가요?",
+      "choices": [
+        {
+          "id": "p-30-1",
+          "label": "편하게 다 이야기해요",
+          "prop": "heart"
+        },
+        {
+          "id": "p-30-2",
+          "label": "물어보면 대답할게요",
+          "prop": "chat"
+        },
+        {
+          "id": "p-30-3",
+          "label": "먼저 꺼낼 때까지 기다려 주세요",
+          "prop": "clock"
+        },
+        {
+          "id": "p-30-4",
+          "label": "아직은 조심스러워요",
+          "prop": "cloud"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-31",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "진로나 직장 이야기를 할 때, 어떤 반응이 가장 힘이 되나요?",
+      "choices": [
+        {
+          "id": "p-31-1",
+          "label": "그냥 들어 주기",
+          "prop": "ear"
+        },
+        {
+          "id": "p-31-2",
+          "label": "경험에서 나온 조언",
+          "prop": "book"
+        },
+        {
+          "id": "p-31-3",
+          "label": "믿고 응원해 주기",
+          "prop": "heart"
+        },
+        {
+          "id": "p-31-4",
+          "label": "같이 방법 찾아보기",
+          "prop": "map"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-32",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "돈 이야기(용돈·생활비·도움)를 나눌 때, 어떤 방식이 편한가요?",
+      "choices": [
+        {
+          "id": "p-32-1",
+          "label": "터놓고 미리 정해 두기",
+          "prop": "notebook"
+        },
+        {
+          "id": "p-32-2",
+          "label": "필요할 때만 이야기하기",
+          "prop": "chat"
+        },
+        {
+          "id": "p-32-3",
+          "label": "서로 묻지 않기",
+          "prop": "door"
+        },
+        {
+          "id": "p-32-4",
+          "label": "아직은 어려워요",
+          "prop": "cloud"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-33",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "건강에 대해 서로 걱정되는 부분이 있다면, 부드럽게 이야기해 볼까요?"
+    },
+    {
+      "id": "p-34",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "앞으로 서로에게 바라는 관계는 어떤 모습인가요?"
+    },
+    {
+      "id": "p-35",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "나이 들어가는 것에 대해 요즘 드는 생각은?"
+    },
+    {
+      "id": "p-36",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "가족에게 꼭 전하고 싶은 말 하나는?"
+    },
+    {
+      "id": "p-37",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "어린 시절 가족에게 들었던 말 중, 지금도 마음에 남은 말은?"
+    },
+    {
+      "id": "p-38",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "따로 살면서(또는 함께 살면서) 서로 지켜 주면 좋을 선이 있다면?"
+    },
+    {
+      "id": "p-39",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "누군가와 비교된다고 느낀 적이 있다면, 그때 어떤 말이 위로가 됐을까요?"
+    },
+    {
+      "id": "p-40",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "choice",
+      "text": "부모님의 노후, 미리 함께 이야기해 두고 싶은 것은?",
+      "choices": [
+        {
+          "id": "p-40-1",
+          "label": "어디서 지낼지",
+          "prop": "house"
+        },
+        {
+          "id": "p-40-2",
+          "label": "건강·병원",
+          "prop": "pill"
+        },
+        {
+          "id": "p-40-3",
+          "label": "즐겁게 보낼 거리",
+          "prop": "sprout"
+        },
+        {
+          "id": "p-40-4",
+          "label": "아직은 조금 이른 것 같아요",
+          "prop": "clock"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "p-41",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "서로에게 '미안했어요'라고 말하고 싶은 일이 있다면?"
+    },
+    {
+      "id": "p-42",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "future",
+      "tags": [],
+      "type": "text",
+      "text": "아이 키우는 방식이나 살림 방식이 다를 때, 어떻게 이야기하면 덜 서운할까요?"
+    },
+    {
+      "id": "pf-01",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "어릴 적 교회에서의 기억 중 떠오르는 장면은?"
+    },
+    {
+      "id": "pf-02",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 1,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "가장 좋아하는 찬양이나 말씀 구절은?"
+    },
+    {
+      "id": "pf-03",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "신앙을 물려주고 물려받으면서 좋았던 점은?"
+    },
+    {
+      "id": "pf-04",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "서로를 위해 기도하고 싶은 제목은?"
+    },
+    {
+      "id": "pf-05",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "choice",
+      "text": "가족이 함께 예배드린다면, 어떤 모습이면 좋을까요?",
+      "choices": [
+        {
+          "id": "pf-05-1",
+          "label": "명절 가정 예배",
+          "prop": "candle"
+        },
+        {
+          "id": "pf-05-2",
+          "label": "같은 교회 주일 예배",
+          "prop": "church"
+        },
+        {
+          "id": "pf-05-3",
+          "label": "식사 전 짧은 기도",
+          "prop": "rice"
+        },
+        {
+          "id": "pf-05-4",
+          "label": "영상 예배 함께 보기",
+          "prop": "video"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "pf-06",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "신앙에 대한 생각이 달라졌던 때가 있나요?"
+    },
+    {
+      "id": "pf-07",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "faith",
+      "tags": [
+        "faith"
+      ],
+      "type": "text",
+      "text": "교회 생활과 관련해서 서로 부담스러웠던 점이 있다면, 편하게 나눠 볼까요?"
+    },
+    {
+      "id": "po-01",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith_one_side"
+      ],
+      "type": "choice",
+      "text": "교회나 예배에 함께 가자는 권유, 어느 정도가 편한가요?",
+      "choices": [
+        {
+          "id": "po-01-1",
+          "label": "기꺼이 함께 갈게요",
+          "prop": "church"
+        },
+        {
+          "id": "po-01-2",
+          "label": "가끔은 괜찮아요",
+          "prop": "calendar"
+        },
+        {
+          "id": "po-01-3",
+          "label": "특별한 날만",
+          "prop": "gift"
+        },
+        {
+          "id": "po-01-4",
+          "label": "지금은 조금 어려워요",
+          "prop": "cloud"
+        }
+      ],
+      "allowOther": true,
+      "allowNote": true
+    },
+    {
+      "id": "po-02",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 2,
+      "category": "faith",
+      "tags": [
+        "faith_one_side"
+      ],
+      "type": "text",
+      "text": "신앙에 대한 서로 다른 생각을 존중받는다고 느낀 순간은?"
+    },
+    {
+      "id": "po-03",
+      "relations": [
+        "parent_child"
+      ],
+      "level": 3,
+      "category": "faith",
+      "tags": [
+        "faith_one_side"
+      ],
+      "type": "text",
+      "text": "신앙에 대해 서로에게 조심스럽게 하고 싶었던 말이 있나요?"
+    }
+  ]
+}
