@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { apiFetch } from '../lib/api'
+import { getTokens } from '../lib/session'
 import ChoiceGroup from '../components/ChoiceGroup'
 import { CHURCH_CHOICES, FAITH_CHOICES, KIDS_CHOICES, OPTION_COPY, RELATION_CHOICES } from '../lib/messages'
 
@@ -27,7 +28,7 @@ export default function CreateSpaceScreen({ onDone, onBack }) {
     try {
       const data = await apiFetch('/api/spaces', {
         method: 'POST',
-        body: { nickname: nickname.trim(), relation, options: { faith, diffChurch, kids, wedding, adultChild } },
+        body: { nickname: nickname.trim(), relation, options: { faith, diffChurch, kids, wedding, adultChild }, deviceTokens: getTokens() },
       })
       onDone(data)
     } catch (err) {

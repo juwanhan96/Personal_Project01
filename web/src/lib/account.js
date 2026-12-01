@@ -1,5 +1,6 @@
 // 간편 로그인 (12단계). 화면은 API 주소로 '이동'만 하고, 결과는 /?account=… 로 돌아온다.
 import { apiFetch } from './api'
+import { getTokens } from './session'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 const PENDING_SAVE_KEY = 'uri-pending-save-v1' // 로그인하러 가기 전에 누른 [내 계정에 저장하기] 카드
@@ -74,4 +75,16 @@ export async function logoutDevice(token) {
   } catch {
     // 이미 끊긴 토큰 등
   }
+}
+
+// 다른 기기에서 불러오기: 일회용 코드 → 계정에 묶인 사이마다 이 기기용 토큰(이미 가진 사이는 서버가 건너뜀)
+export async function redeemAll(code) {
+  const { tokens } = await apiFetch('/api/account/redeem', { method: 'POST', body: { code, deviceTokens: getTokens() } })
+  return tokens ?? []
+}
+
+// 로그인 직후 고른 사이만 계정에 묶는다. fromToken = 이미 계정에 묶인 사이의 토큰
+export async function linkDevice(fromToken, tokens) {
+  const { results } = await apiFetch('/api/account/link-device', { method: 'POST', token: fromToken, body: { tokens } })
+  return results ?? []
 }

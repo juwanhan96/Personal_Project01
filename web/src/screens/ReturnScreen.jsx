@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { apiFetch } from '../lib/api'
+import { getTokens } from '../lib/session'
 import { startRestore } from '../lib/account'
 import { groupCode } from '../lib/share'
 import { RETURN_COPY } from '../lib/messages'
@@ -21,7 +22,7 @@ export default function ReturnScreen({ initialCode = '', onDone, onBack }) {
     setBusy(true)
     setError(null)
     try {
-      onDone(await apiFetch('/api/spaces/return', { method: 'POST', body: { code } }))
+      onDone(await apiFetch('/api/spaces/return', { method: 'POST', body: { code, deviceTokens: getTokens() } }))
     } catch (err) {
       setError(err.message)
       setBusy(false)

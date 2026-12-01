@@ -214,6 +214,7 @@ export const ACCOUNT_COPY = {
     none: '이 계정에 연결된 공간이 없어요. 먼저 쓰던 기기에서 로그인해 저장해 주세요.',
     already_linked: '이 기기는 이미 다른 계정에 연결돼 있어요.',
     partner_account: '상대가 이미 같은 계정으로 연결했어요. 각자 자기 계정으로 로그인해 주세요.',
+    limit: '이 계정에는 이미 사이가 5개 있어요. 쓰지 않는 사이에서 나간 뒤 다시 연결해 주세요.',
     error: '로그인을 마치지 못했어요. 다시 시도해 주세요.',
   },
 }
@@ -266,10 +267,17 @@ export const RETURN_COPY = {
 }
 
 export const LEAVE_COPY = {
-  title: '이 기기에서 나가기',
+  title: '나가기',
   logout: '로그아웃',
-  logoutHelp: '다시 로그인하면 이 공간으로 돌아올 수 있어요.',
-  leave: '이 기기에서 나가기',
+  logoutHelp: '이 기기의 모든 사이에서 로그아웃해요. 다시 로그인하면 계정에 묶인 사이로 돌아올 수 있어요.',
+  leave: '이 사이에서 나가기',
+  leaveLinkedHelp: '이 기기에서 이 사이만 닫아요. 다시 로그인하면 돌아올 수 있어요.',
+  // 로그아웃 전 경고: 계정에 묶이지 않은 사이가 이 기기에 있을 때
+  unlinkedWarn: (n) => `이 기기에 계정에 묶이지 않은 사이가 ${n}개 있어요. 함께 로그아웃하면 이 기기에서는 다시 열 수 없어요.`,
+  linkAndLogout: '계정에 묶고 로그아웃',
+  keepAndLogout: '그 사이는 이 기기에 남기고 로그아웃',
+  keptUnlinked: (n) => `계정에 묶지 못한 사이 ${n}개는 이 기기에 남겨 뒀어요.`,
+  afterLeaveLinked: '이 사이에서 나왔어요. 다시 로그인하면 돌아올 수 있어요.',
   warn: '나가면 이 기기에서는 공간을 다시 열 수 없어요.',
   linkAndLeave: '카카오로 연결하고 나가기',
   recommended: '추천',
@@ -281,4 +289,44 @@ export const LEAVE_COPY = {
   afterLeave: "다시 들어오려면 상대에게 '다시 초대하기'를 부탁하세요.",
   keyLine: '내 열쇠 코드',
   cutOff: "이 기기에서는 더 이상 공간을 열 수 없어요. '쓰던 공간으로 돌아가기'로 다시 들어올 수 있어요.",
+}
+
+// ───────────── 여러 사이 · 우편함 (16단계) ─────────────
+
+export const MAILBOX_COPY = {
+  title: '우편함',
+  help: '사이를 골라 들어가요.',
+  newSpace: '+ 새 사이 만들기',
+  headerButton: '사이',
+  waitingName: '기다리는 중',
+  me: (name) => `나: ${name}`,
+  status: {
+    new_card: '새 카드가 왔어요',
+    answers_ready: '답장이 도착했어요',
+    waiting_answer: '상대의 답을 기다리는 중',
+    waiting_partner: '상대가 들어오기를 기다리는 중',
+    quiet: '오늘 이야기는 여기까지',
+  },
+  loading: '사이를 불러오는 중이에요…',
+  // 새 사이 만들기에서 돌아가기
+  back: '← 돌아가기',
+  // 비회원이 두 번째 사이를 만들었을 때 한 번
+  nudge: '사이가 늘었어요. 계정에 묶어 두면 잃어버리지 않아요.',
+  nudgeLogin: '로그인하기',
+  nudgeClose: '닫기',
+  // 옵션
+  optionsTitle: '다른 사이',
+  optionsHelp: '연인, 가족과 관계마다 사이를 따로 만들 수 있어요(최대 5개). 상대는 내 다른 사이를 알 수 없어요.',
+  optionsMailbox: '우편함 보기',
+}
+
+// 로그인 직후 "이 기기의 다른 사이도 계정에 묶을까요?" (자동으로 묶지 않는다)
+export const LINK_OTHERS_COPY = {
+  title: '다른 사이도 묶을까요?',
+  help: '이 기기의 다른 사이도 계정에 묶을까요? 이 기기를 다른 사람과 같이 쓴다면 내 사이만 골라 주세요. 묶은 사이는 다른 기기에서 로그인해도 불러와져요.',
+  item: (partner, relation) => `${partner ?? '기다리는 중'} · ${relation}`,
+  confirm: '고른 사이 묶기',
+  skip: '지금은 넘기기',
+  done: (n) => `사이 ${n}개를 계정에 묶었어요.`,
+  failed: (n) => `사이 ${n}개는 묶지 못했어요(상대와 같은 계정이거나 계정의 사이가 5개예요).`,
 }

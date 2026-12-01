@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { apiFetch } from '../lib/api'
+import { getTokens } from '../lib/session'
 
 const NICKNAME_MAX = 12
 
@@ -17,7 +18,7 @@ export default function JoinScreen({ initialCode = '', onDone, onBack }) {
     setBusy(true)
     setError(null)
     try {
-      onDone(await apiFetch('/api/spaces/join', { method: 'POST', body: { inviteCode: code, nickname: nickname.trim() } }))
+      onDone(await apiFetch('/api/spaces/join', { method: 'POST', body: { inviteCode: code, nickname: nickname.trim(), deviceTokens: getTokens() } }))
     } catch (err) {
       setError(err.message)
       setBusy(false)

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { copyText, groupCode } from '../lib/share'
-import { INVITE_COPY, LEAVE_COPY, RETURN_COPY } from '../lib/messages'
+import { INVITE_COPY, LEAVE_COPY, MAILBOX_COPY, RETURN_COPY } from '../lib/messages'
 
 // message: 로그인 결과·나가기 안내. keyCode: [그냥 나가기] 뒤에 작게 보여 주는 내 열쇠 코드
-export default function StartScreen({ onCreate, onJoin, onReturn, message, keyCode }) {
+// onBack: 이미 사이가 있는 기기에서 [+ 새 사이 만들기]로 왔을 때 돌아가기
+export default function StartScreen({ onCreate, onJoin, onReturn, message, keyCode, onBack }) {
   const [copied, setCopied] = useState(false)
   async function copy() {
     if (!(await copyText(keyCode))) return
@@ -12,6 +13,11 @@ export default function StartScreen({ onCreate, onJoin, onReturn, message, keyCo
   }
   return (
     <div className="start">
+      {onBack && (
+        <button type="button" className="link-back" onClick={onBack}>
+          {MAILBOX_COPY.back}
+        </button>
+      )}
       <div className="start-card">
         <span className="back-heart">♥</span>
         <h1 className="start-title">사이</h1>

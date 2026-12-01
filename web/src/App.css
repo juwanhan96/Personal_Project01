@@ -1475,3 +1475,13 @@
     padding: 0 16px;
   }
 }
+
+/* 우편함(여러 사이, 16단계): 기존 선택지 모양을 그대로 쓰고 간격만 둔다 */
+.mailbox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mailbox .choice {
+  text-align: left;
+}
