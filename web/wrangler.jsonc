@@ -1,0 +1,12 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // 화면(정적 파일) 배포 설정. `npm run deploy -w web` = 빌드 후 Cloudflare Workers 정적 파일로 올린다.
+  // API는 api/wrangler.jsonc (uri-sai-e-api)로 따로 배포한다.
+  "name": "uri-sai-e",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // 주소창에 /어떤경로 로 들어와도 index.html을 돌려준다(SPA)
+    "not_found_handling": "single-page-application"
+  }
+}

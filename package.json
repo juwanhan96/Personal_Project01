@@ -10,6 +10,8 @@
     "dev:web": "npm run dev -w web",
     "dev:api": "npm run dev -w api",
     "build": "npm run build -w web",
-    "lint": "npm run lint -w web"
+    "lint": "npm run lint -w web",
+    "deploy:api": "npm run deploy -w api",
+    "deploy:web": "npm run deploy -w web"
   }
 }

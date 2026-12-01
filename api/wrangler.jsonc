@@ -6,7 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
     // 쉼표로 여러 개. 배포 주소가 정해지면 추가한다.
-    "CORS_ORIGINS": "http://localhost:5173",
+    "CORS_ORIGINS": "http://localhost:5173,https://uri-sai-e.juwanhan96.workers.dev",
     // 개발 도구(/api/dev, X-Debug-Now 시각 주입). 배포에서는 꺼 둔다. 로컬은 .dev.vars에서 1로 켠다.
     "DEV_TOOLS": "0"
   },
@@ -14,9 +14,9 @@
     {
       "binding": "DB",
       "database_name": "uri-sai-e-db",
-      // 원격 DB는 배포(11단계) 때 `npx wrangler d1 create uri-sai-e-db`로 만든 뒤 실제 ID로 바꾼다.
-      // 로컬 개발(--local)은 이 값이 없어도 동작한다.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // 원격 DB (11단계에서 `npx wrangler d1 create uri-sai-e-db`로 만듦, 지역 APAC).
+      // 로컬 개발(--local)은 이 값과 상관없이 .wrangler/ 안의 로컬 DB를 쓴다.
+      "database_id": "ed9ff302-67f4-4853-af9e-85635574d62d",
       "migrations_dir": "migrations"
     }
   ]

@@ -24,7 +24,11 @@
 - DB: Cloudflare D1
 - 인증: Better Auth (익명 사용자 + 카카오·구글·네이버 소셜 로그인, D1 사용)
 - 예약 작업: Cloudflare Cron Trigger (30일 지난 기록 삭제, 파노라마 24시간 자동 생성)
-- 배포: GitHub + Cloudflare
+- 배포: GitHub + Cloudflare. 지금은 `wrangler`로 직접 올린다(GitHub에 올리면 자동 배포되는 연결은 아직 없음)
+  - 화면: https://uri-sai-e.juwanhan96.workers.dev (Workers 정적 파일, `web/wrangler.jsonc`, `npm run deploy:web`)
+  - API: https://uri-sai-e-api.juwanhan96.workers.dev (`api/wrangler.jsonc`, `npm run deploy:api`)
+  - DB: D1 `uri-sai-e-db`(APAC). 마이그레이션은 `npm run db:migrate:remote -w api`. 새 마이그레이션은 기존 파일을 고치지 말고 번호를 늘려 추가한다
+  - 배포 화면의 API 주소는 `web/.env.production`(커밋함), API의 CORS 허용 주소는 `api/wrangler.jsonc`의 `CORS_ORIGINS`
 - 질문과 안내 문구는 미리 작성한 데이터를 쓴다. 운영 중 LLM API는 호출하지 않는다.
 
 ### 나중에 Capacitor로 앱을 감쌀 수 있게 지킬 것
@@ -150,7 +154,7 @@
 8. 마감과 다음 카드 (24시간, 단계 조절) (완료) — 규칙은 `api/src/lib/schedule.js`(하루 = 한국 시각 새벽 4시 기준 `dayStart`/`dayKey`, 단계 계산 `planLevel`)와 `lib/cards.js`(`arriveServiceCard`). 그날 첫 카드는 Cron 없이 누군가 `GET /api/cards/current`를 부를 때 만들고 도착 시각은 새벽 4시(공간을 만든 날은 만든 시각)로 기록. `POST /api/cards/next`는 지금 카드가 둘 다 답함/닫힘일 때만, 하루 N장까지, 동시에 눌러도 한 장(조건부 INSERT). 깊이 선택 `POST /api/cards/:id/depth`(다시 고르면 바뀜, 상대 선택은 응답에 없음). 하루 카드 수 변경은 `daily_limit_next`+`daily_limit_next_from`(마이그레이션 0002)으로 다음 날부터. 새벽 4시 첫 카드가 와도 지난 카드가 24시간 안이면 `pending`으로 보여 주고 답할 수 있다. 상대가 새 카드를 열면 화면을 바꾸지 않고, 보고 있던 카드를 15초마다 다시 확인해 같은 자리에 "OO님이 다음 카드를 열었어요 [보러 가기]"(카드 규칙 8). 테스트: `api/test/schedule.test.mjs`(X-Debug-Now로 날짜 이동). 시각 이동에도 어긋나지 않게: 오늘 장수는 [오늘 4시, 내일 4시) 범위만 세고, 지금 카드·다음 카드 조건·지난 카드는 지금 이후 도착 카드를 보지 않으며, 하루 카드 수는 DB를 바로 바꾸지 않고 시각 기준으로 계산(`withDailyLimit`). 화면: 답이 열리면 질문 카드를 두 줄로 접고, 알림은 한 줄 띠(4초, 하나씩) + 머리글의 종에서 지난 알림. 다음 카드 자리는 카드마다 서버가 주는 `follow`(waiting/can_open/opened/done_today, 카드 규칙 8)로만 그리고, `POST /api/cards/next`는 `{ fromCardId, depth }`를 받아 이미 열렸으면 그 카드를 돌려준다(카드에 `opened_by`, 마이그레이션 0003)
 9. 다음 이야기 남기기 (속마음 카드)
 10. 답변 기록과 30일 자동 삭제 (안내 문구, "우리가 나눈 이야기 N개" 카운트)
-11. 배포 (직전에 코드 정리·비밀 값 점검)
+11. 배포 (직전에 코드 정리·비밀 값 점검) (완료, 2026-12-01) — 배포 전 점검: console.log·debugger 0건, 커밋된 비밀 값 없음, `DEV_TOOLS="0"`, 배포 빌드에 개발 도구 흔적 0건(지울 것 없음). 원격 D1 생성 + 마이그레이션 0001~0003, API·화면 배포, CORS 연결. 배포 주소에서 API 9개·두 브라우저 화면 흐름 확인. 주소와 명령은 위 "기술 조합 · 배포" 참고. 남은 것: GitHub 자동 배포 연결(대시보드), 소셜 로그인 리다이렉트 주소 등록(12단계)
 12. 간편 로그인 (선택 저장, 카카오 → 구글 → 네이버)
 13. 실사용 점검 (브라우저 두 개 또는 휴대폰 두 대)
 14. 파노라마 (이야기 길 → 구간 완성 시 [이대로 만들기]/[직접 꾸미기], 무응답 24시간 뒤 자동 생성 → 상대에게 자동 공유 → 공유 링크: 누구나 생성·누구나 끄기, 관리 화면). 마감 전에 못 끝내면 이후 이어서.
