@@ -265,3 +265,61 @@ test('버그 4/3장: 시각 이동으로 앞날 카드를 받은 뒤 되돌아�
   const me = (await call('GET', '/api/spaces/me', { token: t.me, now: T0 + 2 * H })).data.space
   assert.deepEqual([me.dailyLimit, me.dailyLimitNext], [3, 5])
 })
+
+test('다음 카드 흐름: 두 사람에게 같은 상태(follow), 누가 먼저 열어도 에러 없이 같은 카드', async () => {
+  const t = await space()
+  const view = (token, id, now) => call('GET', `/api/cards/${id}`, { token, now })
+  const nextFrom = (token, id, depth, now) => call('POST', '/api/cards/next', { token, body: { fromCardId: id, depth }, now })
+  let now = T0
+  const card1 = (await current(t.me, now)).data.card
+  // 둘 다 답하기 전: 두 사람 모두 waiting
+  assert.equal((await view(t.me, card1.id, now)).data.follow.state, 'waiting')
+  await answerBoth(t, card1, now)
+  // 둘 다 답한 뒤: 두 사람 모두 can_open (같은 버튼)
+  for (const token of [t.me, t.partner]) assert.deepEqual((await view(token, card1.id, now)).data.follow, { state: 'can_open' })
+
+  // 상대가 먼저 연다
+  now += 60_000
+  const opened = await nextFrom(t.partner, card1.id, 'same', now)
+  assert.equal(opened.status, 201)
+  const card2 = opened.data.card
+  // 내 화면(card1): "상대가 다음 카드를 열었어요" + 그 카드 id
+  const mine = (await view(t.me, card1.id, now)).data.follow
+  assert.deepEqual(mine, { state: 'opened', openedBy: 'partner', cardId: card2.id, partnerName: '상대' })
+  assert.deepEqual((await view(t.partner, card1.id, now)).data.follow, { state: 'opened', openedBy: 'me', cardId: card2.id })
+  // 내가 늦게 눌러도 에러 없이 같은 카드로
+  const late = await nextFrom(t.me, card1.id, 'deeper', now + 1000)
+  assert.equal(late.status, 200)
+  assert.equal(late.data.card.id, card2.id)
+
+  // 오늘 카드를 다 쓰면 두 사람 모두 done_today
+  await answerBoth(t, card2, now)
+  const card3 = (await nextFrom(t.me, card2.id, undefined, now + 2000)).data.card
+  await answerBoth(t, card3, now + 3000)
+  for (const token of [t.me, t.partner]) {
+    assert.deepEqual((await view(token, card3.id, now + 4000)).data.follow, { state: 'done_today' })
+  }
+  // 날이 바뀌어 새 카드가 오면: 자동 도착
+  await current(t.me, RESET_DAY2 + H)
+  const f = (await view(t.partner, card3.id, RESET_DAY2 + H)).data.follow
+  assert.equal(f.state, 'opened')
+  assert.equal(f.openedBy, 'auto')
+})
+
+test('[다음 카드 열기]를 누를 때 보낸 깊이 선택이 반영된다 (상대가 안 골랐으면 지금 정도로)', async () => {
+  // 상대가 '깊게'를 골라 둔 상태에서 내가 '깊게'로 열기 → 2단계
+  const a = await space()
+  let card = (await current(a.me, T0)).data.card
+  await answerBoth(a, card, T0)
+  await vote(a.partner, card, 'deeper', T0)
+  await call('POST', '/api/cards/next', { token: a.me, body: { fromCardId: card.id, depth: 'deeper' }, now: T0 + 1000 })
+  assert.equal(await level(a.me, T0 + 1000), 2)
+  // 상대가 안 고른 상태에서 내가 '깊게'로 열기 → 낮은 쪽(지금 정도로) → 1단계 그대로
+  const b = await space()
+  card = (await current(b.me, T0)).data.card
+  await answerBoth(b, card, T0)
+  await call('POST', '/api/cards/next', { token: b.me, body: { fromCardId: card.id, depth: 'deeper' }, now: T0 + 1000 })
+  assert.equal(await level(b.me, T0 + 1000), 1)
+  // 잘못된 깊이 값은 400
+  assert.equal((await call('POST', '/api/cards/next', { token: b.me, body: { depth: 'deepest' }, now: T0 + 2000 })).status, 400)
+})

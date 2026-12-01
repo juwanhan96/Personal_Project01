@@ -6,7 +6,6 @@ import QuestionCard from '../components/QuestionCard'
 import AnswerForm from '../components/AnswerForm'
 import AnswerView from '../components/AnswerView'
 import StatusBoard from '../components/StatusBoard'
-import DepthPicker from '../components/DepthPicker'
 import NextCard from '../components/NextCard'
 
 // 화면은 서버가 준 카드 상태(view)를 그대로 그린다.
@@ -51,7 +50,7 @@ function formatRemaining(ms) {
 export default function CardScreen({ token, partnerName }) {
   const [view, setView] = useState(null)
   const [viewingId, setViewingId] = useState(null) // null = 지금 카드, 아니면 아직 답할 수 있는 지난 카드
-  const [newArrival, setNewArrival] = useState(null) // 상대가 새 카드를 열었을 때
+  const [reloadKey, setReloadKey] = useState(0) // '지금 카드'를 다시 불러올 때 올린다
   const [ui, setUi] = useState(readUi)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -88,10 +87,10 @@ export default function CardScreen({ token, partnerName }) {
     return () => {
       cancelled = true
     }
-  }, [token, path])
+  }, [token, path, reloadKey])
 
-  // 주기적으로 다시 확인한다. 지금 카드를 보는 중에 상대가 새 카드를 열었으면
-  // 화면을 갑자기 바꾸지 않고 "새 카드가 도착했어요"로 알린다.
+  // 지금 보고 있는 카드를 주기적으로 다시 확인한다(화면을 다른 카드로 갑자기 바꾸지 않는다).
+  // 상대가 다음 카드를 열면 이 카드의 follow가 'opened'로 바뀌어 같은 자리에 "OO님이 다음 카드를 열었어요"가 뜬다.
   const waiting = Boolean(view?.me.answer && !view.partner.submitted && view.card.status === 'open')
   const shownId = view?.card.id
   useEffect(() => {
@@ -99,9 +98,7 @@ export default function CardScreen({ token, partnerName }) {
     const t = setInterval(
       async () => {
         try {
-          const v = await apiFetch(path, { token })
-          if (v.card.id === shownId) setView(v)
-          else setNewArrival(v)
+          setView(await apiFetch(`/api/cards/${shownId}`, { token }))
         } catch {
           // 다음 차례에 다시 시도
         }
@@ -109,7 +106,7 @@ export default function CardScreen({ token, partnerName }) {
       waiting ? POLL_WAITING_MS : POLL_IDLE_MS,
     )
     return () => clearInterval(t)
-  }, [waiting, token, path, shownId])
+  }, [waiting, token, shownId])
 
   const act = (url, body) =>
     run(async () => {
@@ -119,19 +116,26 @@ export default function CardScreen({ token, partnerName }) {
   const submit = () => act(`/api/cards/${view.card.id}/answers`, toAnswer(view.card.question, cardUi.draft))
   const open = () => act(`/api/cards/${view.card.id}/open`)
   const chooseDepth = (choice) => act(`/api/cards/${view.card.id}/depth`, { choice })
+  // 누구나 누를 수 있다. 내 깊이 선택이 함께 가고, 상대가 먼저 열었으면 서버가 그 카드를 돌려준다.
   const openNext = () =>
     run(async () => {
-      const v = await apiFetch('/api/cards/next', { method: 'POST', token })
+      const body = { fromCardId: view.card.id }
+      if (view.card.kind === 'service' && view.card.status === 'answered') body.depth = view.me.depth ?? 'same'
+      const v = await apiFetch('/api/cards/next', { method: 'POST', token, body })
       setViewingId(null)
-      setNewArrival(null)
       setView(v)
     })
 
   function showCard(id) {
-    setNewArrival(null)
     setError(null)
     setView(null)
     setViewingId(id)
+  }
+
+  // [보러 가기]: 지금 카드로
+  function goCurrent() {
+    showCard(null)
+    setReloadKey((k) => k + 1)
   }
 
   const card = view?.card
@@ -145,27 +149,8 @@ export default function CardScreen({ token, partnerName }) {
 
   return (
     <>
-      {newArrival && (
-        <div className="notice-card notice-new">
-          <p>{NEXT_COPY.newArrived}</p>
-          <div className="invite-actions">
-            <button
-              type="button"
-              className="btn btn-small btn-primary"
-              onClick={() => {
-                setViewingId(null)
-                setView(newArrival)
-                setNewArrival(null)
-              }}
-            >
-              {NEXT_COPY.goNew}
-            </button>
-          </div>
-        </div>
-      )}
-
       {viewingId && (
-        <button type="button" className="link-back" onClick={() => showCard(null)}>
+        <button type="button" className="link-back" onClick={goCurrent}>
           {NEXT_COPY.backToToday}
         </button>
       )}
@@ -243,12 +228,18 @@ export default function CardScreen({ token, partnerName }) {
             </div>
           )}
 
-          {/* 지금 카드를 마친 뒤: 깊이 고르기 → 다음 카드 */}
-          {card.isLatest && revealed && card.kind === 'service' && (
-            <DepthPicker value={view.me.depth ?? 'same'} onChange={chooseDepth} disabled={busy} />
-          )}
-          {card.isLatest && (revealed || closed) && view.day && (
-            <NextCard day={view.day} onOpen={openNext} busy={busy} note={closed ? NEXT_COPY.afterClosed : null} />
+          {/* 카드를 마친 뒤 '다음 카드' 자리: 서버의 follow 값 하나로 두 사람 화면을 똑같이 */}
+          {(revealed || closed) && (
+            <NextCard
+              follow={view.follow}
+              showDepth={revealed && card.kind === 'service'}
+              depth={view.me.depth ?? 'same'}
+              onDepth={chooseDepth}
+              onOpen={openNext}
+              onGo={goCurrent}
+              busy={busy}
+              note={closed ? NEXT_COPY.afterClosed : null}
+            />
           )}
 
           {!viewingId && view.pending?.length > 0 && (

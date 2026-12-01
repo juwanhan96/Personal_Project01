@@ -118,9 +118,15 @@ export const DEPTH_COPY = {
 export const NEXT_COPY = {
   open: '다음 카드 열기',
   todayCount: (count, limit) => `오늘 ${count}/${limit}장`,
-  doneForToday: '오늘 나눌 카드는 여기까지예요. 새벽 4시에 새 카드가 도착해요.',
+  doneForToday: '오늘 카드는 여기까지예요. 내일 새벽 4시에 새 카드가 와요.',
   afterClosed: '다음 카드는 조금 가벼운 이야기로 준비할게요.',
-  newArrived: '새 카드가 도착했어요',
+  // 이 카드 뒤에 새 카드가 열렸을 때 (누가 열었는지에 따라)
+  opened: (f) =>
+    f.openedBy === 'partner'
+      ? `${f.partnerName ?? '상대'}님이 다음 카드를 열었어요`
+      : f.openedBy === 'auto'
+        ? '새 카드가 도착했어요'
+        : '다음 카드가 열려 있어요',
   goNew: '보러 가기',
   pendingTitle: '아직 답할 수 있는 카드가 있어요',
   backToToday: '← 오늘의 카드로',

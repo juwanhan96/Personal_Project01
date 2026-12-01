@@ -747,16 +747,32 @@
   background: #fff6f3;
   color: #b4483f;
 }
-.next-card {
-  margin-top: 16px;
+/* 카드를 마친 뒤 '다음 카드' 자리 (두 사람 화면이 같은 자리·같은 모양) */
+.next-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
 }
-.notice-new {
+.next-slot .depth {
+  margin-top: 0;
+}
+.next-opened {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding-right: 14px;
-  margin-bottom: 8px;
-  border-color: var(--accent);
+  gap: 10px;
+  padding: 14px 14px 14px 18px;
+  border-radius: 20px;
+  border: 2px solid var(--accent);
+  background: #fff6f0;
+  font-weight: 700;
+}
+.next-opened p {
+  margin: 0;
+}
+.next-opened .btn-small {
+  flex: none;
 }
 
 /* ---------- 아직 답할 수 있는 지난 카드 ---------- */
@@ -993,8 +1009,9 @@
     --above-card: 310px;
     padding-top: max(0px, calc(50dvh - var(--above-card)));
   }
-  /* 카드 위에 초대 코드나 결혼 이야기 묻기가 있으면 그것만으로도 카드가 충분히 내려오므로 여백을 빼고 위에서부터 */
-  .screen:has(.invite, .notice-ask) {
+  /* 답이 열려 카드가 접혔거나(내용이 길어짐), 카드 위에 초대 코드·결혼 이야기 묻기가 있으면 가운데로 내리지 않는다
+     (머리말 아래 큰 빈 공간 방지) */
+  .screen:has(.invite, .notice-ask, .mini-card) {
     padding-top: 16px;
   }
   /* 시작 화면은 카드 대신 시작 카드 기준 */

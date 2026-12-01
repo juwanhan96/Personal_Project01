@@ -11,6 +11,7 @@ import {
   countToday,
   dayInfo,
   ensureTodayCard,
+  followFor,
   getCardInSpace,
   getLatestCard,
   pendingCards,
@@ -37,8 +38,26 @@ async function respond(c, card, status = 200) {
   const view = await cardViewFor(db, card, member, now)
   view.card.isLatest = latest?.id === card.id
   view.day = await dayInfo(db, space, latest, now)
+  // 두 사람 화면의 '다음 카드' 자리는 이 값 하나로만 그린다
+  view.follow = await followFor(db, space, card, member, now)
+  if (view.follow.state === 'opened' && view.follow.openedBy === 'partner') {
+    view.follow.partnerName = (
+      await db.prepare('SELECT nickname FROM members WHERE space_id = ? AND id <> ?').bind(space.id, member.id).first()
+    )?.nickname
+  }
   view.pending = await pendingCards(db, space.id, latest?.id, member.id, now)
   return c.json(view, status)
+}
+
+// 깊이 선택 저장(다시 고르면 바뀐다). 둘 다 답한 서비스 카드에만.
+async function saveDepth(db, card, member, choice, now) {
+  await db
+    .prepare(
+      `INSERT INTO depth_votes (card_id, member_id, choice, created_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT (card_id, member_id) DO UPDATE SET choice = excluded.choice, created_at = excluded.created_at`,
+    )
+    .bind(card.id, member.id, choice, now)
+    .run()
 }
 
 // 지금 카드. 오늘 카드가 아직 없으면 그날 첫 카드가 도착한다(새벽 4시 도착으로 기록).
@@ -53,26 +72,47 @@ cards.get('/current', async (c) => {
 })
 
 // [다음 카드 열기]: 지금 카드를 두 사람이 모두 답했거나 닫혔을 때, 하루 N장까지.
+// body: { fromCardId: 지금 보고 있는 카드, depth?: 내 깊이 선택 }
+// - 누르면 내 깊이 선택이 함께 저장된다(상대가 안 골랐으면 '지금 정도로')
+// - 상대가 먼저 열었거나 날이 바뀌어 새 카드가 이미 있으면, 에러 없이 그 카드를 돌려준다(누가 눌러도 같은 결과)
 cards.post('/next', async (c) => {
   const db = c.env.DB
+  const member = c.get('member')
   const now = getNow(c)
   const space = await loadSpace(c)
+  const body = await readJson(c)
+
+  const from = body.fromCardId
+    ? await getCardInSpace(db, body.fromCardId, space.id)
+    : await getLatestCard(db, space.id, now)
+  if (!from) return fail(c, 404, 'CARD_NOT_FOUND', '카드를 찾을 수 없어요.')
+  if (body.depth !== undefined) {
+    if (!DEPTH_CHOICES.includes(body.depth)) return fail(c, 400, 'INVALID_DEPTH', '가볍게 / 지금 정도로 / 조금 더 깊게 중에 골라 주세요.')
+    if (from.kind === 'service' && from.both_answered_at) await saveDepth(db, from, member, body.depth, now)
+  }
 
   // 날이 바뀌었으면 오늘 첫 카드가 곧 다음 카드다
   const daily = await ensureTodayCard(db, space, now)
   if (daily) return respond(c, daily, 201)
 
+  // 이 카드 뒤에 이미 새 카드가 있으면(상대가 먼저 열었으면) 그 카드로
   const latest = await getLatestCard(db, space.id, now)
-  if (cardStatus(latest, now) === 'open') {
+  if (latest.arrived_at > from.arrived_at) return respond(c, latest)
+
+  if (cardStatus(from, now) === 'open') {
     return fail(c, 409, 'CARD_IN_PROGRESS', '지금 카드를 두 사람이 모두 답하면 다음 카드를 열 수 있어요.')
   }
   if ((await countToday(db, space.id, now)) >= space.daily_limit) {
-    return fail(c, 409, 'DAILY_LIMIT', '오늘 나눌 카드는 여기까지예요. 새벽 4시에 새 카드가 도착해요.')
+    return fail(c, 409, 'DAILY_LIMIT', '오늘 카드는 여기까지예요. 내일 새벽 4시에 새 카드가 와요.')
   }
-  const card = await arriveServiceCard(db, space, now, { mode: 'next', afterArrivedAt: latest.arrived_at })
+  const card = await arriveServiceCard(db, space, now, {
+    mode: 'next',
+    afterArrivedAt: latest.arrived_at,
+    openedBy: member.id,
+  })
   if (card) return respond(c, card, 201)
 
-  // 그 사이 상대가 먼저 열었으면 그 카드를 돌려준다
+  // 동시에 눌러 상대 쪽이 먼저 들어갔으면 그 카드를 돌려준다
   const newer = await getLatestCard(db, space.id, now)
   if (newer.id !== latest.id) return respond(c, newer)
   return fail(c, 404, 'NO_QUESTION', '지금 조건에 맞는 질문이 없어요.')
@@ -150,13 +190,7 @@ cards.post('/:id/depth', async (c) => {
   if (!card.both_answered_at) return fail(c, 403, 'NOT_BOTH_ANSWERED', '두 사람 모두 답한 뒤에 고를 수 있어요.')
   const { choice } = await readJson(c)
   if (!DEPTH_CHOICES.includes(choice)) return fail(c, 400, 'INVALID_DEPTH', '가볍게 / 지금 정도로 / 조금 더 깊게 중에 골라 주세요.')
-  await db
-    .prepare(
-      `INSERT INTO depth_votes (card_id, member_id, choice, created_at) VALUES (?, ?, ?, ?)
-       ON CONFLICT (card_id, member_id) DO UPDATE SET choice = excluded.choice, created_at = excluded.created_at`,
-    )
-    .bind(card.id, member.id, choice, getNow(c))
-    .run()
+  await saveDepth(db, card, member, choice, getNow(c))
   return respond(c, card)
 })
 

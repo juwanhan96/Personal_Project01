@@ -61,7 +61,7 @@ export async function countToday(db, spaceId, now) {
 // mode 'daily': 그날 첫 카드. 초기화 시각(새벽 4시)에 도착한 것으로 기록한다. 오늘 카드가 하나도 없을 때만.
 // mode 'next' : [다음 카드 열기]. afterArrivedAt 뒤로 새 카드가 없고, 오늘 카드 수가 하루 N장보다 적을 때만.
 // 두 사람이 동시에 눌러도 한 장만 생기도록 조건을 INSERT 문 안에서 검사한다. 이미 생겼으면 null.
-export async function arriveServiceCard(db, space, now, { mode, afterArrivedAt = 0 }) {
+export async function arriveServiceCard(db, space, now, { mode, afterArrivedAt = 0, openedBy = null }) {
   const start = dayStart(now)
   const prev = await db
     .prepare("SELECT * FROM cards WHERE space_id = ? AND kind = 'service' AND arrived_at <= ? ORDER BY arrived_at DESC LIMIT 1")
@@ -108,10 +108,10 @@ export async function arriveServiceCard(db, space, now, { mode, afterArrivedAt =
   const [inserted] = await db.batch([
     db
       .prepare(
-        `INSERT INTO cards (id, space_id, kind, question_id, level, category, is_mixed, arrived_at, closes_at)
-         SELECT ?, ?, 'service', ?, ?, ?, ?, ?, ? WHERE ${where}`,
+        `INSERT INTO cards (id, space_id, kind, question_id, level, category, is_mixed, arrived_at, closes_at, opened_by)
+         SELECT ?, ?, 'service', ?, ?, ?, ?, ?, ?, ? WHERE ${where}`,
       )
-      .bind(card.id, space.id, card.question_id, card.level, card.category, card.is_mixed, card.arrived_at, card.closes_at, ...params),
+      .bind(card.id, space.id, card.question_id, card.level, card.category, card.is_mixed, card.arrived_at, card.closes_at, openedBy, ...params),
     // 카드가 실제로 들어갔을 때만 공간의 현재 단계를 바꾼다
     db
       .prepare(
@@ -235,4 +235,26 @@ export async function cardViewFor(db, card, member, now) {
       answer: canSeeTheirs ? answerView(theirs) : null,
     },
   }
+}
+
+// 이 카드 다음에 무슨 일이 있었는지 (두 사람 화면의 '다음 카드' 자리를 똑같이 그리기 위한 값)
+// - waiting   : 이 카드를 아직 두 사람이 다 답하지 않았고 24시간도 안 지남
+// - opened    : 이 카드 뒤에 새 카드가 있음 → 누가 열었는지(me / partner / auto=새벽 4시 자동 도착)와 지금 카드 id
+// - done_today: 이 카드를 마쳤고 오늘 카드를 다 씀
+// - can_open  : 이 카드를 마쳤고 다음 카드를 열 수 있음 (두 사람 모두 같은 버튼)
+// 지금 시각 이후에 도착한 카드는 보지 않는다(개발용 시각 이동 대비).
+export async function followFor(db, space, card, member, now) {
+  const after = await db
+    .prepare('SELECT id, opened_by FROM cards WHERE space_id = ? AND arrived_at > ? AND arrived_at <= ? ORDER BY arrived_at ASC LIMIT 1')
+    .bind(space.id, card.arrived_at, now)
+    .first()
+  if (after) {
+    const latest = await getLatestCard(db, space.id, now)
+    const openedBy = after.opened_by == null ? 'auto' : after.opened_by === member.id ? 'me' : 'partner'
+    return { state: 'opened', openedBy, cardId: latest.id }
+  }
+  if (cardStatus(card, now) === 'open') return { state: 'waiting' }
+  const count = await countToday(db, space.id, now)
+  // 날이 바뀌어 오늘 카드가 아직 없으면 열 수 있다(누르면 오늘 첫 카드가 온다)
+  return { state: count >= space.daily_limit ? 'done_today' : 'can_open' }
 }
