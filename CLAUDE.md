@@ -31,6 +31,7 @@
   - API: https://sai-us-api.juwanhan96.workers.dev (Worker `sai-us-api`, `api/wrangler.jsonc`, `npm run deploy:api`)
   - DB: D1 `uri-sai-e-db`(APAC, 이름 변경 전에 만들어 이름은 그대로). 마이그레이션은 `npm run db:migrate:remote -w api`. 새 마이그레이션은 기존 파일을 고치지 말고 번호를 늘려 추가한다
   - 배포 화면의 API 주소는 `web/.env.production`(커밋함), API의 CORS 허용 주소는 `api/wrangler.jsonc`의 `CORS_ORIGINS`
+  - **배포 확인용 공간 정리** (2026-12-02 결정, devlog 20): 배포 확인 중 Claude Code가 그 작업에서 직접 만든 확인용 공간(닉네임이 '확인'·'배포확인'으로 시작하고 계정 연결(`members.user_id`)이 없는 것)은 확인이 끝나면 묻지 않고 지우고, 지운 목록과 남은 데이터 확인 결과(연결이 끊긴 행 0건 등)만 보고한다. 그 밖의 공간은 지금처럼 목록을 먼저 보여 주고 확인받은 뒤 지운다.
 - 질문과 안내 문구는 미리 작성한 데이터를 쓴다. 운영 중 LLM API는 호출하지 않는다.
 
 ### 나중에 Capacitor로 앱을 감쌀 수 있게 지킬 것
