@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { apiFetch } from '../lib/api'
 import { getTokens } from '../lib/session'
 import ChoiceGroup from '../components/ChoiceGroup'
-import { CHURCH_CHOICES, FAITH_CHOICES, KIDS_CHOICES, OPTION_COPY, RELATION_CHOICES, START_COPY } from '../lib/messages'
+import FieldError from '../components/FieldError'
+import { CHURCH_CHOICES, FAITH_CHOICES, FORM_ERRORS, KIDS_CHOICES, OPTION_COPY, RELATION_CHOICES, START_COPY } from '../lib/messages'
 
 const NICKNAME_MAX = 12
 
@@ -16,13 +17,28 @@ export default function CreateSpaceScreen({ onDone, onBack, backLabel = '← 처
   const [adultChild, setAdultChild] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
-
-  // 부모와 자녀는 '자녀가 만 19세 이상' 확인이 있어야 만들 수 있다
-  const valid = nickname.trim().length > 0 && relation && (relation !== 'parent_child' || adultChild)
+  const [missing, setMissing] = useState({}) // 누를 때 빠진 칸: { nickname, relation, adultChild }
+  const nicknameRef = useRef(null)
+  const relationRef = useRef(null)
+  const adultRef = useRef(null)
+  const clear = (key) => setMissing((m) => (m[key] ? { ...m, [key]: false } : m))
 
   async function submit(e) {
     e.preventDefault()
-    if (!valid || busy) return
+    if (busy) return
+    // 버튼은 항상 누를 수 있다. 빠진 칸이 있으면 그 칸 아래 안내 + 첫 빠진 칸으로 포커스
+    // 부모와 자녀는 '자녀가 만 19세 이상' 확인이 있어야 만들 수 있다(서버도 검사)
+    const miss = {
+      nickname: nickname.trim().length === 0,
+      relation: !relation,
+      adultChild: relation === 'parent_child' && !adultChild,
+    }
+    const firstRef = miss.nickname ? nicknameRef : miss.relation ? relationRef : miss.adultChild ? adultRef : null
+    if (firstRef) {
+      setMissing(miss)
+      firstRef.current?.focus()
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -50,22 +66,53 @@ export default function CreateSpaceScreen({ onDone, onBack, backLabel = '← 처
           type="text"
           value={nickname}
           maxLength={NICKNAME_MAX}
-          onChange={(e) => setNickname(e.target.value)}
+          onChange={(e) => {
+            setNickname(e.target.value)
+            clear('nickname')
+          }}
           placeholder="상대에게 보일 이름"
           autoFocus
+          ref={nicknameRef}
+          aria-invalid={missing.nickname || undefined}
+          aria-describedby={missing.nickname ? 'nickname-error' : undefined}
         />
+        <FieldError id="nickname-error">{missing.nickname && FORM_ERRORS.nickname}</FieldError>
       </label>
 
-      <ChoiceGroup name="relation" legend="우리는 어떤 사이인가요?" options={RELATION_CHOICES} value={relation} onChange={setRelation} />
+      <ChoiceGroup
+        name="relation"
+        legend="우리는 어떤 사이인가요?"
+        options={RELATION_CHOICES}
+        value={relation}
+        onChange={(v) => {
+          setRelation(v)
+          clear('relation')
+        }}
+        error={missing.relation && FORM_ERRORS.relation}
+        firstRef={relationRef}
+      />
 
       {relation === 'parent_child' && (
-        <label className={`choice check${adultChild ? ' is-selected' : ''}`}>
-          <input type="checkbox" checked={adultChild} onChange={(e) => setAdultChild(e.target.checked)} />
-          <span>
-            {OPTION_COPY.adultLabel} <em className="req">필수</em>
-            <small className="choice-desc">{OPTION_COPY.adultHelp}</small>
-          </span>
-        </label>
+        <div className="check-field">
+          <label className={`choice check${adultChild ? ' is-selected' : ''}`}>
+            <input
+              type="checkbox"
+              checked={adultChild}
+              onChange={(e) => {
+                setAdultChild(e.target.checked)
+                clear('adultChild')
+              }}
+              ref={adultRef}
+              aria-invalid={missing.adultChild || undefined}
+              aria-describedby={missing.adultChild ? 'adult-error' : undefined}
+            />
+            <span>
+              {OPTION_COPY.adultLabel} <em className="req">필수</em>
+              <small className="choice-desc">{OPTION_COPY.adultHelp}</small>
+            </span>
+          </label>
+          <FieldError id="adult-error">{missing.adultChild && FORM_ERRORS.adultChild}</FieldError>
+        </div>
       )}
 
       {relation && (
@@ -101,7 +148,7 @@ export default function CreateSpaceScreen({ onDone, onBack, backLabel = '← 처
           {error}
         </p>
       )}
-      <button type="submit" className="btn btn-primary" disabled={!valid || busy}>
+      <button type="submit" className="btn btn-primary" aria-busy={busy || undefined}>
         {busy ? '만드는 중…' : START_COPY.createSubmit}
       </button>
     </form>

@@ -406,3 +406,12 @@ export const START_COPY = {
   joinTitle: '초대 코드로 들어가기',
   joinSubmit: '▶ 들어가기',
 }
+
+// 만들기·초대 코드·불러오기에서 빠진 값이 있을 때 [▶] 버튼을 누르면 그 칸 아래에(devlog 19)
+export const FORM_ERRORS = {
+  nickname: '닉네임을 적어 주세요',
+  relation: '어떤 사이인지 골라 주세요',
+  adultChild: '자녀가 만 19세 이상인지 확인해 주세요',
+  inviteCode: '초대 코드 6자리를 적어 주세요',
+  returnCode: '다시 초대 코드 8자리나 열쇠 코드 12자리를 적어 주세요',
+}

@@ -717,6 +717,24 @@
   font-size: 13px;
   color: var(--muted);
 }
+/* 빠진 칸 안내(devlog 19): 버튼을 비활성으로 두지 않고, 누를 때 그 칸 바로 아래에. 진한 봉랍색 글씨 */
+.field-error {
+  margin: 2px 4px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--seal-press);
+}
+.field-error::before {
+  content: '! ';
+}
+.field input[aria-invalid='true'] {
+  border-color: var(--seal);
+}
+.check-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .choice-desc {
   display: block;
   margin-top: 2px;
