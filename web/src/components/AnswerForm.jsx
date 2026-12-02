@@ -1,17 +1,38 @@
-import { OTHER, TEXT_MAX, NOTE_MAX, isAnswerValid } from '../lib/answer'
+import { useRef, useState } from 'react'
+import { OTHER, TEXT_MAX, NOTE_MAX, answerMissing } from '../lib/answer'
+import { FORM_ERRORS } from '../lib/messages'
+import FieldError from './FieldError'
+
+// [▶ 답장 보내기]는 항상 누를 수 있다(devlog 20). 빠진 값이 있으면 그 칸 아래 안내 + 포커스, 고치면 바로 사라짐.
+// 보내는 중에는 글자만 "보내는 중…"(submitting이면 다시 보내지 않음)
 
 export default function AnswerForm({ question, draft, onChange, onSubmit, submitting = false }) {
-  const valid = isAnswerValid(question, draft)
-  const set = (patch) => onChange({ ...draft, ...patch })
+  const [missing, setMissing] = useState(null) // 'text' | 'choice' | 'other'
+  const textRef = useRef(null)
+  const choiceRef = useRef(null)
+  const otherRef = useRef(null)
+  const set = (patch) => {
+    onChange({ ...draft, ...patch })
+    setMissing(null)
+  }
 
   function handleSubmit(e) {
     e.preventDefault()
-    if (valid && !submitting) onSubmit()
+    if (submitting) return
+    const miss = answerMissing(question, draft)
+    if (miss) {
+      setMissing(miss)
+      const refs = { text: textRef, choice: choiceRef, other: otherRef }
+      refs[miss].current?.focus()
+      return
+    }
+    onSubmit()
   }
 
-  let hint = '보기를 하나 고르면 제출할 수 있어요.'
-  if (question.type === 'text') hint = '한 줄이라도 적으면 제출할 수 있어요.'
-  else if (draft.choiceId === OTHER) hint = '‘직접 쓸게요’를 골랐다면 답을 적어 주세요.'
+  const invalid = (key) => ({
+    'aria-invalid': missing === key || undefined,
+    'aria-describedby': missing === key ? `answer-${key}-error` : undefined,
+  })
 
   return (
     <form className="answer-form" onSubmit={handleSubmit}>
@@ -19,26 +40,30 @@ export default function AnswerForm({ question, draft, onChange, onSubmit, submit
         <label className="field">
           <span className="field-label">나의 답</span>
           <textarea
+            ref={textRef}
             rows={5}
             maxLength={TEXT_MAX}
             value={draft.text}
             onChange={(e) => set({ text: e.target.value })}
             placeholder="떠오르는 대로 편하게 적어 주세요"
+            {...invalid('text')}
           />
           <span className="count">
             {draft.text.length}/{TEXT_MAX}
           </span>
+          <FieldError id="answer-text-error">{missing === 'text' && FORM_ERRORS.answerText}</FieldError>
         </label>
       ) : (
         <>
-          <fieldset className="choices">
+          <fieldset className="choices" {...invalid('choice')}>
             <legend className="field-label">하나를 골라 주세요</legend>
-            {[...question.choices, { id: OTHER, label: '직접 쓸게요' }].map((c) => (
+            {[...question.choices, { id: OTHER, label: '직접 쓸게요' }].map((c, i) => (
               <label
                 key={c.id}
                 className={`choice${draft.choiceId === c.id ? ' is-selected' : ''}${c.id === OTHER ? ' choice-other' : ''}`}
               >
                 <input
+                  ref={i === 0 ? choiceRef : undefined}
                   type="radio"
                   name="choice"
                   value={c.id}
@@ -48,6 +73,7 @@ export default function AnswerForm({ question, draft, onChange, onSubmit, submit
                 <span>{c.label}</span>
               </label>
             ))}
+            <FieldError id="answer-choice-error">{missing === 'choice' && FORM_ERRORS.answerChoice}</FieldError>
           </fieldset>
 
           {draft.choiceId === OTHER && (
@@ -56,13 +82,16 @@ export default function AnswerForm({ question, draft, onChange, onSubmit, submit
                 어떤 답인지 적어 주세요 <em className="req">필수</em>
               </span>
               <input
+                ref={otherRef}
                 type="text"
                 maxLength={NOTE_MAX}
                 value={draft.otherText}
                 onChange={(e) => set({ otherText: e.target.value })}
                 placeholder="원하는 답을 직접 적어 주세요"
                 autoFocus
+                {...invalid('other')}
               />
+              <FieldError id="answer-other-error">{missing === 'other' && FORM_ERRORS.answerText}</FieldError>
             </label>
           )}
 
@@ -83,10 +112,9 @@ export default function AnswerForm({ question, draft, onChange, onSubmit, submit
         </>
       )}
 
-      <button type="submit" className="btn btn-primary" disabled={!valid || submitting}>
+      <button type="submit" className="btn btn-primary" aria-busy={submitting || undefined}>
         {submitting ? '보내는 중…' : '▶ 답장 보내기'}
       </button>
-      {!valid && <p className="hint">{hint}</p>}
     </form>
   )
 }

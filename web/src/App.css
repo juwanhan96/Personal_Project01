@@ -727,8 +727,15 @@
 .field-error::before {
   content: '! ';
 }
-.field input[aria-invalid='true'] {
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
   border-color: var(--seal);
+}
+/* 잘못이 아닌 짧은 알림(예: "바뀐 내용이 없어요"): 보조 글자색 */
+.field-note {
+  margin: 2px 4px 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 .check-field {
   display: flex;

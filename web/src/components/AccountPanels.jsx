@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { apiFetch } from '../lib/api'
 import { linkDevice, logoutDevice, startLink } from '../lib/account'
 import { loadMailbox } from '../lib/mailbox'
 import { removeToken } from '../lib/session'
 import { appLink, copyText, groupCode, shareLink } from '../lib/share'
 import { useProviders } from '../lib/useProviders'
-import { ACCOUNT_COPY, ACCOUNT_SECTION, INVITE_COPY, KEY_COPY, LEAVE_COPY, REJOIN_COPY, SELF_COPY, spaceTitle } from '../lib/messages'
+import { ACCOUNT_COPY, ACCOUNT_SECTION, FORM_ERRORS, INVITE_COPY, KEY_COPY, LEAVE_COPY, REJOIN_COPY, SELF_COPY, spaceTitle } from '../lib/messages'
+import FieldError from './FieldError'
 import { RELATIONS } from '../lib/labels'
 import { ProviderButton } from './LoginButtons'
 
@@ -236,10 +237,24 @@ export function SelfSection({ me, token, onMe }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [flash, setFlash] = useFlash()
+  const [missing, setMissing] = useState(null) // 'nickname'(빈 칸) | 'nochange'(바뀐 게 없음), devlog 20
+  const nicknameRef = useRef(null)
   const changed = alias.trim() !== (me.member.alias ?? '') || nickname.trim() !== me.member.nickname
 
   async function save(e) {
     e.preventDefault()
+    if (busy) return
+    // [저장]은 항상 누를 수 있다. 빈 닉네임은 칸 아래 안내 + 포커스, 바뀐 게 없으면 짧게 알리고 사라짐
+    if (!nickname.trim()) {
+      setMissing('nickname')
+      nicknameRef.current?.focus()
+      return
+    }
+    if (!changed) {
+      setMissing('nochange')
+      setTimeout(() => setMissing((m) => (m === 'nochange' ? null : m)), 1800)
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -262,20 +277,36 @@ export function SelfSection({ me, token, onMe }) {
           value={alias}
           maxLength={12}
           placeholder={spaceTitle(null, me.partner?.nickname, relation)}
-          onChange={(e) => setAlias(e.target.value)}
+          onChange={(e) => {
+            setAlias(e.target.value)
+            setMissing(null)
+          }}
         />
         <small className="field-help">{SELF_COPY.aliasHelp}</small>
       </label>
       <label className="field">
         <span className="field-label">{SELF_COPY.nicknameLabel}</span>
-        <input type="text" value={nickname} maxLength={12} onChange={(e) => setNickname(e.target.value)} />
+        <input
+          type="text"
+          value={nickname}
+          maxLength={12}
+          ref={nicknameRef}
+          onChange={(e) => {
+            setNickname(e.target.value)
+            setMissing(null)
+          }}
+          aria-invalid={missing === 'nickname' || undefined}
+          aria-describedby={missing === 'nickname' ? 'self-nickname-error' : undefined}
+        />
+        <FieldError id="self-nickname-error">{missing === 'nickname' && FORM_ERRORS.nickname}</FieldError>
         <small className="field-help">{SELF_COPY.nicknameHelp}</small>
       </label>
       <div className="invite-actions">
-        <button type="submit" className="btn btn-small" disabled={busy || !changed || !nickname.trim()}>
-          {flash === 'saved' ? SELF_COPY.saved : SELF_COPY.save}
+        <button type="submit" className="btn btn-small" aria-busy={busy || undefined}>
+          {busy ? SELF_COPY.saving : flash === 'saved' ? SELF_COPY.saved : SELF_COPY.save}
         </button>
       </div>
+      <FieldError tone="info">{missing === 'nochange' && FORM_ERRORS.noChange}</FieldError>
       {error && (
         <p className="error" role="alert">
           {error}

@@ -34,6 +34,9 @@ export default function LinkOthersSheet({ onClose, onDone }) {
   const picked = state.candidates.filter((x) => checked[x.token]).map((x) => x.token)
 
   async function confirm() {
+    if (busy) return
+    // 아무것도 고르지 않았으면 오류 안내 없이 그대로 닫는다(버튼 글자도 [묶지 않고 계속], devlog 20)
+    if (picked.length === 0) return onClose()
     setBusy(true)
     setError(null)
     try {
@@ -75,8 +78,8 @@ export default function LinkOthersSheet({ onClose, onDone }) {
           </p>
         )}
         <div className="stack">
-          <button type="button" className="btn btn-primary" disabled={busy || picked.length === 0} onClick={confirm}>
-            {LINK_OTHERS_COPY.confirm}
+          <button type="button" className="btn btn-primary" aria-busy={busy || undefined} onClick={confirm}>
+            {busy ? LINK_OTHERS_COPY.linking : picked.length === 0 ? LINK_OTHERS_COPY.confirmNone : LINK_OTHERS_COPY.confirm}
           </button>
           <button type="button" className="btn btn-secondary" disabled={busy} onClick={onClose}>
             {LINK_OTHERS_COPY.skip}
