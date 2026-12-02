@@ -164,6 +164,7 @@ export const HEART_COPY = {
   placeholder: '궁금한 질문이나 나누고 싶은 주제를 편하게 적어 주세요',
   save: '남기기',
   saveEdit: '고치기 완료',
+  saving: '남기는 중…',
   cancel: '취소',
   edit: '고치기',
   remove: '지우기',
@@ -345,6 +346,7 @@ export const SELF_COPY = {
   nicknameHelp: '상대에게 보이는 내 이름이에요. 바꾸면 상대에게 알려 줘요.',
   save: '저장',
   saved: '저장했어요',
+  saving: '저장하는 중…',
 }
 
 // 초대 링크로 들어가기 (이미 사이가 있는 기기 포함)
@@ -362,6 +364,8 @@ export const LINK_OTHERS_COPY = {
   help: '이 기기의 다른 사이도 계정에 묶을까요? 이 기기를 다른 사람과 같이 쓴다면 내 사이만 골라 주세요. 묶은 사이는 다른 기기에서 로그인해도 불러와져요.',
   item: (partner, relation) => `${partner ?? '기다리는 중'} · ${relation}`,
   confirm: '고른 사이 묶기',
+  confirmNone: '묶지 않고 계속', // 아무것도 고르지 않았을 때(오류 안내 대신 그대로 닫기)
+  linking: '묶는 중…',
   skip: '지금은 넘기기',
   done: (n) => `사이 ${n}개를 계정에 묶었어요.`,
   failed: (n) => `사이 ${n}개는 묶지 못했어요(상대와 같은 계정이거나 계정의 사이가 5개예요).`,
@@ -414,4 +418,9 @@ export const FORM_ERRORS = {
   adultChild: '자녀가 만 19세 이상인지 확인해 주세요',
   inviteCode: '초대 코드 6자리를 적어 주세요',
   returnCode: '다시 초대 코드 8자리나 열쇠 코드 12자리를 적어 주세요',
+  // devlog 20: 남은 주요 버튼도 같은 원칙
+  answerChoice: '답을 골라 주세요',
+  answerText: '답을 적어 주세요',
+  heartText: '남길 이야기를 적어 주세요',
+  noChange: '바뀐 내용이 없어요',
 }

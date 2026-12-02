@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { HEART_COPY } from '../lib/messages'
+import { useRef, useState } from 'react'
+import { FORM_ERRORS, HEART_COPY } from '../lib/messages'
+import FieldError from './FieldError'
 import { heartDraftKey } from '../lib/session'
 
 // 쓰던 글은 기기에 남겨 둔다(상대가 먼저 다음 카드를 열어도 사라지지 않게). 사이마다 따로(heartDraftKey)
@@ -27,15 +28,23 @@ function writeDraft(DRAFT_KEY, d) {
 // - 건너뛰기: 이 카드에서는 접어 둔다(작은 글자 버튼으로 다시 열 수 있음)
 export default function HeartNoteBox({ spaceId, myNote, onSave, onUpdate, onDelete, busy, skipped, onSkip }) {
   const [draft, setDraftState] = useState(() => readDraft(heartDraftKey(spaceId)))
+  const [empty, setEmpty] = useState(false) // 빈 채로 [남기기]를 눌렀을 때 칸 아래 안내(devlog 20)
+  const textRef = useRef(null)
   const setDraft = (d) => {
     setDraftState(d)
     writeDraft(heartDraftKey(spaceId), d)
+    setEmpty(false)
   }
 
   async function submit(e) {
     e.preventDefault()
+    if (busy) return
     const text = draft.text.trim()
-    if (!text || busy) return
+    if (!text) {
+      setEmpty(true)
+      textRef.current?.focus()
+      return
+    }
     const ok = draft.editingId ? await onUpdate(draft.editingId, text) : await onSave(text)
     if (ok) setDraft({ open: false, text: '' })
   }
@@ -53,17 +62,21 @@ export default function HeartNoteBox({ spaceId, myNote, onSave, onUpdate, onDele
             onChange={(e) => setDraft({ ...draft, text: e.target.value })}
             placeholder={HEART_COPY.placeholder}
             autoFocus
+            ref={textRef}
+            aria-invalid={empty || undefined}
+            aria-describedby={empty ? 'heart-error' : undefined}
           />
           <span className="count">
             {draft.text.length}/{NOTE_MAX}
           </span>
+          <FieldError id="heart-error">{empty && FORM_ERRORS.heartText}</FieldError>
         </label>
         <div className="heart-actions">
           <button type="button" className="btn btn-small" onClick={() => setDraft({ open: false, text: '' })}>
             {HEART_COPY.cancel}
           </button>
-          <button type="submit" className="btn btn-small btn-primary" disabled={!draft.text.trim() || busy}>
-            {draft.editingId ? HEART_COPY.saveEdit : HEART_COPY.save}
+          <button type="submit" className="btn btn-small btn-primary" aria-busy={busy || undefined}>
+            {busy ? HEART_COPY.saving : draft.editingId ? HEART_COPY.saveEdit : HEART_COPY.save}
           </button>
         </div>
       </form>

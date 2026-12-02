@@ -7,11 +7,12 @@ export function emptyDraft() {
   return { text: '', choiceId: null, otherText: '', note: '' }
 }
 
-export function isAnswerValid(question, draft) {
-  if (question.type === 'text') return draft.text.trim().length > 0
-  if (!draft.choiceId) return false
-  if (draft.choiceId === OTHER) return draft.otherText.trim().length > 0
-  return true
+// 보내기 전에 빠진 칸: 'text'(주관식 빈 칸) | 'choice'(보기 안 고름) | 'other'(직접 쓸게요인데 빈 칸) | null
+export function answerMissing(question, draft) {
+  if (question.type === 'text') return draft.text.trim() ? null : 'text'
+  if (!draft.choiceId) return 'choice'
+  if (draft.choiceId === OTHER && !draft.otherText.trim()) return 'other'
+  return null
 }
 
 // 제출할 때 필요한 값만 남긴다.
