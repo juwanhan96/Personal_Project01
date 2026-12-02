@@ -79,3 +79,80 @@ export function stampRows(icon, tone = 'p') {
   inner.forEach((row, y) => [...row].forEach((c, x) => c !== '.' && (g[3 + y][3 + x] = c)))
   return g.map((r) => r.join(''))
 }
+
+// ── 시작 화면 봉투 (docs/design/prototype-start.html을 참고해 8색으로 다시 그림) ──
+// 봉투 폭 64칸. 앞주머니(V자 입구) 64×28, 덮개 64×25. 색: 봉랍 레드 r, 테라코타 t, 고동 k(테두리), 회갈 g(안쪽)
+const grid = (w, h, f = '.') => Array.from({ length: h }, () => Array(w).fill(f))
+const rowsOf = (g) => g.map((r) => r.join(''))
+
+// 앞주머니: 가운데가 낮은 V자 입구. 입구 테두리는 고동, 그 아래 두 줄은 테라코타, 몸통은 봉랍 레드, 접힌 선은 테라코타
+export function envelopePocketRows() {
+  const W = 64
+  const H = 28
+  const g = grid(W, H)
+  for (let x = 0; x < W; x++) {
+    const top = Math.round((1 - Math.abs(x - 31.5) / 32) * 16)
+    for (let y = top; y < H; y++) {
+      let c = 'r'
+      if (y <= top + 1) c = 'k'
+      else if (y <= top + 3) c = 't'
+      if (x === 0 || x === W - 1 || y === H - 1) c = 'k'
+      g[y][x] = c
+    }
+  }
+  for (let x = 1; x < 32; x++) {
+    const y = Math.round(H - 2 - (x / 31) * 8)
+    if (g[y][x] === 'r') g[y][x] = 't'
+    if (g[y][W - 1 - x] === 'r') g[y][W - 1 - x] = 't'
+  }
+  return rowsOf(g)
+}
+
+// 덮개: down = 닫힌 덮개(아래로 뾰족, 봉랍 레드), 아니면 젖혀진 덮개(위로 뾰족, 안쪽이라 테라코타)
+export function envelopeFlapRows(down) {
+  const W = 64
+  const H = 25
+  const g = grid(W, H)
+  for (let i = 0; i < H; i++) {
+    const y = down ? i : H - 1 - i
+    const a = Math.round(i * 1.28)
+    const b = W - 1 - a
+    for (let x = a; x <= b; x++) {
+      let c = down ? 'r' : 't'
+      if (x <= a + 1 || x >= b - 1 || i === 0) c = 'k'
+      else if (down && i <= 2) c = 't'
+      g[y][x] = c
+    }
+  }
+  return rowsOf(g)
+}
+
+// 큰 봉랍 인장(15×15): 물결 테두리 고동, 바깥 고리 봉랍 레드, 몸통 테라코타, 가운데 종이색 하트
+export function bigSealRows() {
+  const n = 15
+  const g = grid(n, n)
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const dx = x - 7
+      const dy = y - 7
+      const r = 5.6 + 0.7 * Math.sin(8 * Math.atan2(dy, dx))
+      const d = Math.hypot(dx, dy)
+      if (d < r - 1.6) g[y][x] = 't'
+      else if (d < r) g[y][x] = 'r'
+      else if (d < r + 1) g[y][x] = 'k'
+    }
+  HEART_5.forEach((row, y) => [...row].forEach((c, x) => c === 'x' && (g[5 + y][5 + x] = 'p')))
+  return rowsOf(g)
+}
+
+// 앰버 반짝이(5×5 십자)
+export const SPARKLE = ['..a..', '..a..', 'aa.aa', '..a..', '..a..']
+
+// 엽서 안 하트(9×9): 테라코타 하트 + 종이색 빛
+export const LETTER_HEART = (() => {
+  const g = grid(9, 9)
+  HEART_7.forEach((row, y) => [...row].forEach((c, x) => c !== '.' && (g[1 + y][1 + x] = 't')))
+  g[2][2] = 'p'
+  g[2][3] = 'p'
+  return rowsOf(g)
+})()

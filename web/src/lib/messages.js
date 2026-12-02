@@ -259,13 +259,13 @@ export const KEY_COPY = {
 }
 
 export const RETURN_COPY = {
-  link: '쓰던 공간으로 돌아가기',
-  title: '쓰던 공간으로 돌아가기',
+  link: '다른 기기에서 쓰던 사이 불러오기',
+  title: '쓰던 사이 불러오기',
   codeLabel: '다시 초대 코드 또는 열쇠 코드',
   codeHelp: "상대에게 '다시 초대하기'를 부탁해 받은 8자리 코드나, 내 열쇠 코드(12자리)를 넣어 주세요.",
-  submit: '들어가기',
+  submit: '▶ 들어가기',
   loginTitle: '로그인해 둔 계정이 있으면',
-  loginHelp: '이전에 계정에 연결해 둔 공간이 그대로 열려요.',
+  loginHelp: '이전에 계정에 연결해 둔 사이가 그대로 열려요.',
 }
 
 export const LEAVE_COPY = {
@@ -391,4 +391,27 @@ export const POSTCARD_COPY = {
   closedPartner: '이번 엽서는 여기까지. 내 답장은 나만 다시 볼 수 있어요.',
   loading: '엽서를 불러오는 중이에요…',
   loadFailed: '엽서를 불러오지 못했어요.',
+}
+
+// ───────────── 시작 화면 (봉투 연출) ─────────────
+
+export const START_COPY = {
+  line1: '질문 엽서 한 장으로',
+  line2: '평소 꺼내기 어려운 이야기를 나눠요',
+  sub: '연인, 부부, 부모님과 자녀 사이에서',
+  create: '▶ 새 사이 만들기',
+  join: '초대 코드로 들어가기',
+  createTitle: '새 사이 만들기',
+  createSubmit: '▶ 사이 만들기',
+  joinTitle: '초대 코드로 들어가기',
+  joinSubmit: '▶ 들어가기',
+}
+
+// 만들기·초대 코드·불러오기에서 빠진 값이 있을 때 [▶] 버튼을 누르면 그 칸 아래에(devlog 19)
+export const FORM_ERRORS = {
+  nickname: '닉네임을 적어 주세요',
+  relation: '어떤 사이인지 골라 주세요',
+  adultChild: '자녀가 만 19세 이상인지 확인해 주세요',
+  inviteCode: '초대 코드 6자리를 적어 주세요',
+  returnCode: '다시 초대 코드 8자리나 열쇠 코드 12자리를 적어 주세요',
 }

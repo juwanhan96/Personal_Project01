@@ -207,6 +207,7 @@
 - 넣지 않을 것: 체력바·레벨·코인·NEW! 배지, UI 전체 픽셀화, 출석·속도 조건, '반송' 표현.
 - 구현 위치(17단계): 글꼴 `web/src/styles/fonts.css`(Galmuri11 보통·굵게만, `.gm .gm-12 .gm-24`), 색 토큰 `web/src/index.css`(예전 변수 이름은 새 색으로 이음, 관계색 `--rel-*`), 픽셀 그림 `components/pixel/Pixel.jsx`(`PixelArt`) + 패턴·8색 팔레트 `lib/pixels.js`, 하트 프로필 `components/pixel/HeartProfile.jsx`, 엽서 흐름 `components/postcard/`(Envelope·PostcardQuestion·ChatThread·BookPlaceholder).
 - 엽서 진행 막대(머리글 둘째 줄, 우편함 박스 안 작은 막대): 값은 `storyCount`(둘 다 답한 엽서 수). 10의 배수(0 제외)는 10/10 + "첫 번째 장 완성!", 다음 엽서부터 1/10. 책의 장은 순서말("첫 번째 장"), 엽서는 "엽서 N장"(`lib/progress.js`). 우편함 목록 응답의 `storyCount`는 기기 주인에게만.
+- 시작 화면(사이가 없는 기기, devlog 19): 가운데 픽셀 봉투(`components/pixel/StartEnvelope.jsx`, 패턴 `lib/pixels.js`, 8색) → 처음 한 번 약 2초 연출(0.7초 인장 깨짐·덮개 젖힘 → 1.35초 엽서가 봉투 안에서 올라옴, `.env-clip`의 overflow로 입구 아래는 잘라 냄 → 2.2초 앰버 반짝이, 모두 steps()). 동작 줄이기면 마지막 상태로 바로. 버튼은 연출과 상관없이 바로 누를 수 있다. 버튼: [▶ 새 사이 만들기] / [초대 코드로 들어가기] / "다른 기기에서 쓰던 사이 불러오기"(글자 링크, 돌아가기 화면). 공간 만들기·초대 코드·불러오기 화면은 엽서 종이 카드(`.form-screen`) + 계단 테두리, 문구는 '사이'("새 사이 만들기", "▶ 사이 만들기", "▶ 들어가기", "쓰던 사이 불러오기"). 이 세 화면의 주요 버튼은 비활성(베이지)으로 두지 않는다: 항상 봉랍 레드로 누를 수 있고, 빠진 값이 있으면 누를 때 그 칸 아래 안내(`FieldError`, 문구 `FORM_ERRORS`) + 첫 빠진 칸으로 포커스, 고치면 바로 사라짐.
 - 봉인된 상대 답장은 흐리게 가린 **빈 막대**만(상대 답·가짜 문장 없음). 인장 깨짐은 방금 연 엽서에서 한 번. 글자에는 opacity를 쓰지 않는다(나타남 연출도 위치 이동만). `prefers-reduced-motion`이면 연출 없음.
 
 ## 작업 순서

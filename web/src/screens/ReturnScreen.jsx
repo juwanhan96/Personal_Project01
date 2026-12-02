@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { apiFetch } from '../lib/api'
 import { getTokens } from '../lib/session'
 import { startRestore } from '../lib/account'
 import { groupCode } from '../lib/share'
-import { RETURN_COPY } from '../lib/messages'
+import { FORM_ERRORS, RETURN_COPY } from '../lib/messages'
+import FieldError from '../components/FieldError'
 import LoginButtons from '../components/LoginButtons'
 
 const clean = (v) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)
@@ -14,11 +15,18 @@ export default function ReturnScreen({ initialCode = '', onDone, onBack, backLab
   const [code, setCode] = useState(clean(initialCode))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
-  const valid = code.length === 8 || code.length === 12
+  const [missing, setMissing] = useState(false)
+  const codeRef = useRef(null)
 
   async function submit(e) {
     e.preventDefault()
-    if (!valid || busy) return
+    if (busy) return
+    // 버튼은 항상 누를 수 있다. 코드 길이가 맞지 않으면 칸 아래 안내 + 포커스
+    if (code.length !== 8 && code.length !== 12) {
+      setMissing(true)
+      codeRef.current?.focus()
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -46,10 +54,17 @@ export default function ReturnScreen({ initialCode = '', onDone, onBack, backLab
           autoComplete="off"
           value={code.length > 0 ? groupCode(code) : ''}
           maxLength={14}
-          onChange={(e) => setCode(clean(e.target.value))}
+          onChange={(e) => {
+            setCode(clean(e.target.value))
+            setMissing(false)
+          }}
           placeholder="ABCD-2345"
           autoFocus={!initialCode}
+          ref={codeRef}
+          aria-invalid={missing || undefined}
+          aria-describedby={missing ? 'return-error' : undefined}
         />
+        <FieldError id="return-error">{missing && FORM_ERRORS.returnCode}</FieldError>
         <span className="field-help">{RETURN_COPY.codeHelp}</span>
       </label>
 
@@ -58,7 +73,7 @@ export default function ReturnScreen({ initialCode = '', onDone, onBack, backLab
           {error}
         </p>
       )}
-      <button type="submit" className="btn btn-primary" disabled={!valid || busy}>
+      <button type="submit" className="btn btn-primary" aria-busy={busy || undefined}>
         {busy ? '들어가는 중…' : RETURN_COPY.submit}
       </button>
 

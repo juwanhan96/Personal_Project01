@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { apiFetch } from '../lib/api'
 import { getTokens } from '../lib/session'
 import { RELATIONS } from '../lib/labels'
-import { INVITE_JOIN_COPY, MAILBOX_COPY } from '../lib/messages'
+import { FORM_ERRORS, INVITE_JOIN_COPY, MAILBOX_COPY, START_COPY } from '../lib/messages'
+import FieldError from '../components/FieldError'
 
 const NICKNAME_MAX = 12
 
@@ -16,6 +17,9 @@ export default function JoinScreen({ initialCode = '', onDone, onBack, onOpenExi
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [preview, setPreview] = useState(initialCode ? 'loading' : null)
+  const [missing, setMissing] = useState({}) // 누를 때 빠진 칸: { code, nickname }
+  const codeRef = useRef(null)
+  const nicknameRef = useRef(null)
 
   useEffect(() => {
     if (!initialCode) return
@@ -39,11 +43,17 @@ export default function JoinScreen({ initialCode = '', onDone, onBack, onOpenExi
   if (preview === 'loading') return <p className="empty">{INVITE_JOIN_COPY.checking}</p>
   const blocked = preview?.limitReached ? MAILBOX_COPY.full : preview?.full ? INVITE_JOIN_COPY.full : null
 
-  const valid = /^[A-Z0-9]{6}$/.test(code) && nickname.trim().length > 0
-
   async function submit(e) {
     e.preventDefault()
-    if (!valid || busy) return
+    if (busy) return
+    // 버튼은 항상 누를 수 있다. 빠진 칸이 있으면 그 칸 아래 안내 + 첫 빠진 칸으로 포커스
+    const miss = { code: !/^[A-Z0-9]{6}$/.test(code), nickname: nickname.trim().length === 0 }
+    if (miss.code || miss.nickname) {
+      setMissing(miss)
+      const target = miss.code ? codeRef : nicknameRef
+      target.current?.focus()
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -66,7 +76,7 @@ export default function JoinScreen({ initialCode = '', onDone, onBack, onOpenExi
           {hasSpaces && !blocked && <p className="hint">{INVITE_JOIN_COPY.keep}</p>}
         </>
       ) : (
-        <h1 className="form-title">초대 코드로 들어가기</h1>
+        <h1 className="form-title">{START_COPY.joinTitle}</h1>
       )}
       {blocked ? (
         <p className="notice" role="status">
@@ -85,10 +95,17 @@ export default function JoinScreen({ initialCode = '', onDone, onBack, onOpenExi
           autoComplete="off"
           value={code}
           maxLength={6}
-          onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+          onChange={(e) => {
+            setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+            setMissing((m) => ({ ...m, code: false }))
+          }}
           placeholder="ABC234"
           autoFocus={!initialCode}
+          ref={codeRef}
+          aria-invalid={missing.code || undefined}
+          aria-describedby={missing.code ? 'code-error' : undefined}
         />
+        <FieldError id="code-error">{missing.code && FORM_ERRORS.inviteCode}</FieldError>
       </label>
 
       <label className="field">
@@ -97,10 +114,17 @@ export default function JoinScreen({ initialCode = '', onDone, onBack, onOpenExi
           type="text"
           value={nickname}
           maxLength={NICKNAME_MAX}
-          onChange={(e) => setNickname(e.target.value)}
+          onChange={(e) => {
+            setNickname(e.target.value)
+            setMissing((m) => ({ ...m, nickname: false }))
+          }}
           placeholder="상대에게 보일 이름"
           autoFocus={Boolean(initialCode)}
+          ref={nicknameRef}
+          aria-invalid={missing.nickname || undefined}
+          aria-describedby={missing.nickname ? 'nickname-error' : undefined}
         />
+        <FieldError id="nickname-error">{missing.nickname && FORM_ERRORS.nickname}</FieldError>
       </label>
 
       {error && (
@@ -108,8 +132,8 @@ export default function JoinScreen({ initialCode = '', onDone, onBack, onOpenExi
           {error}
         </p>
       )}
-      <button type="submit" className="btn btn-primary" disabled={!valid || busy}>
-        {busy ? '들어가는 중…' : '들어가기'}
+      <button type="submit" className="btn btn-primary" aria-busy={busy || undefined}>
+        {busy ? '들어가는 중…' : START_COPY.joinSubmit}
       </button>
         </>
       )}
